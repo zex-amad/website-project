@@ -203,21 +203,24 @@ function clean(draft, allowed) {
   return { ...draft, body, removed };
 }
 
+// hard = tidak boleh dibuka sebagai draf; soft = draf tetap dibuka, tetapi Zack dimaklumkan dalam PR.
 function problems(d, topic, articles) {
-  const p = [];
+  const hard = [], soft = [];
   const n = words(d.body).length;
-  if (n < 800) p.push(`terlalu pendek (${n} patah perkataan, minimum 800)`);
-  if ((d.body.match(/^## /gm) || []).length < 4) p.push("kurang daripada 4 bahagian '## '");
-  if (!/## Soalan lazim/i.test(d.body)) p.push("tiada bahagian '## Soalan lazim'");
+  if (n < 500) hard.push(`terlalu pendek (${n} patah perkataan)`);
+  else if (n < 800) soft.push(`agak pendek (${n} patah perkataan, sasaran 900+)`);
+  if ((d.body.match(/^## /gm) || []).length < 4) soft.push("kurang daripada 4 bahagian '## '");
+  if (!/## Soalan lazim/i.test(d.body)) soft.push("tiada bahagian '## Soalan lazim'");
   const tw = new Set(words(d.tajuk_seo + " " + d.tajuk));
-  if (!words(topic.kata_kunci_utama).every((w) => tw.has(w))) p.push(`kata kunci utama "${topic.kata_kunci_utama}" tiada dalam tajuk`);
+  if (!words(topic.kata_kunci_utama).every((w) => tw.has(w))) soft.push(`kata kunci utama "${topic.kata_kunci_utama}" tiada dalam tajuk`);
   for (const a of articles) {
     const o = overlap(d.body, a.body);
-    if (o > 0.12) p.push(`terlalu serupa dengan artikel "${a.tajuk}" (${Math.round(o * 100)}% frasa sama)`);
+    if (o > 0.12) hard.push(`terlalu serupa dengan artikel "${a.tajuk}" (${Math.round(o * 100)}% frasa sama)`);
   }
-  if (/\b(sebagai (sebuah )?model bahasa|AI language model|Gemini)\b/i.test(d.body)) p.push("menyebut AI");
-  return p;
+  if (/\b(sebagai (sebuah )?model bahasa|AI language model|Gemini)\b/i.test(d.body)) hard.push("menyebut AI");
+  return { hard, soft };
 }
+async function summary(t) { console.log(t); if (process.env.GITHUB_STEP_SUMMARY) await fs.appendFile(process.env.GITHUB_STEP_SUMMARY, t + "\n"); }
 
 /* ---------- utama ---------- */
 const topics = JSON.parse(await fs.readFile(path.join(ROOT, "data", "kata-kunci", "topik.json"), "utf8")).topik;
@@ -234,16 +237,24 @@ const links = [
 const allowed = new Set(links.map((l) => l.href));
 const ctx = dataContext(topic, listings);
 
-let draft, issues = [], feedback = "";
-for (let round = 0; round < 2; round++) {
-  draft = clean(await callGemini(buildPrompt(topic, ctx, links, feedback)), allowed);
-  issues = problems(draft, topic, articles);
-  if (!issues.length) break;
-  feedback = issues.join("; ");
+let draft = null, warnings = [], feedback = "", lastErr = "";
+for (let round = 0; round < 3; round++) {
+  let d;
+  try { d = clean(await callGemini(buildPrompt(topic, ctx, links, feedback)), allowed); }
+  catch (e) { lastErr = e.message; console.warn(`Pusingan ${round + 1}: ${lastErr}`); await new Promise((r) => setTimeout(r, 30000)); continue; }
+  const { hard, soft } = problems(d, topic, articles);
+  if (!hard.length && (!draft || soft.length < warnings.length)) { draft = d; warnings = soft; }
+  if (!hard.length && !soft.length) break;
+  feedback = [...hard, ...soft].join("; ");
+  lastErr = feedback;
   console.warn(`Draf pusingan ${round + 1} ada masalah: ${feedback}`);
   if (process.env.GEMINI_MOCK) break;
 }
-if (issues.length) { console.error(`Draf tidak lulus semakan: ${issues.join("; ")}`); process.exit(1); }
+if (!draft) {
+  await summary(`### ❌ Draf "${topic.slug}" gagal\n\nSebab: ${lastErr}\n\nCuba semula: Actions › Tulis draf panduan (AI) › Run workflow.`);
+  process.exit(1);
+}
+if (warnings.length) await summary(`Amaran (draf tetap dibuka): ${warnings.join("; ")}`);
 
 const tarikh = today();
 const md = `---
@@ -272,6 +283,7 @@ const body = `## Draf panduan baharu: ${oneLine(draft.tajuk)}
 Kata kunci: **${topic.kata_kunci_utama}** (+ ${topic.kata_kunci.length - 1} berkaitan)
 
 **Artikel ini TIDAK akan terbit selagi penanda \`[[ZACK: ...]]\` belum diganti.**
+${warnings.length ? `\n> ⚠️ Semakan automatik: ${warnings.join("; ")}. Baca dengan lebih teliti atau tutup PR ini.\n` : ""}
 
 ### Langkah untuk Zack (5–10 minit)
 1. Buka [edit fail ini](https://github.com/${REPO}/edit/${branch}/data/panduan/${topic.slug}.md).
