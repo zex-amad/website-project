@@ -58,7 +58,7 @@ Penilai profesional akan melakukan pemeriksaan fizikal terhadap hartanah anda, m
 - Berlaku urusan pembahagian pusaka, perceraian atau penyelesaian mahkamah yang memerlukan laporan penilaian bertulis rasmi (*valuation report*).
 - Hartanah tersebut merupakan unit komersial atau lot tanah yang tiada data transaksi setara dalam rekod semasa.
 
-Nota Zack: [[ZACK: Apakah kesilapan paling biasa yang anda temui bila pemilik rumah cuba buat penilaian sendiri di kawasan Lembah Klang, dan sejauh mana pengubahsuaian rumah benar-benar membantu menaikkan nilai bank?]]
+Nota Zack: Kebiasaannya, pemilik rumah seringkali meletakkan nilai sentimental pada rumah mereka tanpa mengambil kira nilai permintaan pasaran, menyebabkan rumah mereka tidak kompetitif untuk dijual dalam pasaran. Sebarang pengubahsuaian memang boleh menaikkan serba sedikit nilai bank jika mendapat kelulusan majlis, tetapi jika harga jualan tidak selari dengan permintaan pasaran, rumah pemilik hanyalah dijadikan sebagai tatapan ‘cuci mata’ buat pembeli yang berpotensi kerana masih banyak lagi pilihan rumah yang ada dalm pasaran.
 
 ## Kesan Meletakkan Harga Melebihi Market Value
 
