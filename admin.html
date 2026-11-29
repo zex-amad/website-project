@@ -601,24 +601,38 @@ button{cursor:pointer}
     var slug = l.slug || slugify([l.jenis, l.taman, l.kawasan, l.id].filter(Boolean).join(' '));
     return 'https://zackahmad.my/hartanah/' + slug + '/?utm_source=gbp';
   }
+  // Ringkas & padat: tajuk + harga, spesifikasi satu baris, 3 kelebihan dari data listing, ansuran bulanan, ajakan.
   function gbpText(l) {
-    var rm = function (n) { return 'RM ' + Number(n).toLocaleString('en-MY'); };
-    var where = [l.taman, l.kawasan].filter(Boolean).join(', ');
-    var spec = [l.bilik != null && l.bilik !== '' ? l.bilik + ' bilik' : '', l.bilik_air != null && l.bilik_air !== '' ? l.bilik_air + ' bilik air' : '',
-      l.keluasan_kps ? Number(l.keluasan_kps).toLocaleString('en-MY') + ' kps' : '', l.pegangan || ''].filter(Boolean).join(' · ');
-    var desc = String(l.ringkasan || l.penerangan || '').replace(/\s+/g, ' ').trim();
-    if (desc.length > 400) desc = desc.slice(0, 397).replace(/\s+\S*$/, '') + '…';
+    var rm = function (n) { return 'RM' + Number(n).toLocaleString('en-MY'); };
+    var has = function (v) { return v != null && String(v).trim() !== ''; };
+    var nama = l.jenis + ' ' + (l.taman || '') + (l.kawasan && l.kawasan !== l.taman ? ', ' + l.kawasan : '');
+    var spec = [has(l.bilik) ? l.bilik + ' bilik' : '', has(l.bilik_air) ? l.bilik_air + ' bilik air' : '',
+      has(l.keluasan_kps) ? Number(l.keluasan_kps).toLocaleString('en-MY') + ' kps' : '', l.pegangan || ''].filter(Boolean).join(' · ');
+    var plus = [];
+    if (l.keadaan && l.keadaan !== 'Asal') plus.push(l.keadaan === 'Baru' ? 'Rumah baru' : l.keadaan === 'Diubah suai penuh' ? 'Siap diubah suai penuh' : 'Sudah diubah suai');
+    if (l.perabot && l.perabot !== 'Tiada perabot') plus.push(l.perabot);
+    if (has(l.keluasan_tanah)) plus.push('Tanah ' + String(l.keluasan_tanah).trim());
+    if (has(l.arah)) plus.push(String(l.arah).trim());
+    String(l.kemudahan || '').split(/\n+/).map(function (x) { return x.replace(/^[-•*]\s*/, '').trim(); }).filter(Boolean).slice(0, 2)
+      .forEach(function (x) { plus.push(x); });
+    if (l.status_lot) plus.push('Lot ' + l.status_lot);
+    plus = plus.slice(0, 3);
     var t;
     if (l.status === 'terjual') {
-      t = ['✅ TERJUAL: ' + l.jenis + ' di ' + where,
-        '', 'Alhamdulillah, satu lagi hartanah berjaya dijual di ' + (l.kawasan || 'kawasan ini') + '.',
-        spec, '', 'Ada rumah di ' + (l.kawasan || 'kawasan berhampiran') + ' yang nak dijual? Saya bantu kaji harga pasaran dan uruskan jualan sehingga serahan kunci.'];
+      var bila = '';
+      if (l.tarikh_terjual) { var d = new Date(l.tarikh_terjual); bila = ' pada ' + ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'][d.getMonth()] + ' ' + d.getFullYear(); }
+      t = ['✅ TERJUAL: ' + nama, spec,
+        '', 'Satu lagi unit berjaya dijual' + bila + '. Terima kasih atas kepercayaan pemilik dan pembeli 🙏',
+        '', '🏡 Nak jual rumah di ' + (l.kawasan || 'kawasan ini') + '? Saya bantu kaji harga pasaran sebenar dan uruskan jualan sehingga serah kunci.'];
     } else {
-      t = ['🏡 DIJUAL: ' + l.jenis + ' di ' + where, l.harga ? '💰 ' + rm(l.harga) : '', spec ? '📐 ' + spec : '', '', desc,
-        '', 'Gambar penuh, butiran dan anggaran bayaran bulanan: tekan "Ketahui lebih lanjut".'];
+      var bulan = l.harga ? Math.round(l.harga * 0.9 * (0.042 / 12) / (1 - Math.pow(1 + 0.042 / 12, -420)) / 10) * 10 : 0;
+      t = ['🏡 DIJUAL | ' + nama, l.harga ? '💰 ' + rm(l.harga) + (bulan ? ' (anggaran ansuran ~' + rm(bulan) + '/bulan*)' : '') : '', spec ? '📐 ' + spec : '',
+        plus.length ? '' : null].concat(plus.map(function (x) { return '✔️ ' + x; }))
+        .concat(['', '👉 Tekan "Ketahui lebih lanjut" untuk gambar penuh & butiran.', bulan ? '*Pembiayaan 90%, 35 tahun, 4.2%. Tertakluk kelulusan bank.' : '']);
     }
-    t.push('', 'Zack Ahmad · Perunding Hartanah Berdaftar REN 36121 · Legacy Real Property');
-    return t.filter(function (x, i, a) { return !(x === '' && a[i - 1] === ''); }).join('\n').trim().slice(0, 1500);
+    t.push('', 'Zack Ahmad · Perunding Hartanah Berdaftar REN 36121 · 300+ unit terjual');
+    return t.filter(function (x) { return x !== null; })
+      .filter(function (x, i, a) { return !(x === '' && (i === 0 || a[i - 1] === '')); }).join('\n').trim().slice(0, 1500);
   }
   function renderGbp(l) {
     var ok = l.status === 'dijual' || l.status === 'terjual';
