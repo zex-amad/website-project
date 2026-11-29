@@ -292,6 +292,18 @@ button{cursor:pointer}
         <label><input type="checkbox" id="e-crm"> Kongsi dengan WhatsApp CRM AI agent</label>
       </div>
 
+      <div class="chk" id="gbp-box" hidden>
+        <strong style="font-size:15px">Post ke Google Business Profile</strong>
+        <small>Teks dijana daripada listing yang telah disimpan. Di app Google Maps: Profil anda › <b>Tambah kemas kini</b> › tampal teks, pilih gambar, butang <b>Ketahui lebih lanjut</b> › tampal pautan › Siarkan.</small>
+        <textarea id="gbp-text" rows="8" readonly style="width:100%;font:14px/1.5 inherit;padding:10px;border:1px solid #d8d2c4;border-radius:10px;background:#fff"></textarea>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button type="button" class="btn btn-line" id="gbp-copy" style="min-height:36px;padding:6px 14px;font-size:13px">1. Salin teks post</button>
+          <a class="btn btn-line" id="gbp-photo" target="_blank" rel="noopener" style="min-height:36px;padding:6px 14px;font-size:13px">2. Buka gambar utama</a>
+          <button type="button" class="btn btn-line" id="gbp-link" style="min-height:36px;padding:6px 14px;font-size:13px">3. Salin pautan butang</button>
+          <a class="btn btn-line" href="https://www.google.com/search?q=my+business" target="_blank" rel="noopener" style="min-height:36px;padding:6px 14px;font-size:13px">Buka Google Business ↗</a>
+        </div>
+      </div>
+
       <div class="actions">
         <button class="btn btn-navy" type="button" id="save">Simpan &amp; terbitkan</button>
         <button class="btn btn-line" type="button" id="draft">Simpan draf</button>
@@ -580,8 +592,57 @@ button{cursor:pointer}
       ? 'Sudah dihantar ke Telegram pada ' + new Date(l.telegram_dihantar_pada).toLocaleString('ms-MY') + '.'
       : 'Dihantar automatik bila anda tekan Simpan & terbitkan (status Dijual).';
     $('tg-resend').hidden = !(l.telegram_dihantar_pada && l.status === 'dijual');
+    renderGbp(l);
     renderPhotos(l);
   }
+  /* ---------- Google Business Profile (salin & tampal, tanpa API) ---------- */
+  // Nota: Google menolak post yang mengandungi nombor telefon, jadi teks tidak letak nombor/WhatsApp.
+  function gbpUrl(l) {
+    var slug = l.slug || slugify([l.jenis, l.taman, l.kawasan, l.id].filter(Boolean).join(' '));
+    return 'https://zackahmad.my/hartanah/' + slug + '/?utm_source=gbp';
+  }
+  function gbpText(l) {
+    var rm = function (n) { return 'RM ' + Number(n).toLocaleString('en-MY'); };
+    var where = [l.taman, l.kawasan].filter(Boolean).join(', ');
+    var spec = [l.bilik != null && l.bilik !== '' ? l.bilik + ' bilik' : '', l.bilik_air != null && l.bilik_air !== '' ? l.bilik_air + ' bilik air' : '',
+      l.keluasan_kps ? Number(l.keluasan_kps).toLocaleString('en-MY') + ' kps' : '', l.pegangan || ''].filter(Boolean).join(' · ');
+    var desc = String(l.ringkasan || l.penerangan || '').replace(/\s+/g, ' ').trim();
+    if (desc.length > 400) desc = desc.slice(0, 397).replace(/\s+\S*$/, '') + '…';
+    var t;
+    if (l.status === 'terjual') {
+      t = ['✅ TERJUAL: ' + l.jenis + ' di ' + where,
+        '', 'Alhamdulillah, satu lagi hartanah berjaya dijual di ' + (l.kawasan || 'kawasan ini') + '.',
+        spec, '', 'Ada rumah di ' + (l.kawasan || 'kawasan berhampiran') + ' yang nak dijual? Saya bantu kaji harga pasaran dan uruskan jualan sehingga serahan kunci.'];
+    } else {
+      t = ['🏡 DIJUAL: ' + l.jenis + ' di ' + where, l.harga ? '💰 ' + rm(l.harga) : '', spec ? '📐 ' + spec : '', '', desc,
+        '', 'Gambar penuh, butiran dan anggaran bayaran bulanan: tekan "Ketahui lebih lanjut".'];
+    }
+    t.push('', 'Zack Ahmad · Perunding Hartanah Berdaftar REN 36121 · Legacy Real Property');
+    return t.filter(function (x, i, a) { return !(x === '' && a[i - 1] === ''); }).join('\n').trim().slice(0, 1500);
+  }
+  function renderGbp(l) {
+    var ok = l.status === 'dijual' || l.status === 'terjual';
+    $('gbp-box').hidden = !ok;
+    if (!ok) return;
+    $('gbp-text').value = gbpText(l);
+    var g = (l.gambar || [])[0];
+    $('gbp-photo').hidden = !(g && g.url);
+    if (g && g.url) $('gbp-photo').href = g.url;
+  }
+  async function copyText(text, label) {
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) {
+      var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+      var done = false; try { done = document.execCommand('copy'); } catch (e2) { /* */ }
+      document.body.removeChild(ta);
+      if (!done) { toast('Tidak dapat menyalin. Tekan lama pada teks dan pilih Salin.', true); return; }
+    }
+    toast(label + ' disalin ✓');
+  }
+  $('gbp-copy').addEventListener('click', function () { var l = sel(); if (l) copyText(gbpText(l), 'Teks post'); });
+  $('gbp-link').addEventListener('click', function () { var l = sel(); if (l) copyText(gbpUrl(l), 'Pautan'); });
+
   /* ---------- prestasi listing (analitik) ---------- */
   function perfLabel() { return state.perfHari ? state.perfHari + ' hari' : 'semua masa'; }
   async function loadPerf() {
