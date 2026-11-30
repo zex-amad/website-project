@@ -90,6 +90,11 @@ button{cursor:pointer}
 .p-draf{background:#ECEEF2;color:var(--ink-muted)}
 .move{display:flex;flex-direction:column;gap:2px}
 .move button{width:32px;height:28px;border:1px solid var(--input);background:#fff;border-radius:8px;font-size:12px;color:var(--navy);padding:0}
+.pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-top:2px}
+.pager button{min-width:40px;min-height:40px;padding:6px 12px;border:1px solid var(--input);background:#fff;color:var(--navy);border-radius:999px;font-size:14px;font-weight:600}
+.pager button[aria-current="page"]{background:var(--navy);color:var(--cream);border-color:var(--navy)}
+.pager button:disabled{opacity:.4;cursor:default}
+.pager .info{flex-basis:100%;text-align:center;font-size:13px;color:var(--ink-muted)}
 .empty{padding:32px;text-align:center;border:2px dashed var(--input);border-radius:16px;color:var(--ink-muted)}
 
 /* editor */
@@ -181,6 +186,7 @@ button{cursor:pointer}
     <p class="sub" id="result-note" hidden></p>
     <div class="tabs" role="tablist" id="tabs"></div>
     <ul class="rows" id="rows" aria-label="Senarai listing"></ul>
+    <nav class="pager" id="pager" aria-label="Halaman senarai listing" hidden></nav>
     <p class="empty" id="empty" hidden>Tiada listing dalam kategori ini.</p>
     <div class="storage" id="storage"></div>
   </main>
@@ -229,7 +235,8 @@ button{cursor:pointer}
           <select id="e-jenis">
             <option>Teres 1 Tingkat</option><option>Teres 2 Tingkat</option><option>Teres 3 Tingkat</option>
             <option>Semi-D</option><option>Banglo</option><option>Townhouse</option>
-            <option>Flat</option><option>Pangsapuri</option><option>Apartment</option><option>Kondominium</option><option>Tanah</option><option>Kedai</option><option>Komersial</option><option>Kilang</option>
+            <option>Cluster</option>
+            <option>Flat</option><option>Pangsapuri</option><option>Apartment</option><option>Servis Apartment</option><option>Kondominium</option><option>Tanah</option><option>Kedai</option><option>Komersial</option><option>Kilang</option>
           </select></div>
         <div class="field"><label for="e-harga">Harga (RM)</label><input id="e-harga" type="number" min="0" step="1000" inputmode="numeric"></div>
         <div class="field full"><label for="e-taman">Taman / projek</label><input id="e-taman" type="text"></div>
@@ -322,7 +329,8 @@ button{cursor:pointer}
   var db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   var $ = function (id) { return document.getElementById(id); };
-  var state = { perf: {}, perfOk: true, perfHari: 30, kw: {}, kwOk: true, ejen: {}, ejenOk: true, listings: [], filter: 'semua', selId: null, dragId: null, q: '', jenis: '', kawasan: '', sort: 'urutan' };
+  var state = { perf: {}, perfOk: true, perfHari: 30, kw: {}, kwOk: true, ejen: {}, ejenOk: true, listings: [], filter: 'semua', selId: null, dragId: null, q: '', jenis: '', kawasan: '', sort: 'urutan', page: 1, followId: null };
+  var PER_PAGE = 10; // bilangan listing setiap halaman
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function slugify(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
@@ -447,6 +455,18 @@ button{cursor:pointer}
     $('result-note').hidden = !filtered;
     $('result-note').textContent = vis.length + ' listing dijumpai' + (state.locked ? ' · Untuk susun dengan seret atau ▲▼, pilih "Urutan di laman" dan kosongkan carian.' : '');
     $('empty').hidden = vis.length > 0;
+    // ---------- pagination: 10 listing setiap halaman ----------
+    var pages = Math.max(1, Math.ceil(vis.length / PER_PAGE));
+    if (state.followId !== null) { // selepas ▲▼ / seret / tambah: pergi ke halaman listing itu
+      var fi = vis.findIndex(function (l) { return l.id === state.followId; });
+      if (fi !== -1) state.page = Math.floor(fi / PER_PAGE) + 1;
+      state.followId = null;
+    }
+    state.page = Math.min(Math.max(1, state.page), pages);
+    var mula = (state.page - 1) * PER_PAGE;
+    var semua = vis.length;
+    vis = vis.slice(mula, mula + PER_PAGE);
+    renderPager(pages, mula, semua);
     $('rows').innerHTML = vis.map(function (l) {
       var g = (l.gambar || [])[0];
       var title = (l.jenis || '') + (l.taman ? ' · ' + l.taman : '');
@@ -468,6 +488,30 @@ button{cursor:pointer}
     renderEditor();
   }
 
+  function renderPager(pages, mula, jumlah) {
+    var p = $('pager');
+    p.hidden = pages <= 1;
+    if (pages <= 1) { p.innerHTML = ''; return; }
+    var nombor = [];
+    for (var i = 1; i <= pages; i++) {
+      // paparkan halaman pertama, terakhir dan berhampiran halaman semasa
+      if (i === 1 || i === pages || Math.abs(i - state.page) <= 1) nombor.push(i);
+      else if (nombor[nombor.length - 1] !== '…') nombor.push('…');
+    }
+    p.innerHTML = '<button type="button" data-pg="' + (state.page - 1) + '"' + (state.page === 1 ? ' disabled' : '') + ' aria-label="Halaman sebelum">‹ Sebelum</button>' +
+      nombor.map(function (n) {
+        return n === '…' ? '<span aria-hidden="true">…</span>' :
+          '<button type="button" data-pg="' + n + '"' + (n === state.page ? ' aria-current="page"' : '') + ' aria-label="Halaman ' + n + '">' + n + '</button>';
+      }).join('') +
+      '<button type="button" data-pg="' + (state.page + 1) + '"' + (state.page === pages ? ' disabled' : '') + ' aria-label="Halaman seterusnya">Seterusnya ›</button>' +
+      '<span class="info">Paparan ' + (mula + 1) + '–' + Math.min(mula + PER_PAGE, jumlah) + ' daripada ' + jumlah + ' listing</span>';
+  }
+  $('pager').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pg]'); if (!b || b.disabled) return;
+    state.page = Number(b.getAttribute('data-pg')); render();
+    $('tabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
   function fillOptions(id, values, allLabel, current) {
     var uniq = values.filter(function (v, i, a) { return v && a.indexOf(v) === i; }).sort(function (a, b) { return a.localeCompare(b, 'ms'); });
     if (current && uniq.indexOf(current) === -1) uniq.push(current);
@@ -476,18 +520,18 @@ button{cursor:pointer}
     $(id).value = current;
   }
   var qTimer;
-  $('q').addEventListener('input', function (e) { clearTimeout(qTimer); qTimer = setTimeout(function () { state.q = e.target.value; render(); }, 150); });
-  $('f-jenis').addEventListener('change', function (e) { state.jenis = e.target.value; render(); });
-  $('f-kawasan').addEventListener('change', function (e) { state.kawasan = e.target.value; render(); });
-  $('sort').addEventListener('change', function (e) { state.sort = e.target.value; render(); });
+  $('q').addEventListener('input', function (e) { clearTimeout(qTimer); qTimer = setTimeout(function () { state.q = e.target.value; state.page = 1; render(); }, 150); });
+  $('f-jenis').addEventListener('change', function (e) { state.jenis = e.target.value; state.page = 1; render(); });
+  $('f-kawasan').addEventListener('change', function (e) { state.kawasan = e.target.value; state.page = 1; render(); });
+  $('sort').addEventListener('change', function (e) { state.sort = e.target.value; state.page = 1; render(); });
   $('clear').addEventListener('click', function () {
-    state.q = ''; state.jenis = ''; state.kawasan = ''; state.sort = 'urutan';
+    state.q = ''; state.jenis = ''; state.kawasan = ''; state.sort = 'urutan'; state.page = 1;
     $('q').value = ''; $('sort').value = 'urutan'; render();
   });
 
   $('tabs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-f]'); if (!b) return;
-    state.filter = b.getAttribute('data-f'); render();
+    state.filter = b.getAttribute('data-f'); state.page = 1; render();
   });
   $('rows').addEventListener('click', function (e) {
     var li = e.target.closest('.row'); if (!li) return;
@@ -525,6 +569,7 @@ button{cursor:pointer}
     var moved = list.splice(fi, 1)[0];
     var ti = list.findIndex(function (x) { return x.id === to; });
     list.splice(ti, 0, moved);
+    state.followId = from;
     saveOrder(list);
   });
   $('rows').addEventListener('dragend', function () { state.dragId = null; document.querySelectorAll('.row').forEach(function (x) { x.classList.remove('over', 'dragging'); }); });
@@ -536,6 +581,7 @@ button{cursor:pointer}
     var j = i + d;
     if (j < 0 || j >= list.length) return;
     var t = list[i]; list[i] = list[j]; list[j] = t;
+    state.followId = id; // ▲ di atas halaman / ▼ di bawah halaman -> ikut ke halaman sebelah
     saveOrder(list);
   }
   async function saveOrder(list) {
@@ -824,6 +870,7 @@ button{cursor:pointer}
     });
     data.hantar_telegram = $('e-tg').checked;
     data.kongsi_crm = $('e-crm').checked;
+    if ('perlu_semak' in l) data.perlu_semak = false; // listing dari Telegram sudah disemak
     data.slug = slugify([data.jenis, data.taman, data.kawasan, l.id].filter(Boolean).join(' '));
     return data;
   }
@@ -915,7 +962,7 @@ button{cursor:pointer}
     var minU = state.listings.reduce(function (m, l) { return Math.min(m, l.urutan || 0); }, 0);
     var r = await db.from('listings').insert({ status: 'draf', urutan: minU - 1 }).select().single();
     if (r.error) { alert('Gagal tambah listing: ' + r.error.message); return; }
-    state.listings.unshift(r.data); state.selId = r.data.id; state.filter = 'semua';
+    state.listings.unshift(r.data); state.selId = r.data.id; state.filter = 'semua'; state.followId = r.data.id;
     $('form').removeAttribute('data-for'); render();
     $('e-taman').focus();
   });
