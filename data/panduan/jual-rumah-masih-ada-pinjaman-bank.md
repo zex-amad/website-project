@@ -9,7 +9,7 @@ kata_kunci: jual rumah dengan bank, jual rumah masih ada loan, ingin jual rumah,
 sumber_draf: ai (disemak Zack sebelum terbit)
 ---
 
-Ramai pemilik hartanah yang menghubungi saya bertanyakan satu soalan asas yang sangat penting: *"Zack, rumah saya belum habis bayar dengan bank, geran pun bank pegang. Boleh ke saya jual sekarang?"*
+Ramai antara pemilik hartanah yang menghubungi saya bertanyakan satu soalan asas yang sangat penting: *"Zack, rumah saya belum habis bayar dengan bank, geran pun bank pegang. Boleh ke saya jual sekarang?"*
 
 Jawapan ringkas saya: **Ya, sangat boleh.**
 
@@ -64,7 +64,7 @@ Bank pembeli akan mengeluarkan bahagian pertama daripada pinjaman pembeli terus 
 ### 6. Agihan Baki Jualan Kepada Anda
 Selepas nama pembeli berjaya didaftarkan di pejabat tanah, bank pembeli akan menyalurkan baki harga jualan kepada peguam anda. Peguam akan menolak kos-kos berkaitan dan memasukkan keuntungan bersih ke akaun bank anda. Seterusnya, kunci rumah diserahkan kepada pembeli.
 
-Nota Zack: [[ZACK: Apakah isu atau kesilapan paling biasa yang sering melambatkan pengeluaran penyata penebusan atau urusan penebusan bank pembeli di Lembah Klang yang pernah Zack kendalikan?]]
+Nota Zack: Antara perkara yang perlu pemilik rumah beri perhatian bila hendak jual rumah adalah dokumen-dokumen yang berkaitan rumah seperti SPA, Geran, Bil Cukai Tanah dan Bil Cukai Pintu. Sekiranya tidak ada, keadaan ini boleh menyebabkan bank menangguhkan proses mengeluarkan penyata penebusan. Bank perlukan bukti bahawa anda sebagai pemilik rumah yang sah walaupun anda mempunyai rekod pinjaman dengan bank tersebut. Juga, kelambatan proses kebenaran pindahmilik dari pejabat tanah pun boleh menyebabkan proses penebusan bank lebih lama dari sepatutnya. 
 
 ## Contoh Pengiraan Aliran Tunai Penjualan
 
