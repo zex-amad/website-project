@@ -123,7 +123,7 @@ Deno.serve(async (req) => {
         ? await admin.from("rahsia_threads").update({ state }).eq("id", 1)
         : await admin.from("rahsia_threads").insert({ id: 1, state });
       if (e1) return json({ error: "Gagal simpan sesi: " + e1.message + " (sudah jalankan 008_threads.sql?)" }, 500);
-      const auth = `https://threads.com/oauth/authorize?${new URLSearchParams({ client_id: appId, redirect_uri: redirectUri, scope: "threads_basic,threads_content_publish", response_type: "code", state })}`;
+      const auth = `https://threads.com/oauth/authorize?${new URLSearchParams({ client_id: appId, redirect_uri: redirectUri, scope: "threads_basic,threads_content_publish,threads_manage_replies,threads_manage_insights", response_type: "code", state })}`;
       return json({ ok: true, url: auth, redirect_uri: redirectUri });
     }
 
