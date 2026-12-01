@@ -364,6 +364,7 @@ button{cursor:pointer}
           <button type="button" class="btn" id="th-post" style="min-height:40px;padding:8px 16px;font-size:14px;background:#000;color:#fff;border:0">Terbit ke Threads</button>
           <a class="btn btn-line" id="th-view" target="_blank" rel="noopener" hidden style="min-height:36px;padding:6px 14px;font-size:13px">Lihat di Threads ↗</a>
           <button type="button" class="btn btn-line" id="th-test" style="min-height:36px;padding:6px 14px;font-size:13px">Uji Threads</button>
+          <button type="button" class="btn btn-line" id="th-connect" style="min-height:36px;padding:6px 14px;font-size:13px">Sambung Threads</button>
         </div>
         <small>Gambar utama listing disertakan, atau video Reels jika ditanda. Pautan ditanda utm_source=threads.</small>
       </div>
@@ -449,6 +450,7 @@ button{cursor:pointer}
   async function showApp(user) {
     try { localStorage.setItem('za_admin', '1'); } catch (e) {} // jangan kira lawatan admin sendiri
     setTimeout(threadsKeepAlive, 3000);
+    setTimeout(threadsCallbackNote, 500);
     $('login').hidden = true; $('app').hidden = false; $('logout').hidden = false; $('rebuild').hidden = false; $('who').textContent = user.email;
     await load();
   }
@@ -995,6 +997,21 @@ button{cursor:pointer}
     if (r.error || out.error) { toast('Ujian gagal: ' + (await fnError(r, out)), true); return; }
     toast('Ujian berjaya ✓ Disambung ke @' + out.akaun + (out.auto_perbaharui ? '. Token diperbaharui automatik.' : '. ⚠️ Token tidak dapat diperbaharui automatik (kunci service role tiada).') + ' Tiada apa diterbitkan.');
   });
+  $('th-connect').addEventListener('click', async function () {
+    toast('Menyediakan sambungan Threads…');
+    var r = await db.functions.invoke('threads-post', { body: { mula_sambung: true } });
+    var out = r.data || {};
+    if (r.error || out.error) { toast('Tidak dapat mula sambungan: ' + (await fnError(r, out)), true); return; }
+    location.href = out.url; // tab yang sama, tanpa pop-up; Threads akan kembali ke admin selepas anda benarkan
+  });
+  // Selepas kembali dari Threads (?threads=ok:username atau ?threads=ralat: …)
+  function threadsCallbackNote() {
+    var m = new URLSearchParams(location.search).get('threads');
+    if (!m) return;
+    history.replaceState(null, '', location.pathname);
+    if (/^ok/.test(m)) toast('Threads disambung ✓' + (m.split(':')[1] ? ' ke @' + m.split(':')[1] : '') + '. Tekan "Uji Threads" untuk semak.');
+    else toast('Sambungan Threads gagal: ' + m.replace(/^ralat:\s*/, ''), true);
+  }
   // Kekalkan token Threads hidup (sah 60 hari): perbaharui senyap sekali sehari bila admin dibuka.
   function threadsKeepAlive() {
     try { var today = new Date().toISOString().slice(0, 10); if (localStorage.getItem('za_th_refresh') === today) return; localStorage.setItem('za_th_refresh', today); } catch (e) {}

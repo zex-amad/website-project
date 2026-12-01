@@ -2,19 +2,22 @@
 // Terbitkan listing ke akaun Threads Zack Ahmad terus melalui Threads API (graph.threads.com), tanpa aplikasi pihak ketiga.
 //
 // Secrets di Supabase › Edge Functions › Secrets (JANGAN letak di laman atau GitHub):
-//   THREADS_USER_ID – ID pengguna Threads
-//   THREADS_TOKEN   – token jangka panjang Threads (sah 60 hari). Function ini memperbaharuinya secara automatik
-//                     dan menyimpan token baharu dalam jadual peribadi public.rahsia_threads (hanya service role boleh baca).
+//   THREADS_APP_ID, THREADS_APP_SECRET – dari App Dashboard › App settings › Basic (Threads App ID / secret).
+//   Sambungan dibuat dengan butang "Sambung Threads" di admin (OAuth, tanpa pop-up): token jangka panjang (60 hari)
+//   dan ID pengguna disimpan dalam jadual peribadi public.rahsia_threads (hanya service role boleh baca),
+//   dan diperbaharui secara automatik. Pilihan lama: THREADS_USER_ID + THREADS_TOKEN sebagai secrets.
+//   Redirect Callback URL di app Meta: https://<projek>.supabase.co/functions/v1/threads-post
 // Verify JWT dimatikan; function sendiri semak is_admin() guna sesi admin.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const T = "https://graph.threads.com/v1.0";
+const ADMIN = "https://zackahmad.my/admin.html";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
@@ -47,12 +50,14 @@ async function api(token: string, path: string, params: Record<string, string> =
 // Token: guna token tersimpan (paling baharu), perbaharui jika lebih 7 hari, simpan semula.
 async function getToken(admin: ReturnType<typeof createClient> | null, force = false) {
   let token = Deno.env.get("THREADS_TOKEN") || "";
+  let uid = Deno.env.get("THREADS_USER_ID") || "";
   let at = 0;
   if (admin) {
-    const { data } = await admin.from("rahsia_threads").select("token, dikemaskini").eq("id", 1).maybeSingle();
+    const { data } = await admin.from("rahsia_threads").select("token, user_id, dikemaskini").eq("id", 1).maybeSingle();
     if (data?.token) { token = data.token; at = new Date(data.dikemaskini).getTime(); }
+    if (data?.user_id) uid = data.user_id;
   }
-  if (!token) throw new Error("Threads belum disambung: tetapkan THREADS_USER_ID dan THREADS_TOKEN di Supabase › Edge Functions › Secrets.");
+  if (!token || !uid) throw new Error("Threads belum disambung: tekan butang \"Sambung Threads\" di admin.");
   let refreshed = false;
   if (admin && (force || Date.now() - at > 7 * 864e5)) {
     const res = await fetch(`https://graph.threads.com/refresh_access_token?grant_type=th_refresh_token&access_token=${encodeURIComponent(token)}`);
@@ -63,7 +68,7 @@ async function getToken(admin: ReturnType<typeof createClient> | null, force = f
       refreshed = true;
     }
   }
-  return { token, refreshed };
+  return { token, uid, refreshed };
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -74,6 +79,31 @@ Deno.serve(async (req) => {
     const url = Deno.env.get("SUPABASE_URL")!;
     const publicKey = key("SUPABASE_ANON_KEY", "SUPABASE_PUBLISHABLE_KEYS");
     const secretKey = key("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS");
+    const appId = Deno.env.get("THREADS_APP_ID"), appSecret = Deno.env.get("THREADS_APP_SECRET");
+    const redirectUri = `${url.replace(/^http:/, "https:")}/functions/v1/threads-post`;
+
+    // Panggilan balik OAuth dari Threads (GET ?code=…&state=…): tukar kod -> token jangka panjang, simpan, kembali ke admin.
+    if (req.method === "GET") {
+      const q = new URL(req.url).searchParams;
+      const back = (m: string) => Response.redirect(`${ADMIN}?threads=${encodeURIComponent(m)}`, 302);
+      if (q.get("error")) return back("ralat: " + (q.get("error_description") || q.get("error")));
+      const code = q.get("code"), state = q.get("state");
+      if (!code || !state) return back("ralat: kod tiada");
+      if (!secretKey || !appId || !appSecret) return back("ralat: THREADS_APP_ID / THREADS_APP_SECRET belum ditetapkan");
+      const sv = createClient(url, secretKey);
+      const { data: row } = await sv.from("rahsia_threads").select("state").eq("id", 1).maybeSingle();
+      if (!row?.state || row.state !== state) return back("ralat: sesi sambungan tidak sah, cuba tekan Sambung Threads semula");
+      const r1 = await fetch("https://graph.threads.com/oauth/access_token", { method: "POST", body: new URLSearchParams({ client_id: appId, client_secret: appSecret, code: code.replace(/#_$/, ""), grant_type: "authorization_code", redirect_uri: redirectUri }) });
+      const d1 = await r1.json().catch(() => ({}));
+      if (!d1.access_token) return back("ralat: " + (d1.error?.message || d1.error_message || "gagal tukar kod"));
+      const r2 = await fetch(`https://graph.threads.com/access_token?grant_type=th_exchange_token&client_secret=${encodeURIComponent(appSecret)}&access_token=${encodeURIComponent(d1.access_token)}`);
+      const d2 = await r2.json().catch(() => ({}));
+      if (!d2.access_token) return back("ralat: " + (d2.error?.message || "gagal dapatkan token jangka panjang"));
+      const me = await api(d2.access_token, "me", { fields: "id,username" }, "GET");
+      await sv.from("rahsia_threads").upsert({ id: 1, token: d2.access_token, user_id: String(me.id || d1.user_id), state: null, dikemaskini: new Date().toISOString() });
+      return back("ok:" + (me.username || ""));
+    }
+
     if (!publicKey) return json({ error: "Kunci Supabase tiada dalam Edge Function." }, 500);
     const db = createClient(url, publicKey, { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } });
     const { data: isAdmin, error: adminErr } = await db.rpc("is_admin");
@@ -81,13 +111,25 @@ Deno.serve(async (req) => {
     if (!isAdmin) return json({ error: "Hanya admin boleh terbitkan ke Threads. Sila log masuk semula." }, 403);
     const admin = secretKey ? createClient(url, secretKey) : null;
 
-    const uid = Deno.env.get("THREADS_USER_ID");
-    if (!uid) return json({ error: "Threads belum disambung: tetapkan THREADS_USER_ID dan THREADS_TOKEN di Secrets.", not_connected: true }, 400);
     const body = await req.json().catch(() => ({}));
+
+    // Mula sambungan: jana state rawak, pulangkan pautan kebenaran Threads (dibuka dalam tab yang sama, tanpa pop-up).
+    if (body.mula_sambung) {
+      if (!admin) return json({ error: "Kunci service role Supabase tiada dalam Edge Function." }, 500);
+      if (!appId || !appSecret) return json({ error: "Tetapkan THREADS_APP_ID dan THREADS_APP_SECRET di Supabase › Edge Functions › Secrets dahulu." }, 400);
+      const state = crypto.randomUUID();
+      const { data: ada } = await admin.from("rahsia_threads").select("id").eq("id", 1).maybeSingle();
+      const { error: e1 } = ada
+        ? await admin.from("rahsia_threads").update({ state }).eq("id", 1)
+        : await admin.from("rahsia_threads").insert({ id: 1, state });
+      if (e1) return json({ error: "Gagal simpan sesi: " + e1.message + " (sudah jalankan 008_threads.sql?)" }, 500);
+      const auth = `https://threads.com/oauth/authorize?${new URLSearchParams({ client_id: appId, redirect_uri: redirectUri, scope: "threads_basic,threads_content_publish", response_type: "code", state })}`;
+      return json({ ok: true, url: auth, redirect_uri: redirectUri });
+    }
 
     let tok;
     try { tok = await getToken(admin, !!body.refresh); } catch (e) { return json({ error: (e as Error).message, not_connected: true }, 400); }
-    const token = tok.token;
+    const token = tok.token, uid = tok.uid;
 
     // Kekal hidup: admin.html panggil ini sekali sehari supaya token tidak tamat tempoh.
     if (body.refresh) return json({ ok: true, refreshed: tok.refreshed, simpan: !!admin });

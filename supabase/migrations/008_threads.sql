@@ -7,8 +7,13 @@ alter table public.listings add column if not exists threads_pautan text;
 -- hanya service role (Edge Function) boleh baca/tulis; anon dan admin di laman tidak boleh.
 create table if not exists public.rahsia_threads (
   id int primary key default 1 check (id = 1),
-  token text not null,
+  token text,
+  user_id text,
+  state text,
   dikemaskini timestamptz not null default now()
 );
+alter table public.rahsia_threads add column if not exists user_id text;
+alter table public.rahsia_threads add column if not exists state text;
+alter table public.rahsia_threads alter column token drop not null;
 alter table public.rahsia_threads enable row level security;
 revoke all on public.rahsia_threads from anon, authenticated;

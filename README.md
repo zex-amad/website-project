@@ -31,6 +31,6 @@ Persediaan: secret `GEMINI_API_KEY`; Settings › Actions › General › "Allow
 
 - Edge Function `supabase/functions/threads-post` terbitkan listing ke Threads (graph.threads.com v1.0): bekas media IMAGE/VIDEO/TEXT, tunggu FINISHED, kemudian `threads_publish`. Teks = `thText()` dalam admin.html (had 500 aksara).
 - Migrasi: `supabase/migrations/008_threads.sql` (lajur `threads_dihantar_pada`, `threads_pautan`; jadual peribadi `rahsia_threads` untuk token yang diperbaharui, RLS tanpa polisi = service role sahaja).
-- Secrets Supabase: `THREADS_USER_ID`, `THREADS_TOKEN` (token jangka panjang 60 hari). Function perbaharui token setiap 7 hari dan admin.html memanggil `{refresh:true}` sekali sehari supaya token tidak tamat.
+- Secrets Supabase: `THREADS_APP_ID`, `THREADS_APP_SECRET`. Sambung dengan butang "Sambung Threads" di admin (OAuth dalam tab yang sama, tanpa pop-up; redirect ke function, kemudian kembali ke admin). Token jangka panjang (60 hari) + ID pengguna disimpan dalam `rahsia_threads`; function perbaharui token setiap 7 hari dan admin.html memanggil `{refresh:true}` sekali sehari. Redirect Callback URL app Meta: `https://ukblmuvaymkoszpcsxie.supabase.co/functions/v1/threads-post`.
 - App Meta berasingan dengan use case "Access the Threads API" (app jenis Business "Autopost" tiada use case).
 - Deploy: nama `threads-post`, matikan Verify JWT. Uji dengan butang "Uji Threads" di admin.
