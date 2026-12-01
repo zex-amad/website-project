@@ -139,7 +139,7 @@ Deno.serve(async (req) => {
       return json({ ok: true, test: true, akaun: me.username, id: me.id, auto_perbaharui: !!admin });
     }
 
-    const { id, text, reply_text, video_url, guna_video, carousel } = body;
+    const { id, text, reply_text, video_url, guna_video, carousel, sorok } = body;
     if (id == null || !text) return json({ error: "ID listing atau teks tiada." }, 400);
     const { data: l, error } = await db.from("listings").select("*").eq("id", id).maybeSingle();
     if (error) return json({ error: `Gagal baca listing #${id}: ${error.message}` }, 500);
@@ -185,9 +185,23 @@ Deno.serve(async (req) => {
     let balasan = false, balasanRalat = "";
     if (reply_text && String(reply_text).trim()) {
       try {
-        const r = await api(token, `${uid}/threads`, { media_type: "TEXT", text: String(reply_text).slice(0, 500), reply_to_id: pub.id });
-        await tunggu(r.id, false);
-        await api(token, `${uid}/threads_publish`, { creation_id: r.id });
+        // Pratonton pautan: guna halaman listing penuh (ada tag OG), bukan pautan pendek/WhatsApp yang hanya melencong.
+        const slug = l.slug || [l.jenis, l.taman, l.kawasan, l.id].filter(Boolean).join(" ").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        const pautanListing = `https://zackahmad.my/hartanah/${slug}/?utm_source=threads&utm_medium=post`;
+        const cuba = async (extra: Record<string, string>) => {
+          const r = await api(token, `${uid}/threads`, { media_type: "TEXT", text: String(reply_text).slice(0, 500), reply_to_id: pub.id, ...extra });
+          await tunggu(r.id, false);
+          await api(token, `${uid}/threads_publish`, { creation_id: r.id });
+        };
+        // Harga disorok -> pratonton guna pautan pendek (tag OG tanpa harga); jika tidak, halaman listing penuh.
+        const pendek = `https://zackahmad.my/thrds/lid${l.id}/`;
+        const pilihan = sorok ? [pendek, pautanListing] : [pautanListing, pendek];
+        let akhir: Error | null = null;
+        for (const u of pilihan) {
+          try { await cuba({ link_attachment: u }); akhir = null; break; }
+          catch (e1) { akhir = e1 as Error; if (!/link/i.test(akhir.message)) throw akhir; }
+        }
+        if (akhir) throw akhir;
         balasan = true;
       } catch (e) { balasanRalat = (e as Error).message; }
     }

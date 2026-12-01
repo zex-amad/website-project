@@ -778,11 +778,17 @@ async function main() {
   // Pautan pendek media sosial (lihat SALURAN): /thrds/lid18/ -> listing dengan UTM; /thrds/lid18/wa/ -> rekod klik
   // WhatsApp dalam analitik_acara (sumber = saluran) dan buka WhatsApp dengan mesej siap (nama listing + ID + saluran).
   {
-    const redir = (to, tajuk) => `<!doctype html><html lang="ms"><head><meta charset="utf-8"><title>${esc(tajuk)} | Zack Ahmad</title><meta name="robots" content="noindex,nofollow"><meta http-equiv="refresh" content="0; url=${to}"><script>location.replace(${JSON.stringify(to)})</script></head><body><p><a href="${to}">${esc(tajuk)}</a></p></body></html>`;
+    // Tag OG supaya Threads/Facebook boleh jana pratonton pautan (tajuk, harga, gambar) untuk pautan pendek.
+    const redir = (to, tajuk, l) => {
+      const img = (l.gambar ?? []).map((g) => g.url).find(Boolean) || SITE + "/img/zack-ahmad.jpg";
+      // Tanpa harga: pratonton pautan pendek tidak dedahkan harga (pilihan "Sorok harga" di Threads/Facebook).
+      const desc = [l.bilik != null ? l.bilik + " bilik" : "", l.keluasan_kps != null ? num(l.keluasan_kps) + " kps" : "", "Gambar penuh & detail · Zack Ahmad, REN 36121"].filter(Boolean).join(" · ");
+      return `<!doctype html><html lang="ms"><head><meta charset="utf-8"><title>${esc(tajuk)} | Zack Ahmad</title><meta name="robots" content="noindex,follow"><link rel="canonical" href="${SITE}${listingPath(l)}"><meta name="description" content="${esc(desc)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Zack Ahmad · Perunding Hartanah"><meta property="og:title" content="${esc(tajuk)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}${listingPath(l)}"><meta property="og:image" content="${esc(img)}"><meta name="twitter:card" content="summary_large_image"><meta http-equiv="refresh" content="0; url=${to}"><script>location.replace(${JSON.stringify(to)})</script></head><body><p><a href="${to}">${esc(tajuk)}</a></p></body></html>`;
+    };
     let n = 0;
     for (const l of all) {
       for (const [kod, [src, nama]] of Object.entries(SALURAN)) {
-        await write(`${kod}/lid${l.id}/index.html`, redir(`${listingPath(l)}?utm_source=${src}&utm_medium=post`, titleOf(l)));
+        await write(`${kod}/lid${l.id}/index.html`, redir(`${listingPath(l)}?utm_source=${src}&utm_medium=post`, titleOf(l), l));
         const wa = `https://wa.me/${WA}?text=${encodeURIComponent(`Salam Zack, saya berminat dengan ${titleOf(l)} (ID #${l.id}). Saya nampak di ${nama}.`)}`;
         await write(`${kod}/lid${l.id}/wa/index.html`, `<!doctype html><html lang="ms"><head><meta charset="utf-8"><title>WhatsApp Zack Ahmad</title><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="font-family:system-ui,sans-serif;text-align:center;padding:40px 16px"><p>Membuka WhatsApp…</p><p><a href="${esc(wa)}">Tekan di sini jika WhatsApp tidak terbuka</a></p>
 <script>${waTrack(l.id, src, wa)}</script></body></html>`);

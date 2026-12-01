@@ -1042,7 +1042,7 @@ button{cursor:pointer}
     if (l.threads_dihantar_pada && !window.confirm('Listing ini sudah dihantar ke Threads. Hantar sekali lagi?')) return;
     var vid = $('th-vid').checked && !!l.fb_video_url;
     toast('Menerbitkan ke Threads…' + (vid ? ' (video boleh ambil masa 1–2 minit)' : ' (±20 saat)'));
-    var r = await db.functions.invoke('threads-post', { body: { id: l.id, text: text, reply_text: reply || undefined, carousel: $('th-carousel').checked, guna_video: vid, video_url: l.fb_video_url || undefined } });
+    var r = await db.functions.invoke('threads-post', { body: { id: l.id, text: text, reply_text: reply || undefined, carousel: $('th-carousel').checked, sorok: $('th-sorok').checked, guna_video: vid, video_url: l.fb_video_url || undefined } });
     var out = r.data || {};
     if (r.error || out.error) {
       var why = await fnError(r, out);
