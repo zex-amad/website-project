@@ -740,6 +740,30 @@ async function main() {
     urls.push({ loc: listingPath(l), lastmod: (l.updated_at || "").slice(0, 10), pri: l.status === "dijual" ? "0.8" : "0.5" });
   }
 
+  // Pautan lama listing (tajuk ditukar -> slug berubah): jana halaman redirect ke pautan baru ikut ID.
+  // Sejarah pautan lama dibaca dari laman yang sedang live (/pautan-lama.json + sitemap.xml) dan diterbitkan semula.
+  {
+    const now = new Map(all.map((l) => [String(l.id), listingPath(l)]));
+    const lama = new Set();
+    if (process.env.PAUTAN_LAMA_JSON) for (const x of JSON.parse(await fs.readFile(process.env.PAUTAN_LAMA_JSON, "utf8"))) lama.add(x);
+    if (!process.env.LISTINGS_JSON) {
+      const get = async (u) => { try { const r = await fetch(SITE + u, { headers: { "user-agent": "zackahmad-build" } }); return r.ok ? await r.text() : ""; } catch (e) { console.warn("PAUTAN_LAMA: gagal baca " + u); return ""; } };
+      try { for (const x of JSON.parse((await get("/pautan-lama.json")) || "[]")) lama.add(x); } catch {}
+      for (const m of (await get("/sitemap.xml")).matchAll(/<loc>https:\/\/zackahmad\.my(\/hartanah\/[^<]+)<\/loc>/g)) lama.add(m[1]);
+    }
+    const simpan = [];
+    for (const old of lama) {
+      const m = old.match(/^\/hartanah\/([a-z0-9-]+)-(\d+)\/$/);
+      if (!m) continue;
+      const to = now.get(m[2]);
+      if (!to || to === old) continue; // listing dipadam (404 betul) atau pautan masih sama
+      simpan.push(old);
+      await write(path.join(old, "index.html"), `<!doctype html><html lang="ms"><head><meta charset="utf-8"><title>Listing telah dipindahkan | Zack Ahmad</title><link rel="canonical" href="${SITE}${to}"><meta name="robots" content="noindex,follow"><meta http-equiv="refresh" content="0; url=${to}"><script>location.replace(${JSON.stringify(to)}+location.search+location.hash)</script></head><body><p>Listing ini telah dipindahkan ke <a href="${to}">${SITE}${to}</a>.</p></body></html>`);
+    }
+    await write("pautan-lama.json", JSON.stringify(simpan.sort(), null, 1));
+    console.log(`PAUTAN_LAMA: ${simpan.length} pautan lama listing dihalakan ke pautan baru.`);
+  }
+
   await write("rumah-dijual/index.html", listPage({
     canonical: "/rumah-dijual/", title: "Rumah Untuk Dijual di Lembah Klang & Semenanjung | Zack Ahmad, REN 36121",
     h1: "Rumah untuk dijual", intro: `Senarai terkini ${dijual.length} rumah untuk dijual oleh Zack Ahmad, Perunding Hartanah Berdaftar REN 36121, di Lembah Klang dan Semenanjung Malaysia.`,
@@ -827,6 +851,8 @@ async function main() {
 (function () {
   var seg = location.pathname.split("/").filter(Boolean), m = seg[0] === "hartanah" && seg.length === 2 && seg[1].match(/-([0-9]+)$/);
   if (!m) return;
+  var map = ${JSON.stringify(Object.fromEntries(all.map((l) => [l.id, listingPath(l)])))};
+  if (map[m[1]] && map[m[1]] !== (location.pathname.slice(-1) === "/" ? location.pathname : location.pathname + "/")) { location.replace(map[m[1]] + location.search + location.hash); return; }
   fetch(${JSON.stringify(SB_URL)} + "/rest/v1/listings?select=id,jenis,taman,kawasan,harga,status&status=neq.draf&id=eq." + m[1], { headers: { apikey: ${JSON.stringify(SB_KEY)} } })
     .then(function (r) { return r.json(); })
     .then(function (rows) {
