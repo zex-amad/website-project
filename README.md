@@ -35,3 +35,9 @@ Persediaan: secret `GEMINI_API_KEY`; Settings › Actions › General › "Allow
 - Gaya teks (dari post Threads Zack yang berprestasi tinggi): hook (Soalan / Jarang jumpa / Santai / Nota Zack), 2–3 kelebihan paling unik sahaja (`thKelebihan()`: endlot/corner, arah, tanah besar, extend/renovate, bebas banjir, transit ≤10 minit, Non-Bumi, freehold…), "📍 Lokasi di …", harga di hujung ("Owner nak jual RM459K jer", pilihan sorok "4xxK"). Post utama tanpa pautan; pautan + WhatsApp dalam balasan 2/2 (`reply_to_id`). Carousel sehingga 10 gambar.
 - App Meta berasingan dengan use case "Access the Threads API" (app jenis Business "Autopost" tiada use case).
 - Deploy: nama `threads-post`, matikan Verify JWT. Uji dengan butang "Uji Threads" di admin.
+
+## Pautan pendek media sosial
+
+- Corak: `zackahmad.my/<saluran>/lid<ID>` → halaman listing dengan UTM; tambah `/wa` → WhatsApp terus dengan mesej siap (nama listing, ID, saluran) dan klik direkod dalam `analitik_acara` (jenis `whatsapp`, sumber = saluran).
+- Saluran (`SALURAN` dalam `scripts/build-site.mjs`): `thrds` = Threads, `fcbk` = Facebook, `ggl` = Google. Tambah saluran baru dengan corak yang sama.
+- Dijana semasa bina laman untuk setiap listing. Listing yang baru disimpan dan belum siap dijana diuruskan oleh 404.html (cari di Supabase, kemudian halakan).

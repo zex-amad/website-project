@@ -345,7 +345,7 @@ button{cursor:pointer}
           <a class="btn btn-line" id="fb-view" target="_blank" rel="noopener" hidden style="min-height:36px;padding:6px 14px;font-size:13px">Lihat di Facebook ↗</a>
           <button type="button" class="btn btn-line" id="fb-test" style="min-height:36px;padding:6px 14px;font-size:13px">Uji Facebook</button>
         </div>
-        <small>Story: gambar utama listing dihantar, atau video Reels jika ada. Story tiada kapsyen dan hilang selepas 24 jam. Pautan dalam kapsyen ditanda utm_source=facebook supaya pelawat dari Facebook kelihatan dalam Prestasi listing.</small>
+        <small>Story: gambar utama listing dihantar, atau video Reels jika ada. Story tiada kapsyen dan hilang selepas 24 jam. Pautan pendek /fcbk/lid… (laman) dan /fcbk/lid…/wa (WhatsApp terus) dikesan sebagai sumber Facebook dalam Prestasi listing.</small>
       </div>
 
       <div class="chk" id="th-box" hidden>
@@ -376,7 +376,7 @@ button{cursor:pointer}
           <button type="button" class="btn btn-line" id="th-test" style="min-height:36px;padding:6px 14px;font-size:13px">Uji Threads</button>
           <button type="button" class="btn btn-line" id="th-connect" style="min-height:36px;padding:6px 14px;font-size:13px">Sambung Threads</button>
         </div>
-        <small>Gaya diambil dari post Threads anda: ayat pembuka yang tarik perhatian, hanya kelebihan paling unik, 📍 lokasi, harga di hujung. Pautan ditanda utm_source=threads.</small>
+        <small>Gaya diambil dari post Threads anda: ayat pembuka yang tarik perhatian, hanya kelebihan paling unik, 📍 lokasi, harga di hujung. Pautan pendek /thrds/lid… dan /thrds/lid…/wa dikesan sebagai sumber Threads.</small>
       </div>
 
       <div class="actions">
@@ -829,10 +829,9 @@ button{cursor:pointer}
 
   /* ---------- Facebook Page (Meta Graph API melalui Edge Function facebook-post) ---------- */
   var fbEdited = {};
-  function fbUrl(l) {
-    var slug = l.slug || slugify([l.jenis, l.taman, l.kawasan, l.id].filter(Boolean).join(' '));
-    return 'https://zackahmad.my/hartanah/' + slug + '/?utm_source=facebook&utm_medium=post';
-  }
+  // Pautan pendek media sosial: /fcbk/lid18 (laman listing) dan /fcbk/lid18/wa (WhatsApp terus); dijana semasa bina laman.
+  function shortUrl(l, kod) { return 'https://zackahmad.my/' + kod + '/lid' + l.id; }
+  function fbUrl(l) { return shortUrl(l, 'fcbk'); }
   function fbText(l) {
     var rm = function (n) { return 'RM' + Number(n).toLocaleString('en-MY'); };
     var has = function (v) { return v != null && String(v).trim() !== ''; };
@@ -847,7 +846,7 @@ button{cursor:pointer}
         'Alhamdulillah, satu lagi unit berjaya dijual' + bila + '. Terima kasih atas kepercayaan pemilik dan pembeli 🙏', '',
         '🏡 Ada rumah, tanah, kedai atau kilang nak dijual di ' + (l.kawasan || 'kawasan anda') + '?',
         'Saya bantu kaji harga pasaran sebenar dan uruskan jualan sehingga serah kunci.', '',
-        '📲 WhatsApp Zack: 019-607 1970'];
+        '📲 WhatsApp Zack: ' + fbUrl(l) + '/wa'];
     } else {
       var bulan = l.harga ? Math.round(l.harga * 0.9 * (0.042 / 12) / (1 - Math.pow(1 + 0.042 / 12, -420)) / 10) * 10 : 0;
       var psf = l.harga && has(l.keluasan_kps) ? Math.round(l.harga / Number(l.keluasan_kps)) : 0;
@@ -862,7 +861,7 @@ button{cursor:pointer}
         has(l.yuran_penyelenggaraan) ? '🧾 Maintenance RM' + l.yuran_penyelenggaraan + ' sebulan' : '',
         bulan ? '💳 Anggaran ansuran ≈ ' + rm(bulan) + ' sebulan*' : '',
         dekat.length ? '' : null].concat(dekat.map(function (x) { return '✅ ' + x; }))
-        .concat(['', '📲 WhatsApp Zack: 019-607 1970', '🔗 Gambar penuh & kalkulator ansuran: ' + fbUrl(l), '',
+        .concat(['', '📲 WhatsApp Zack: ' + fbUrl(l) + '/wa', '🔗 Gambar penuh & kalkulator ansuran: ' + fbUrl(l), '',
           bulan ? '*Pembiayaan 90%, 35 tahun, 4.2%. Anggaran sahaja.' : '']);
     }
     t.push('Zack Ahmad · REN 36121 · Legacy Real Property Sdn Bhd');
@@ -942,7 +941,7 @@ button{cursor:pointer}
 
   /* ---------- Threads (gaya Zack: hook + kelebihan unik + 📍 lokasi + harga; pautan di balasan 2/2) ---------- */
   var thEdited = {}, thHook = {}, HOOKS = ['soalan', 'jarang', 'santai', 'nota'];
-  function thUrl(l) { return fbUrl(l).replace('utm_source=facebook', 'utm_source=threads'); }
+  function thUrl(l) { return shortUrl(l, 'thrds'); }
   function thHarga(l, sorok) {
     var h = Number(l.harga) || 0; if (!h) return '';
     if (h >= 1e6) { var j = (h / 1e6).toFixed(h % 1e6 ? 2 : 0).replace(/0$/, '').replace(/\.$/, ''); return sorok ? 'RM' + String(Math.floor(h / 1e6)) + '.x juta' : 'RM' + j + ' juta'; }
@@ -997,7 +996,7 @@ button{cursor:pointer}
     var utama = [pembuka, ''].concat(thKelebihan(l).join('\n\n').split('\n')).concat(['', lokasi, '', harga ? 'Owner nak jual ' + harga + ' jer.' : 'Ada peminat ke?']).join('\n')
       .replace(/\n{3,}/g, '\n\n').trim();
     if (utama.length > 500) utama = utama.slice(0, 497) + '…';
-    var balas = 'Gambar penuh, kalkulator ansuran & detail lengkap 👇\n' + thUrl(l) + '\n\nNak view? WhatsApp Zack 019-607 1970';
+    var balas = 'Gambar penuh, kalkulator ansuran & detail lengkap 👇\n' + thUrl(l) + '\n\nNak view? WhatsApp terus 👇\n' + thUrl(l) + '/wa';
     return { utama: utama, balas: balas };
   }
   function thCount() { var n = $('th-text').value.length; $('th-count').textContent = '(' + n + ' / 500)'; $('th-count').style.color = n > 500 ? '#B42318' : ''; }

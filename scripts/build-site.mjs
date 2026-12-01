@@ -35,6 +35,17 @@ const num = (n) => (n === null || n === undefined || n === "" ? null : Number(n)
 const slugFor = (l) => l.slug || slugify([l.jenis, l.taman, l.kawasan, l.id].filter(Boolean).join(" "));
 const listingPath = (l) => `/hartanah/${slugFor(l)}/`;
 const areaPath = (kawasan, negeri) => `/rumah-dijual/${slugify(negeri || "Selangor")}/${slugify(kawasan)}/`;
+// Saluran pautan pendek: /<kod>/lid<id>/ (laman listing + UTM) dan /<kod>/lid<id>/wa/ (WhatsApp terus, dikesan).
+// Tambah saluran baru di sini dengan corak yang sama, contoh: tktk: ["tiktok", "TikTok"].
+const SALURAN = { thrds: ["threads", "Threads"], fcbk: ["facebook", "Facebook"], ggl: ["gbp", "Google"] };
+// Skrip kecil: rekod klik WhatsApp (tanpa cookie; ID pelawat rawak sama seperti tracker listing), kemudian buka WhatsApp.
+// id/src/wa boleh jadi nilai tetap (rentetan JSON) atau ungkapan JS (untuk halaman 404).
+const waTrack = (id, src, wa, js = false) => {
+  const v = (x) => (js ? x : JSON.stringify(x));
+  return `(function(){var go=function(){location.replace(${v(wa)})};try{if(localStorage.getItem('za_admin')==='1')return go();var p=localStorage.getItem('za_v');if(!p){p=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('za_v',p);}
+fetch(${JSON.stringify(SB_URL + "/rest/v1/analitik_acara")},{method:'POST',keepalive:true,headers:{apikey:${JSON.stringify(SB_KEY)},'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({listing_id:Number(${v(id)}),jenis:'whatsapp',pelawat:p.slice(0,24),sumber:${v(src)},peranti:/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'telefon':'komputer'})}).catch(function(){});}catch(e){}
+setTimeout(go,350);})();`;
+};
 const titleOf = (l) => `${l.jenis} di ${l.taman}${l.kawasan ? ", " + l.kawasan : ""}`;
 const soldWhen = (l) => {
   if (!l.tarikh_terjual) return "Terjual";
@@ -764,6 +775,23 @@ async function main() {
     console.log(`PAUTAN_LAMA: ${simpan.length} pautan lama listing dihalakan ke pautan baru.`);
   }
 
+  // Pautan pendek media sosial (lihat SALURAN): /thrds/lid18/ -> listing dengan UTM; /thrds/lid18/wa/ -> rekod klik
+  // WhatsApp dalam analitik_acara (sumber = saluran) dan buka WhatsApp dengan mesej siap (nama listing + ID + saluran).
+  {
+    const redir = (to, tajuk) => `<!doctype html><html lang="ms"><head><meta charset="utf-8"><title>${esc(tajuk)} | Zack Ahmad</title><meta name="robots" content="noindex,nofollow"><meta http-equiv="refresh" content="0; url=${to}"><script>location.replace(${JSON.stringify(to)})</script></head><body><p><a href="${to}">${esc(tajuk)}</a></p></body></html>`;
+    let n = 0;
+    for (const l of all) {
+      for (const [kod, [src, nama]] of Object.entries(SALURAN)) {
+        await write(`${kod}/lid${l.id}/index.html`, redir(`${listingPath(l)}?utm_source=${src}&utm_medium=post`, titleOf(l)));
+        const wa = `https://wa.me/${WA}?text=${encodeURIComponent(`Salam Zack, saya berminat dengan ${titleOf(l)} (ID #${l.id}). Saya nampak di ${nama}.`)}`;
+        await write(`${kod}/lid${l.id}/wa/index.html`, `<!doctype html><html lang="ms"><head><meta charset="utf-8"><title>WhatsApp Zack Ahmad</title><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="font-family:system-ui,sans-serif;text-align:center;padding:40px 16px"><p>Membuka WhatsApp…</p><p><a href="${esc(wa)}">Tekan di sini jika WhatsApp tidak terbuka</a></p>
+<script>${waTrack(l.id, src, wa)}</script></body></html>`);
+        n += 2;
+      }
+    }
+    console.log(`PAUTAN_PENDEK: ${n} pautan pendek (${Object.keys(SALURAN).map((k) => "/" + k + "/lid…").join(", ")} + /wa) dijana.`);
+  }
+
   await write("rumah-dijual/index.html", listPage({
     canonical: "/rumah-dijual/", title: "Rumah Untuk Dijual di Lembah Klang & Semenanjung | Zack Ahmad, REN 36121",
     h1: "Rumah untuk dijual", intro: `Senarai terkini ${dijual.length} rumah untuk dijual oleh Zack Ahmad, Perunding Hartanah Berdaftar REN 36121, di Lembah Klang dan Semenanjung Malaysia.`,
@@ -849,7 +877,26 @@ async function main() {
 <script>
 // Listing baru diterbitkan tetapi halamannya belum siap dijana: semak Supabase, papar maklumat ringkas & muat semula automatik.
 (function () {
-  var seg = location.pathname.split("/").filter(Boolean), m = seg[0] === "hartanah" && seg.length === 2 && seg[1].match(/-([0-9]+)$/);
+  var seg = location.pathname.split("/").filter(Boolean);
+  // Pautan pendek (/thrds/lid18, /fcbk/lid18/wa …) untuk listing yang belum siap dijana: cari di Supabase.
+  var SAL = ${JSON.stringify(SALURAN)}, sp = SAL[seg[0]] && seg[1] && seg[1].match(/^lid([0-9]+)$/);
+  if (sp) {
+    fetch(${JSON.stringify(SB_URL)} + "/rest/v1/listings?select=id,jenis,taman,kawasan,slug&status=neq.draf&id=eq." + sp[1], { headers: { apikey: ${JSON.stringify(SB_KEY)} } })
+      .then(function (r) { return r.json(); })
+      .then(function (rows) {
+        var l = rows && rows[0]; if (!l) return;
+        var t = [l.jenis, l.taman].filter(Boolean).join(" di ") + (l.kawasan ? ", " + l.kawasan : ""), src = SAL[seg[0]][0];
+        if (seg[2] === "wa") {
+          var wa = "https://wa.me/${WA}?text=" + encodeURIComponent("Salam Zack, saya berminat dengan " + t + " (ID #" + l.id + "). Saya nampak di " + SAL[seg[0]][1] + ".");
+          ${waTrack("l.id", "src", "wa", true)}
+        } else {
+          var slug = l.slug || [l.jenis, l.taman, l.kawasan, l.id].filter(Boolean).join(" ").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+          location.replace("/hartanah/" + slug + "/?utm_source=" + src + "&utm_medium=post");
+        }
+      }).catch(function () {});
+    return;
+  }
+  var m = seg[0] === "hartanah" && seg.length === 2 && seg[1].match(/-([0-9]+)$/);
   if (!m) return;
   var map = ${JSON.stringify(Object.fromEntries(all.map((l) => [l.id, listingPath(l)])))};
   if (map[m[1]] && map[m[1]] !== (location.pathname.slice(-1) === "/" ? location.pathname : location.pathname + "/")) { location.replace(map[m[1]] + location.search + location.hash); return; }
