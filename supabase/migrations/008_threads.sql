@@ -17,3 +17,5 @@ alter table public.rahsia_threads add column if not exists state text;
 alter table public.rahsia_threads alter column token drop not null;
 alter table public.rahsia_threads enable row level security;
 revoke all on public.rahsia_threads from anon, authenticated;
+-- Projek Supabase baharu tidak memberi kebenaran jadual secara automatik: benarkan Edge Function (service role) sahaja.
+grant select, insert, update, delete on public.rahsia_threads to service_role;
