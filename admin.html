@@ -350,23 +350,33 @@ button{cursor:pointer}
 
       <div class="chk" id="th-box" hidden>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <strong style="font-size:15px">Threads</strong>
+          <strong style="font-size:15px">Threads <span style="font-weight:400;color:var(--ink-muted)">· gaya Zack</span></strong>
           <span id="th-st" style="font-size:12px;font-weight:600;color:#8A6420;background:#fff;border:1px solid #D9B26A;border-radius:999px;padding:3px 10px">Belum pernah dihantar</span>
         </div>
-        <small>Teks Threads <span id="th-count"></span> · versi ringkas, had 500 aksara.</small>
-        <textarea id="th-text" rows="9" style="width:100%;font:14px/1.45 inherit;padding:10px;border:1px solid #d8d2c4;border-radius:10px;background:#fff;resize:vertical"></textarea>
+        <div id="th-hooks" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font-size:13px;font-weight:600">Hook:</span>
+          <button type="button" class="btn" data-hook="soalan" style="min-height:34px;padding:4px 12px;font-size:13px;border:1px solid #CFC7B5">Soalan</button>
+          <button type="button" class="btn" data-hook="jarang" style="min-height:34px;padding:4px 12px;font-size:13px;border:1px solid #CFC7B5">Jarang jumpa</button>
+          <button type="button" class="btn" data-hook="santai" style="min-height:34px;padding:4px 12px;font-size:13px;border:1px solid #CFC7B5">Santai</button>
+          <button type="button" class="btn" data-hook="nota" style="min-height:34px;padding:4px 12px;font-size:13px;border:1px solid #CFC7B5">Nota Zack</button>
+        </div>
+        <small><strong>1/2 · Post utama</strong> <span id="th-count"></span>: hook, 2–3 kelebihan paling unik, 📍 lokasi, harga.</small>
+        <textarea id="th-text" rows="11" style="width:100%;font:14px/1.45 inherit;padding:10px;border:1px solid #d8d2c4;border-radius:10px;background:#fff;resize:vertical"></textarea>
+        <label><input type="checkbox" id="th-sorok"> Sorok harga (contoh: "Owner nak jual 1xxK jer") untuk tarik DM</label>
+        <small><strong>2/2 · Balasan dengan pautan</strong>: pautan diletak di balasan, bukan post utama.</small>
+        <textarea id="th-reply" rows="4" style="width:100%;font:14px/1.45 inherit;padding:10px;border:1px solid #d8d2c4;border-radius:10px;background:#fff;resize:vertical"></textarea>
+        <label><input type="checkbox" id="th-carousel" checked> Carousel: sertakan sehingga 10 gambar listing (gambar pertama dahulu)</label>
+        <label id="th-vid-wrap" hidden><input type="checkbox" id="th-vid"> Guna video Reels (bukan gambar)</label>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
           <button type="button" class="btn btn-line" id="th-regen" style="min-height:36px;padding:6px 14px;font-size:13px">↻ Jana semula</button>
           <button type="button" class="btn btn-line" id="th-copy" style="min-height:36px;padding:6px 14px;font-size:13px">Salin teks</button>
         </div>
-        <label id="th-vid-wrap" hidden><input type="checkbox" id="th-vid"> Guna video Reels (bukan gambar)</label>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
-          <button type="button" class="btn" id="th-post" style="min-height:40px;padding:8px 16px;font-size:14px;background:#000;color:#fff;border:0">Terbit ke Threads</button>
+          <button type="button" class="btn" id="th-post" style="min-height:40px;padding:8px 16px;font-size:14px;background:#000;color:#fff;border:0">Terbit ke Threads (1/2 + 2/2)</button>
           <a class="btn btn-line" id="th-view" target="_blank" rel="noopener" hidden style="min-height:36px;padding:6px 14px;font-size:13px">Lihat di Threads ↗</a>
           <button type="button" class="btn btn-line" id="th-test" style="min-height:36px;padding:6px 14px;font-size:13px">Uji Threads</button>
           <button type="button" class="btn btn-line" id="th-connect" style="min-height:36px;padding:6px 14px;font-size:13px">Sambung Threads</button>
         </div>
-        <small>Gambar utama listing disertakan, atau video Reels jika ditanda. Pautan ditanda utm_source=threads.</small>
+        <small>Gaya diambil dari post Threads anda: ayat pembuka yang tarik perhatian, hanya kelebihan paling unik, 📍 lokasi, harga di hujung. Pautan ditanda utm_source=threads.</small>
       </div>
 
       <div class="actions">
@@ -930,36 +940,85 @@ button{cursor:pointer}
     toast('Ujian berjaya ✓ Disambung ke Page "' + out.page.name + '". Tiada apa diterbitkan.');
   });
 
-  /* ---------- Threads (Threads API melalui Edge Function threads-post) ---------- */
-  var thEdited = {};
+  /* ---------- Threads (gaya Zack: hook + kelebihan unik + 📍 lokasi + harga; pautan di balasan 2/2) ---------- */
+  var thEdited = {}, thHook = {}, HOOKS = ['soalan', 'jarang', 'santai', 'nota'];
   function thUrl(l) { return fbUrl(l).replace('utm_source=facebook', 'utm_source=threads'); }
-  function thText(l) {
-    var has = function (v) { return v != null && String(v).trim() !== ''; };
-    var k = function (x) { return x >= 1000 ? Math.round(x / 1000) + 'K' : x; };
-    var t;
+  function thHarga(l, sorok) {
+    var h = Number(l.harga) || 0; if (!h) return '';
+    if (h >= 1e6) { var j = (h / 1e6).toFixed(h % 1e6 ? 2 : 0).replace(/0$/, '').replace(/\.$/, ''); return sorok ? 'RM' + String(Math.floor(h / 1e6)) + '.x juta' : 'RM' + j + ' juta'; }
+    var k = Math.round(h / 1000);
+    return sorok ? String(k).charAt(0) + 'xxK' : 'RM' + k + 'K';
+  }
+  // Kelebihan paling unik (maksimum 3), ikut keutamaan. Hanya dari data listing; tiada fakta direka.
+  function thKelebihan(l) {
+    var teks = [l.ringkasan, l.penerangan, l.nota_zack].join(' \n ').toLowerCase();
+    var strata = /pangsapuri|apartment|kondo|condo|flat|servis|service|townhouse/i.test(l.jenis || '');
+    var out = [], ada = function (re) { return re.test(teks); };
+    var push = function (x) { if (x && out.indexOf(x) < 0) out.push(x); };
+    if (ada(/corner|end ?lot|unit tepi|lot tepi|hujung/)) push(strata ? 'Unit corner, lebih privasi.' : 'Unit tepi (endlot), ada tanah ekstra + parkir lebih.');
+    if (l.arah && /lapang|padang|tasik|taman|hutan|bukit|tak (facing|menghadap)|tidak menghadap/i.test(l.arah)) push(l.arah.trim().replace(/^menghadap/i, 'Depan').replace(/\.?$/, '.') .replace(/^./, function (c) { return c.toUpperCase(); }));
+    if (!strata && Number(l.keluasan_tanah) >= 2000) push('Saiz tanah ' + Number(l.keluasan_tanah).toLocaleString('en-MY') + ' kps.');
+    if (strata && Number(l.keluasan_kps) >= 950) push('Saiz ' + Number(l.keluasan_kps).toLocaleString('en-MY') + ' kps, luas untuk kondo.');
+    if (!strata && Number(l.keluasan_kps) >= 2200) push('Binaan ' + Number(l.keluasan_kps).toLocaleString('en-MY') + ' kps (besar!).');
+    if (ada(/full extend|dah extend|sudah extend|extend dapur|dapur (dah |sudah )?extend|diubah suai|renovat/) || l.keadaan === 'Diubah suai penuh') push(ada(/dapur/) && ada(/extend/) ? 'Dapur dah extend.' : 'Rumah dah full renovate, masuk terus duduk.');
+    if (ada(/bebas banjir|tak banjir|tidak banjir|tiada banjir/)) push('Kawasan bebas banjir.');
+    if (ada(/loteng/)) push('Siap ada loteng.');
+    if (ada(/view|pemandangan/)) push('View cun.');
+    var transit = String(l.kemudahan || '').split(/\n+/).map(function (x) { return x.replace(/^[-•*]\s*/, '').trim(); })
+      .find(function (x) { var m = x.match(/(\d+)\s*min/); return /\b(LRT|MRT|KTM|Komuter|ERL|BRT)\b/i.test(x) && (!m || +m[1] <= 10); });
+    if (transit) push(transit.split(/\s+[–-]\s+/)[0].replace(/^stesen\s+/i, '') + ' memang tak jauh dari sini.');
+    if (l.status_lot === 'Bukan Bumi') push('Status Non-Bumi Lot (semua boleh beli).');
+    if (/freehold|pegangan bebas/i.test(l.pegangan || '')) push('Freehold.');
+    if (Number(l.bilik) >= 5) push(l.bilik + ' bilik, sesuai keluarga besar.');
+    if (/lengkap|fully/i.test(l.perabot || '')) push('Siap perabot.');
+    if (strata && Number(l.yuran_penyelenggaraan) > 0 && Number(l.yuran_penyelenggaraan) <= 200) push('Maintenance RM' + Number(l.yuran_penyelenggaraan) + ' je sebulan.');
+    var sekolah = String(l.kemudahan || '').split(/\n+/).find(function (x) { var m = x.match(/(\d+)\s*min/); return /\b(SK|SMK|sekolah)\b/i.test(x) && m && +m[1] <= 5; });
+    if (out.length < 2 && sekolah) push('Sekolah ' + (sekolah.match(/(\d+)\s*min/)[1]) + ' minit je dari rumah.');
+    if (out.length < 2 && l.bilik) push(l.bilik + ' bilik' + (l.bilik_air ? ' ' + l.bilik_air + ' bilik air' : '') + '.');
+    return out.slice(0, 3);
+  }
+  function thText(l, hook, sorok) {
+    var jenis = String(l.jenis || 'rumah').toLowerCase(), kaw = l.kawasan || l.taman || '';
+    var lokasi = '📍 Lokasi di ' + [l.taman, l.kawasan].filter(Boolean).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(', ');
+    var harga = thHarga(l, sorok);
     if (l.status === 'terjual') {
-      t = ['✅ TERJUAL: ' + l.jenis + ' di ' + (l.taman || l.kawasan || ''), '', 'Satu lagi unit berjaya dijual. Terima kasih pemilik & pembeli 🙏', '',
-        'Nak jual rumah, tanah, kedai atau kilang di ' + (l.kawasan || 'kawasan anda') + '? DM atau WhatsApp 019-607 1970.'];
-    } else {
-      var bulan = l.harga ? Math.round(l.harga * 0.9 * (0.042 / 12) / (1 - Math.pow(1 + 0.042 / 12, -420)) / 10) * 10 : 0;
-      var dekat = String(l.kemudahan || '').split(/\n+/).map(function (x) { return x.replace(/^[-•*]\s*/, '').trim(); }).filter(Boolean).slice(0, 3);
-      t = ['🏠 ' + (has(l.bilik) ? l.bilik + ' bilik' : l.jenis) + (l.harga ? ', RM' + k(l.harga) : '') + ' di ' + (l.taman ? l.taman + ', ' : '') + (l.kawasan || '') + '.', '',
-        [has(l.keluasan_kps) ? Number(l.keluasan_kps).toLocaleString('en-MY') + ' kps' : '', has(l.bilik_air) ? l.bilik_air + ' bilik air' : '',
-          has(l.yuran_penyelenggaraan) ? 'maintenance RM' + l.yuran_penyelenggaraan : '', bulan ? 'ansuran ≈ RM' + bulan.toLocaleString('en-MY') + '/bulan*' : ''].filter(Boolean).join(' · '),
-        dekat.length ? '' : null, dekat.length ? 'Dekat ' + dekat.join(', ') + '.' : null,
-        '', 'Gambar penuh 👇', thUrl(l), '', bulan ? '*Anggaran: 90%, 35 thn, 4.2%' : ''];
+      return { utama: ['Alhamdulillah, ' + jenis + ' ni dah SOLD ✅', '', lokasi, '', 'Terima kasih owner & pembeli atas kepercayaan.', '', 'Ada rumah nak jual area ' + kaw + '? DM je, saya bantu.'].join('\n'),
+        balas: 'Rekod jualan saya 👇\nhttps://zackahmad.my/terjual/?utm_source=threads&utm_medium=post\n\nWhatsApp Zack 019-607 1970' };
     }
-    var out = t.filter(function (x) { return x !== null; }).filter(function (x, i, a) { return !(x === '' && (i === 0 || a[i - 1] === '')); }).join('\n').trim();
-    if (out.length > 500) out = out.replace(/\nDekat [^\n]*/, '').trim();
-    return out.slice(0, 500);
+    var murah = Number(l.harga) && Number(l.harga) <= (/(pangsapuri|apartment|flat)/i.test(l.jenis || '') ? 250000 : 400000);
+    var nota = String(l.nota_zack || '').split(/(?<=[.!?])\s+|\n+/)[0];
+    var H = {
+      soalan: 'Ada yang cari ' + jenis + (Number(l.bilik) ? ' ' + l.bilik + ' bilik' : '') + ' di ' + kaw + '?',
+      jarang: murah ? 'Betul-betul macam "durian runtuh" unit ni. Jarang-jarang muncul dengan harga macam ni.' : 'Dekat ' + kaw + ' memang susah nak jumpa ' + jenis + ' macam ni.',
+      santai: 'Macam best ' + (/(pangsapuri|apartment|kondo|condo|flat)/i.test(l.jenis || '') ? 'unit' : 'rumah') + ' ni.',
+      nota: nota || ''
+    };
+    var pembuka = H[hook] || H.jarang;
+    var utama = [pembuka, ''].concat(thKelebihan(l).join('\n\n').split('\n')).concat(['', lokasi, '', harga ? 'Owner nak jual ' + harga + ' jer.' : 'Ada peminat ke?']).join('\n')
+      .replace(/\n{3,}/g, '\n\n').trim();
+    if (utama.length > 500) utama = utama.slice(0, 497) + '…';
+    var balas = 'Gambar penuh, kalkulator ansuran & detail lengkap 👇\n' + thUrl(l) + '\n\nNak view? WhatsApp Zack 019-607 1970';
+    return { utama: utama, balas: balas };
   }
   function thCount() { var n = $('th-text').value.length; $('th-count').textContent = '(' + n + ' / 500)'; $('th-count').style.color = n > 500 ? '#B42318' : ''; }
+  function thFill(l) {
+    var t = thText(l, thHook[l.id] || (l.nota_zack ? 'nota' : 'jarang'), $('th-sorok').checked);
+    $('th-text').value = t.utama; $('th-reply').value = t.balas; thCount();
+  }
+  function thChips(l) {
+    var cur = thHook[l.id] || (l.nota_zack ? 'nota' : 'jarang');
+    [].forEach.call(document.querySelectorAll('#th-hooks button'), function (b) {
+      var on = b.dataset.hook === cur; b.setAttribute('aria-pressed', on);
+      b.style.background = on ? '#13203A' : '#fff'; b.style.color = on ? '#F6F3EC' : '#13203A'; b.style.borderColor = on ? '#13203A' : '#CFC7B5';
+      b.hidden = b.dataset.hook === 'nota' && !l.nota_zack;
+    });
+  }
   function renderTh(l) {
     var ok = l.status === 'dijual' || l.status === 'terjual';
     $('th-box').hidden = !ok;
     if (!ok) return;
-    if (!thEdited[l.id]) $('th-text').value = thText(l);
-    thCount();
+    thChips(l);
+    if (!thEdited[l.id]) thFill(l); else thCount();
     var ready = 'threads_dihantar_pada' in l;
     $('th-st').textContent = !ready ? 'Perlu jalankan 008_threads.sql' : l.threads_dihantar_pada ? 'Dihantar ' + new Date(l.threads_dihantar_pada).toLocaleString('ms-MY', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'Belum pernah dihantar';
     $('th-st').style.color = l.threads_dihantar_pada ? '#1F6B3A' : '#8A6420';
@@ -968,17 +1027,23 @@ button{cursor:pointer}
     $('th-view').hidden = !l.threads_pautan;
     if (l.threads_pautan) $('th-view').href = l.threads_pautan;
   }
+  document.querySelectorAll('#th-hooks button').forEach(function (b) {
+    b.addEventListener('click', function () { var l = sel(); if (!l) return; thHook[l.id] = b.dataset.hook; thEdited[l.id] = false; thChips(l); thFill(l); });
+  });
+  $('th-sorok').addEventListener('change', function () { var l = sel(); if (!l) return; thEdited[l.id] = false; thFill(l); });
   $('th-text').addEventListener('input', function () { var l = sel(); if (l) thEdited[l.id] = true; thCount(); });
-  $('th-regen').addEventListener('click', function () { var l = sel(); if (!l) return; thEdited[l.id] = false; $('th-text').value = thText(l); thCount(); toast('Teks Threads dijana semula ✓'); });
-  $('th-copy').addEventListener('click', function () { copyText($('th-text').value, 'Teks Threads'); });
+  $('th-reply').addEventListener('input', function () { var l = sel(); if (l) thEdited[l.id] = true; });
+  $('th-regen').addEventListener('click', function () { var l = sel(); if (!l) return; thEdited[l.id] = false; thFill(l); toast('Teks Threads dijana semula ✓'); });
+  $('th-copy').addEventListener('click', function () { copyText($('th-text').value + '\n\n— 2/2 —\n' + $('th-reply').value, 'Teks Threads'); });
   $('th-post').addEventListener('click', async function () {
     var l = sel(); if (!l) return;
-    var text = $('th-text').value.trim();
+    var text = $('th-text').value.trim(), reply = $('th-reply').value.trim();
     if (!text) { toast('Teks Threads kosong.', true); return; }
-    if (text.length > 500) { toast('Teks Threads melebihi 500 aksara. Pendekkan dahulu.', true); return; }
+    if (text.length > 500 || reply.length > 500) { toast('Teks Threads melebihi 500 aksara. Pendekkan dahulu.', true); return; }
     if (l.threads_dihantar_pada && !window.confirm('Listing ini sudah dihantar ke Threads. Hantar sekali lagi?')) return;
-    toast('Menerbitkan ke Threads…' + ($('th-vid').checked ? ' (video boleh ambil masa 1–2 minit)' : ' (±10 saat)'));
-    var r = await db.functions.invoke('threads-post', { body: { id: l.id, text: text, guna_video: $('th-vid').checked && !!l.fb_video_url, video_url: l.fb_video_url || undefined } });
+    var vid = $('th-vid').checked && !!l.fb_video_url;
+    toast('Menerbitkan ke Threads…' + (vid ? ' (video boleh ambil masa 1–2 minit)' : ' (±20 saat)'));
+    var r = await db.functions.invoke('threads-post', { body: { id: l.id, text: text, reply_text: reply || undefined, carousel: $('th-carousel').checked, guna_video: vid, video_url: l.fb_video_url || undefined } });
     var out = r.data || {};
     if (r.error || out.error) {
       var why = await fnError(r, out);
@@ -988,7 +1053,7 @@ button{cursor:pointer}
     l.threads_dihantar_pada = out.threads_dihantar_pada;
     if (out.threads_pautan) l.threads_pautan = out.threads_pautan;
     renderTh(l);
-    toast('Diterbitkan ke Threads ✓' + (out.warning ? ' ⚠️ ' + out.warning : ''), !!out.warning);
+    toast('Diterbitkan ke Threads ✓' + (out.balasan ? ' (dengan balasan 2/2)' : '') + (out.warning ? ' ⚠️ ' + out.warning : ''), !!out.warning);
   });
   $('th-test').addEventListener('click', async function () {
     toast('Menguji sambungan Threads…');

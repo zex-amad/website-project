@@ -139,35 +139,63 @@ Deno.serve(async (req) => {
       return json({ ok: true, test: true, akaun: me.username, id: me.id, auto_perbaharui: !!admin });
     }
 
-    const { id, text, video_url, guna_video } = body;
+    const { id, text, reply_text, video_url, guna_video, carousel } = body;
     if (id == null || !text) return json({ error: "ID listing atau teks tiada." }, 400);
     const { data: l, error } = await db.from("listings").select("*").eq("id", id).maybeSingle();
     if (error) return json({ error: `Gagal baca listing #${id}: ${error.message}` }, 500);
     if (!l) return json({ error: `Listing #${id} tidak dijumpai.` }, 404);
     if (l.status === "draf") return json({ error: "Listing draf tidak boleh diterbitkan." }, 400);
 
-    const photo = (l.gambar ?? []).map((g: { url: string }) => g.url).find(Boolean);
+    const photos: string[] = (l.gambar ?? []).map((g: { url: string }) => g.url).filter(Boolean);
     const video = guna_video ? (video_url || l.fb_video_url || "") : "";
-    const params: Record<string, string> = { text: String(text).slice(0, 500) };
-    if (video) Object.assign(params, { media_type: "VIDEO", video_url: video });
-    else if (photo) Object.assign(params, { media_type: "IMAGE", image_url: photo });
-    else params.media_type = "TEXT";
-
-    const c = await api(token, `${uid}/threads`, params);
-    // Tunggu bekas media siap diproses (gambar: beberapa saat; video: sehingga ~2 minit).
-    for (let i = 0; i < (video ? 40 : 15); i++) {
-      await sleep(i === 0 ? 2000 : 3000);
-      const s = await api(token, c.id, { fields: "status,error_message" }, "GET");
-      if (s.status === "FINISHED" || s.status === "PUBLISHED") break;
-      if (s.status === "ERROR" || s.status === "EXPIRED") throw new Error("Threads menolak media: " + (s.error_message || s.status));
+    const tunggu = async (cid: string, lama: boolean) => {
+      for (let i = 0; i < (lama ? 40 : 15); i++) {
+        await sleep(i === 0 ? 2000 : 3000);
+        const st = await api(token, cid, { fields: "status,error_message" }, "GET");
+        if (st.status === "FINISHED" || st.status === "PUBLISHED") return;
+        if (st.status === "ERROR" || st.status === "EXPIRED") throw new Error("Threads menolak media: " + (st.error_message || st.status));
+      }
+    };
+    const teks = String(text).slice(0, 500);
+    let cid: string;
+    if (video) {
+      cid = (await api(token, `${uid}/threads`, { media_type: "VIDEO", video_url: video, text: teks })).id;
+      await tunggu(cid, true);
+    } else if (carousel && photos.length >= 2) {
+      // Carousel: sehingga 10 gambar (gambar pertama = gambar utama listing).
+      const anak: string[] = [];
+      for (const url of photos.slice(0, 10)) {
+        anak.push((await api(token, `${uid}/threads`, { media_type: "IMAGE", image_url: url, is_carousel_item: "true" })).id);
+      }
+      for (const a of anak) await tunggu(a, false);
+      cid = (await api(token, `${uid}/threads`, { media_type: "CAROUSEL", children: anak.join(","), text: teks })).id;
+      await tunggu(cid, false);
+    } else if (photos.length) {
+      cid = (await api(token, `${uid}/threads`, { media_type: "IMAGE", image_url: photos[0], text: teks })).id;
+      await tunggu(cid, false);
+    } else {
+      cid = (await api(token, `${uid}/threads`, { media_type: "TEXT", text: teks })).id;
+      await tunggu(cid, false);
     }
-    const pub = await api(token, `${uid}/threads_publish`, { creation_id: c.id });
+    const pub = await api(token, `${uid}/threads_publish`, { creation_id: cid });
     let pautan = "";
     try { pautan = (await api(token, pub.id, { fields: "permalink" }, "GET")).permalink || ""; } catch { /* pautan tidak penting */ }
 
+    // Balasan 2/2 dengan pautan listing (pautan tidak diletak dalam post utama).
+    let balasan = false, balasanRalat = "";
+    if (reply_text && String(reply_text).trim()) {
+      try {
+        const r = await api(token, `${uid}/threads`, { media_type: "TEXT", text: String(reply_text).slice(0, 500), reply_to_id: pub.id });
+        await tunggu(r.id, false);
+        await api(token, `${uid}/threads_publish`, { creation_id: r.id });
+        balasan = true;
+      } catch (e) { balasanRalat = (e as Error).message; }
+    }
+
     const at = new Date().toISOString();
     const { error: upErr } = await db.from("listings").update({ threads_dihantar_pada: at, threads_pautan: pautan || null }).eq("id", id);
-    return json({ ok: true, threads_dihantar_pada: at, threads_pautan: pautan || null, warning: upErr ? "Diterbitkan, tetapi gagal tanda dalam pangkalan data: " + upErr.message : undefined });
+    const warn = [upErr ? "gagal tanda dalam pangkalan data: " + upErr.message : "", balasanRalat ? "post utama diterbitkan, tetapi balasan 2/2 gagal: " + balasanRalat : ""].filter(Boolean).join("; ");
+    return json({ ok: true, balasan, threads_dihantar_pada: at, threads_pautan: pautan || null, warning: warn || undefined });
   } catch (e) {
     return json({ error: e instanceof Error ? e.message : String(e) }, 500);
   }
