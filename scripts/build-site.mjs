@@ -683,6 +683,31 @@ ${crumbHtml(crumbs)}
     jsonld: { "@context": "https://schema.org", "@graph": [crumbLd(crumbs), { "@type": "ItemList", itemListElement: ARTICLES.map((a, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + articlePath(a), name: a.tajuk })) }] } });
 }
 
+/* ---------------- halaman statik (dasar privasi, penafian) ---------------- */
+// Kandungan: data/halaman/{slug}.md (frontmatter: tajuk, ringkasan, dikemaskini).
+async function legalPages() {
+  const dir = path.join(ROOT, "data", "halaman");
+  const out = [];
+  for (const f of await fs.readdir(dir).catch(() => [])) {
+    if (!f.endsWith(".md")) continue;
+    const raw = await fs.readFile(path.join(dir, f), "utf8");
+    const m = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+    if (!m) continue;
+    const meta = Object.fromEntries(m[1].split("\n").filter((l) => l.includes(": ")).map((l) => [l.slice(0, l.indexOf(": ")).trim(), l.slice(l.indexOf(": ") + 2).trim()]));
+    const slug = f.replace(/\.md$/, ""), href = `/${slug}/`;
+    const { html } = mdToHtml(m[2].trim());
+    const crumbs = [["Utama", "/"], [meta.tajuk, href]];
+    const body = `<main class="wrap art-wrap"><article class="art">
+${crumbHtml(crumbs)}
+<h1 class="art-h1">${esc(meta.tajuk)}</h1>
+${meta.dikemaskini ? `<p style="color:var(--muted);font-size:14px">Dikemas kini <time datetime="${esc(meta.dikemaskini)}">${fmtDate(meta.dikemaskini)}</time></p>` : ""}
+<div class="prose">${html}</div>
+</article></main>`;
+    out.push({ rel: path.join(slug, "index.html"), href, html: page({ title: `${meta.tajuk} | Zack Ahmad`, desc: meta.ringkasan || meta.tajuk, canonical: href, body, jsonld: { "@context": "https://schema.org", "@graph": [crumbLd(crumbs)] } }) });
+  }
+  return out;
+}
+
 /* ---------------- homepage prerender ---------------- */
 function homeCard(l) {
   const title = titleOf(l);
@@ -764,6 +789,9 @@ async function main() {
     }));
     if (d.length || t.length) urls.push({ loc: href, pri: "0.7" });
   }
+
+  // Dasar privasi, penafian
+  for (const lp of await legalPages()) { await write(lp.rel, lp.html); urls.push({ loc: lp.href, pri: "0.2" }); }
 
   // Panduan (artikel)
   if (ARTICLES.length) {
