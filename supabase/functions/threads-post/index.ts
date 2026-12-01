@@ -1,5 +1,5 @@
 // Supabase Edge Function: threads-post
-// Terbitkan listing ke akaun Threads Zack Ahmad terus melalui Threads API (graph.threads.net), tanpa aplikasi pihak ketiga.
+// Terbitkan listing ke akaun Threads Zack Ahmad terus melalui Threads API (graph.threads.com), tanpa aplikasi pihak ketiga.
 //
 // Secrets di Supabase › Edge Functions › Secrets (JANGAN letak di laman atau GitHub):
 //   THREADS_USER_ID – ID pengguna Threads
@@ -9,7 +9,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const T = "https://graph.threads.net/v1.0";
+const T = "https://graph.threads.com/v1.0";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -55,7 +55,7 @@ async function getToken(admin: ReturnType<typeof createClient> | null, force = f
   if (!token) throw new Error("Threads belum disambung: tetapkan THREADS_USER_ID dan THREADS_TOKEN di Supabase › Edge Functions › Secrets.");
   let refreshed = false;
   if (admin && (force || Date.now() - at > 7 * 864e5)) {
-    const res = await fetch(`https://graph.threads.net/refresh_access_token?grant_type=th_refresh_token&access_token=${encodeURIComponent(token)}`);
+    const res = await fetch(`https://graph.threads.com/refresh_access_token?grant_type=th_refresh_token&access_token=${encodeURIComponent(token)}`);
     const d = await res.json().catch(() => ({}));
     if (res.ok && d.access_token) {
       token = d.access_token;
