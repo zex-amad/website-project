@@ -46,7 +46,7 @@ Selain kos utama di atas, terdapat beberapa perbelanjaan sampingan yang sering d
 * **Yuran Penyelenggaraan / Sinking Fund:** Jika anda membeli rumah jenis berstrata (kondominium atau pangsapuri), anda perlu menyediakan wang pendahuluan untuk yuran penyelenggaraan.
 * **Duit Runding Cara dan Pembaikan:** Kos untuk mengecat semula atau membaiki kerosakan kecil selepas kunci diserahkan.
 
-Nota Zack: [[ZACK: Apakah kesilapan kewangan paling kerap dilakukan oleh pembeli rumah pertama di kawasan Lembah Klang yang menyebabkan mereka gagal meneruskan pembelian pada saat akhir?]]
+Nota Zack: Pembeli rumah pertama sekarang, terutamanya selepas PKP 2020/2021, banyak berdepan masalah/isu atau lebih buruk tidak ada, simpanan yang tidak mencukupi untuk menampung kos-kos yang terlibat untuk beli rumah. Akibatnya ramai terpaksa tangguh hasrat beli rumah. Kebanyakannya masih berharap dapat beli rumah dengan kos/deposit yang rendah. Cuma, kelebihan untuk rumah subsale, pembeli boleh buat penawaran berkenaan deposit/kos tertakluk pada persetujuan bersama dengan pemilik rumah.
 
 ## Contoh Pengiraan Kos Tunai
 
