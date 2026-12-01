@@ -129,6 +129,11 @@ button{cursor:pointer}
 .cdots{display:inline-flex;gap:3px;align-items:center;margin-left:6px}
 .cd{width:20px;height:20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;background:#fff;color:var(--ch);border:1.5px dashed var(--ch);opacity:.5}
 .cd.on{background:var(--ch);color:#fff;border:1.5px solid var(--ch);opacity:1}
+.jd-h{font:700 14px inherit;margin:10px 0 4px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.jd-h span{font-weight:500;color:var(--ink-muted);font-size:12px}
+.jd-sasaran{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.jd-pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:#FBE9E7;color:#A3261B}.jd-pill.ok{background:#E3F1E8;color:#1F6B3A}
+.jd-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.jd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--ch-bg);border-left:4px solid var(--ch);border-radius:10px;padding:8px 10px;font-size:13px}
+.jd-t{flex:1 1 180px}.jd-t small{color:#A3261B}.jd-b{display:flex;gap:6px;flex-wrap:wrap}.jd-b .btn{min-height:32px;padding:4px 10px;font-size:12px}
 .chk>label{display:flex;align-items:center;gap:10px;min-height:32px;cursor:pointer}
 .chk>label>input[type=checkbox]{width:18px;height:18px;accent-color:var(--navy)}
 .chk>small{color:var(--ink-muted);padding-left:28px;margin-top:-6px}
@@ -195,6 +200,12 @@ button{cursor:pointer}
         </select></div>
       <button type="button" class="btn btn-line" id="clear" hidden style="min-height:44px">Kosongkan</button>
     </div>
+    <details class="extra" id="jadual-panel" open style="background:#fff">
+      <summary>📅 Jadual siaran automatik <span class="sub" id="jadual-ringkas" style="font:400 13px inherit;margin-left:6px"></span></summary>
+      <p class="sub" style="margin:6px 0 4px">Post yang diluluskan diterbitkan secara automatik pada masa rawak antara 6 pagi – 12 malam, sasaran minimum 10 sehari setiap saluran (had 20). Hari ini diisi dahulu; bila penuh, ke hari esok. Hari yang kurang 10 ditanda ⚠️.</p>
+      <div id="jadual-body"></div>
+      <button type="button" class="btn btn-line" id="jadual-refresh" style="min-height:32px;padding:4px 12px;font-size:12px;margin-top:8px">↻ Muat semula</button>
+    </details>
     <p class="sub" id="result-note" hidden></p>
     <div class="tabs" role="tablist" id="tabs"></div>
     <ul class="rows" id="rows" aria-label="Senarai listing"></ul>
@@ -359,8 +370,10 @@ button{cursor:pointer}
         <span style="font-size:13px;font-weight:600;color:var(--ink-muted)">Video Reels <span style="font-weight:400">(pilihan: MP4 menegak, 3–90 saat, maksimum 50 MB)</span></span>
         <input type="file" id="fb-video" accept="video/mp4,video/quicktime" style="font:inherit;font-size:14px;padding:8px;border:1px dashed #CFC7B5;border-radius:10px;background:#fff;min-height:44px;width:100%;box-sizing:border-box">
         <small id="fb-video-st"></small>
+        <small id="fb-jadual-st" style="color:#1F4FA3;font-weight:600"></small>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
-          <button type="button" class="btn" id="fb-post" style="min-height:40px;padding:8px 16px;font-size:14px;background:#1877F2;color:#fff;border:0">Terbit post ke Page</button>
+          <button type="button" class="btn btn-navy" id="fb-jadual" style="min-height:40px;padding:8px 16px;font-size:14px">📅 Lulus &amp; jadualkan</button>
+          <button type="button" class="btn" id="fb-post" style="min-height:40px;padding:8px 16px;font-size:14px;background:#1877F2;color:#fff;border:0">Terbit post ke Page sekarang</button>
           <button type="button" class="btn btn-navy" id="fb-reels" style="min-height:40px;padding:8px 16px;font-size:14px">Terbit sebagai Reels</button>
           <button type="button" class="btn btn-line" id="fb-story" style="min-height:40px;padding:8px 16px;font-size:14px">Terbit sebagai Story (status)</button>
         </div>
@@ -388,6 +401,7 @@ button{cursor:pointer}
         <small><strong>2/2 · Balasan dengan pautan WhatsApp</strong>: pautan diletak di balasan, bukan post utama.</small>
         <textarea id="th-reply" rows="4" style="width:100%;font:14px/1.45 inherit;padding:10px;border:1px solid #d8d2c4;border-radius:10px;background:#fff;resize:vertical"></textarea>
         <label><input type="checkbox" id="th-carousel" checked> Carousel: sertakan sehingga 10 gambar listing (gambar pertama dahulu)</label>
+        <small id="th-jadual-st" style="color:#13203A;font-weight:600"></small>
         <label id="th-vid-wrap" hidden><input type="checkbox" id="th-vid"> Guna video Reels (bukan gambar)</label>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
           <button type="button" class="btn btn-line" id="th-regen" style="min-height:36px;padding:6px 14px;font-size:13px">↻ Jana semula</button>
@@ -395,7 +409,8 @@ button{cursor:pointer}
           <button type="button" class="btn btn-line" id="th-link" style="min-height:36px;padding:6px 14px;font-size:13px">Salin pautan listing</button>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
-          <button type="button" class="btn" id="th-post" style="min-height:40px;padding:8px 16px;font-size:14px;background:#000;color:#fff;border:0">Terbit ke Threads (1/2 + 2/2)</button>
+          <button type="button" class="btn btn-navy" id="th-jadual" style="min-height:40px;padding:8px 16px;font-size:14px">📅 Lulus &amp; jadualkan</button>
+          <button type="button" class="btn" id="th-post" style="min-height:40px;padding:8px 16px;font-size:14px;background:#000;color:#fff;border:0">Terbit ke Threads sekarang</button>
           <a class="btn btn-line" id="th-view" target="_blank" rel="noopener" hidden style="min-height:36px;padding:6px 14px;font-size:13px">Lihat di Threads ↗</a>
           <button type="button" class="btn btn-line" id="th-test" style="min-height:36px;padding:6px 14px;font-size:13px">Uji Threads</button>
           <button type="button" class="btn btn-line" id="th-connect" style="min-height:36px;padding:6px 14px;font-size:13px">Sambung Threads</button>
@@ -512,6 +527,7 @@ button{cursor:pointer}
     (e.data || []).forEach(function (x) { state.ejen[x.listing_id] = x; });
     if (state.selId && !sel()) state.selId = null;
     render();
+    loadJadual();
   }
   function alertBox(msg) { $('rows').innerHTML = '<li class="empty">' + esc(msg) + '</li>'; }
 
@@ -953,6 +969,7 @@ button{cursor:pointer}
     $('fb-st').style.color = parts.length ? '#1F6B3A' : '#8A6420';
     ['fb-post', 'fb-reels', 'fb-story'].forEach(function (b) { $(b).disabled = !ready; });
     $('fb-video-st').textContent = l.fb_video_url ? 'Video sedia: ' + l.fb_video_url.split('/').pop() : '';
+    renderJadualListing(l);
     $('fb-view').hidden = !l.fb_pautan;
     if (l.fb_pautan) $('fb-view').href = l.fb_pautan;
   }
@@ -1089,6 +1106,7 @@ button{cursor:pointer}
     $('th-st').textContent = !ready ? 'Perlu jalankan 008_threads.sql' : l.threads_dihantar_pada ? 'Dihantar ' + new Date(l.threads_dihantar_pada).toLocaleString('ms-MY', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'Belum pernah dihantar';
     $('th-st').style.color = l.threads_dihantar_pada ? '#1F6B3A' : '#8A6420';
     $('th-post').disabled = !ready;
+    renderJadualListing(l);
     $('th-vid-wrap').hidden = !l.fb_video_url;
     $('th-view').hidden = !l.threads_pautan;
     if (l.threads_pautan) $('th-view').href = l.threads_pautan;
@@ -1122,6 +1140,168 @@ button{cursor:pointer}
     renderTh(l);
     toast('Diterbitkan ke Threads ✓' + (out.balasan ? ' (dengan balasan 2/2)' : '') + (out.warning ? ' ⚠️ ' + out.warning : ''), !!out.warning);
   });
+  /* ---------- Jadual siaran automatik (Facebook & Threads) ----------
+     Zack edit kapsyen, tekan "Lulus & jadualkan" -> masa rawak 6 pagi – 12 malam (MYT), sasaran minimum JADUAL.sasaran
+     post sehari setiap saluran, had JADUAL.had (hari ini diisi dahulu), jarak JADUAL.jarak minit (turun ke 45/30/20 bila hari padat). Edge Function siar-berjadual (pg_cron, 5 minit) terbitkan. */
+  var JADUAL = { sasaran: 10, had: 20, mula: 6, tamat: 24, jarak: 60, jarakLain: 15, jarakListingSama: 120, awal: 15 };
+  var CH = { facebook: { k: 'fb', nama: 'Facebook', ic: 'f' }, threads: { k: 'th', nama: 'Threads', ic: '@' } };
+  state.jadual = []; state.jadualOk = true;
+  var MYT = 8 * 3600e3;
+  function hariMYT(t) { return new Date(new Date(t).getTime() + MYT).toISOString().slice(0, 10); }
+  function awalHari(hari) { return Date.parse(hari + 'T00:00:00+08:00'); }
+  function masaPanjang(t) { return new Date(t).toLocaleString('ms-MY', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kuala_Lumpur' }); }
+  function jam(t) { return new Date(t).toLocaleTimeString('ms-MY', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kuala_Lumpur' }); }
+  function namaListing(id) { var l = state.listings.find(function (x) { return x.id === id; }); return l ? [l.jenis, l.taman || l.kawasan].filter(Boolean).join(' · ') + ' #' + l.id : 'Listing #' + id; }
+  var AKTIF = ['menunggu', 'sedang', 'diterbitkan'];
+
+  async function loadJadual() {
+    var r = await db.from('jadual_siaran').select('*').or('status.eq.menunggu,masa.gte."' + new Date(Date.now() - 2 * 864e5).toISOString() + '"').order('masa');
+    state.jadualOk = !r.error; state.jadual = r.data || [];
+    renderJadual();
+  }
+
+  // Cari masa rawak: hari pertama (dari hari ini) yang belum capai had JADUAL.had untuk saluran itu.
+  function cariSlot(saluran, listingId, abaiId) {
+    var aktif = state.jadual.filter(function (x) { return AKTIF.indexOf(x.status) >= 0 && x.id !== abaiId; });
+    var jarakMin = [JADUAL.jarak, 45, 30, 20];
+    for (var i = 0; i < 60; i++) {
+      var hari = hariMYT(Date.now() + i * 864e5), d0 = awalHari(hari);
+      var sama = aktif.filter(function (x) { return x.saluran === saluran && hariMYT(x.masa) === hari; });
+      if (sama.length >= JADUAL.had) continue;
+      var lo = Math.max(d0 + JADUAL.mula * 3600e3, Date.now() + JADUAL.awal * 60e3), hi = d0 + JADUAL.tamat * 3600e3 - 5 * 60e3;
+      if (hi - lo < 20 * 60e3) continue;
+      for (var g = 0; g < jarakMin.length; g++) {
+        for (var n = 0; n < 400; n++) {
+          var t = Math.floor((lo + Math.random() * (hi - lo)) / 60e3) * 60e3;
+          var ok = aktif.every(function (x) {
+            var beza = Math.abs(new Date(x.masa).getTime() - t) / 60e3;
+            if (x.saluran === saluran) return beza >= jarakMin[g];
+            return beza >= (x.listing_id === listingId ? JADUAL.jarakListingSama : JADUAL.jarakLain);
+          });
+          if (ok) return new Date(t).toISOString();
+        }
+      }
+    }
+    return null;
+  }
+
+  async function jadualkan(saluran) {
+    var l = sel(); if (!l) return;
+    if (!state.jadualOk) { toast('Jalankan supabase/migrations/009_jadual_siaran.sql di Supabase dahulu.', true); return; }
+    var baris = { listing_id: l.id, saluran: saluran, status_listing: l.status, pilihan: {} };
+    if (saluran === 'facebook') {
+      baris.teks = $('fb-text').value.trim();
+      if (!baris.teks) { toast('Kapsyen Facebook kosong.', true); return; }
+    } else {
+      baris.teks = $('th-text').value.trim(); baris.balasan = $('th-reply').value.trim() || null;
+      if (!baris.teks) { toast('Teks Threads kosong.', true); return; }
+      if (baris.teks.length > 500 || (baris.balasan || '').length > 500) { toast('Teks Threads melebihi 500 aksara. Pendekkan dahulu.', true); return; }
+      baris.pilihan = { carousel: $('th-carousel').checked, sorok: $('th-sorok').checked, guna_video: $('th-vid').checked && !!l.fb_video_url };
+    }
+    var ada = state.jadual.find(function (x) { return x.listing_id === l.id && x.saluran === saluran && x.status === 'menunggu'; });
+    if (ada && !window.confirm('Listing ini sudah dijadualkan ke ' + CH[saluran].nama + ' pada ' + masaPanjang(ada.masa) + '. Tambah satu lagi?')) return;
+    var masa = cariSlot(saluran, l.id);
+    if (!masa) { toast('Tiada slot kosong dalam 60 hari akan datang.', true); return; }
+    baris.masa = masa;
+    var r = await db.from('jadual_siaran').insert(baris).select('*').single();
+    if (r.error) { toast('Gagal jadualkan: ' + r.error.message, true); return; }
+    state.jadual.push(r.data); state.jadual.sort(function (a, b) { return a.masa < b.masa ? -1 : 1; });
+    renderJadual(); renderJadualListing(l);
+    toast('📅 Dijadualkan ke ' + CH[saluran].nama + ': ' + masaPanjang(masa) + ' ✓');
+  }
+  $('fb-jadual').addEventListener('click', function () { jadualkan('facebook'); });
+  $('th-jadual').addEventListener('click', function () { jadualkan('threads'); });
+
+  // Baris status jadual dalam kotak Facebook / Threads listing terpilih.
+  function renderJadualListing(l) {
+    [['facebook', 'fb-jadual-st'], ['threads', 'th-jadual-st']].forEach(function (p) {
+      var el = $(p[1]); if (!el || !l) return;
+      var x = state.jadual.filter(function (j) { return j.listing_id === l.id && j.saluran === p[0] && j.status === 'menunggu'; })[0];
+      el.textContent = x ? '📅 Dijadualkan: ' + masaPanjang(x.masa) + ' (kapsyen yang diluluskan akan digunakan; batal di panel Jadual siaran untuk ubah)' : '';
+    });
+  }
+
+  function renderJadual() {
+    var body = $('jadual-body'); if (!body) return;
+    if (!state.jadualOk) { body.innerHTML = '<p class="sub">Jalankan <code>supabase/migrations/009_jadual_siaran.sql</code> di Supabase untuk mula guna jadual automatik.</p>'; $('jadual-ringkas').textContent = ''; return; }
+    var hariIni = hariMYT(Date.now());
+    var menunggu = state.jadual.filter(function (x) { return x.status === 'menunggu' || x.status === 'sedang'; });
+    var masalah = state.jadual.filter(function (x) { return x.status === 'gagal' || x.status === 'terlepas' || x.status === 'dibatalkan'; });
+    var kira = function (s, h) { return state.jadual.filter(function (x) { return x.saluran === s && hariMYT(x.masa) === h && AKTIF.indexOf(x.status) >= 0; }).length; };
+    var tanda = function (n) { return n + '/' + JADUAL.sasaran + (n >= JADUAL.sasaran ? ' ✓' : ' ⚠️'); };
+    var label3 = function (h, i) { return i === 0 ? 'Hari ini' : i === 1 ? 'Esok' : new Date(awalHari(h) + 12 * 3600e3).toLocaleDateString('ms-MY', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kuala_Lumpur' }); };
+    var tigaHari = [0, 1, 2].map(function (i) { return hariMYT(Date.now() + i * 864e5); });
+    $('jadual-ringkas').textContent = 'Hari ini: FB ' + tanda(kira('facebook', hariIni)) + ' · Threads ' + tanda(kira('threads', hariIni));
+    var item = function (x, butang) {
+      var c = CH[x.saluran];
+      return '<li class="jd ch-' + c.k + '" data-jid="' + x.id + '"><span class="ch-ic" aria-hidden="true">' + c.ic + '</span>' +
+        '<span class="jd-t"><strong>' + esc(jam(x.masa)) + '</strong> ' + esc(namaListing(x.listing_id)) +
+        (x.status === 'sedang' ? ' <em>· sedang diterbitkan…</em>' : '') + (x.ralat ? '<br><small>' + esc(x.status === 'menunggu' ? '' : x.ralat) + '</small>' : '') + '</span>' +
+        '<span class="jd-b">' + butang + '</span></li>';
+    };
+    var b = function (k, t) { return '<button type="button" class="btn btn-line" data-jk="' + k + '">' + t + '</button>'; };
+    var html = '<div class="jd-sasaran">' + tigaHari.map(function (h, i) {
+      return ['facebook', 'threads'].map(function (s) {
+        var n = kira(s, h), cukup = n >= JADUAL.sasaran;
+        return '<span class="jd-pill' + (cukup ? ' ok' : '') + '">' + label3(h, i) + ' · ' + CH[s].nama + ' ' + n + '/' + JADUAL.sasaran + (cukup ? ' ✓' : ' · perlu ' + (JADUAL.sasaran - n) + ' lagi') + '</span>';
+      }).join('');
+    }).join('') + '</div>';
+    if (!menunggu.length) html += '<p class="sub" style="margin:0">Tiada post dalam jadual. Pilih listing, edit kapsyen Facebook/Threads, kemudian tekan <strong>📅 Lulus &amp; jadualkan</strong>.</p>';
+    var ikutHari = {};
+    menunggu.forEach(function (x) { (ikutHari[hariMYT(x.masa)] = ikutHari[hariMYT(x.masa)] || []).push(x); });
+    Object.keys(ikutHari).sort().forEach(function (h) {
+      var label = new Date(awalHari(h) + 12 * 3600e3).toLocaleDateString('ms-MY', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'Asia/Kuala_Lumpur' });
+      html += '<h4 class="jd-h">' + esc(label) + ' <span>Facebook ' + tanda(kira('facebook', h)) + ' · Threads ' + tanda(kira('threads', h)) + '</span></h4><ul class="jd-l">' +
+        ikutHari[h].map(function (x) { return item(x, x.status === 'sedang' ? '' : b('kini', 'Terbit sekarang') + b('tukar', 'Tukar masa') + b('batal', 'Batal')); }).join('') + '</ul>';
+    });
+    if (masalah.length) {
+      html += '<h4 class="jd-h" style="color:#A3261B">Perlu perhatian</h4><ul class="jd-l">' +
+        masalah.map(function (x) { return item(x, b('semula', 'Jadual semula') + b('buang', 'Buang')); }).join('') + '</ul>';
+    }
+    var siap = state.jadual.filter(function (x) { return x.status === 'diterbitkan'; }).slice(-5).reverse();
+    if (siap.length) {
+      html += '<h4 class="jd-h">Baru diterbitkan</h4><ul class="jd-l">' + siap.map(function (x) {
+        return item(x, x.pautan ? '<a class="btn btn-line" href="' + esc(x.pautan) + '" target="_blank" rel="noopener">Lihat ↗</a>' : '');
+      }).join('') + '</ul>';
+    }
+    body.innerHTML = html;
+    renderJadualListing(sel());
+  }
+
+  $('jadual-body').addEventListener('click', async function (e) {
+    var btn = e.target.closest('[data-jk]'); if (!btn) return;
+    var id = Number(btn.closest('[data-jid]').getAttribute('data-jid'));
+    var x = state.jadual.find(function (j) { return j.id === id; }); if (!x) return;
+    var k = btn.getAttribute('data-jk'), r;
+    if (k === 'batal' || k === 'buang') {
+      if (k === 'batal' && !window.confirm('Batalkan post ' + CH[x.saluran].nama + ' pada ' + masaPanjang(x.masa) + '?')) return;
+      r = await db.from('jadual_siaran').delete().eq('id', id);
+      if (r.error) { toast('Gagal: ' + r.error.message, true); return; }
+      state.jadual = state.jadual.filter(function (j) { return j.id !== id; });
+      toast(k === 'batal' ? 'Post dibatalkan ✓' : 'Dibuang ✓');
+    } else if (k === 'tukar' || k === 'semula') {
+      var masa = cariSlot(x.saluran, x.listing_id, id);
+      if (!masa) { toast('Tiada slot kosong.', true); return; }
+      r = await db.from('jadual_siaran').update({ masa: masa, status: 'menunggu', ralat: null, dituntut_pada: null }).eq('id', id).select('*').single();
+      if (r.error) { toast('Gagal: ' + r.error.message, true); return; }
+      Object.assign(x, r.data);
+      toast('Masa baharu: ' + masaPanjang(masa) + ' ✓');
+    } else if (k === 'kini') {
+      if (!window.confirm('Terbitkan post ' + CH[x.saluran].nama + ' ini sekarang?')) return;
+      r = await db.from('jadual_siaran').update({ masa: new Date().toISOString() }).eq('id', id).eq('status', 'menunggu');
+      if (r.error) { toast('Gagal: ' + r.error.message, true); return; }
+      toast('Menerbitkan ke ' + CH[x.saluran].nama + '… (sehingga 1–2 minit)');
+      var f = await db.functions.invoke('siar-berjadual', { body: {} });
+      var out = f.data || {};
+      if (f.error || out.error) { toast('Gagal: ' + (await fnError(f, out)) + ' (Function "siar-berjadual" belum di-deploy?)', true); await loadJadual(); return; }
+      var h = (out.hasil || []).find(function (y) { return y.id === id; });
+      toast(h && h.status === 'diterbitkan' ? 'Diterbitkan ke ' + CH[x.saluran].nama + ' ✓' : h ? 'Tidak diterbitkan: ' + (h.ralat || h.status) : 'Ada post lain yang lebih awal untuk saluran ini; cuba lagi sebentar.', !(h && h.status === 'diterbitkan'));
+      await load(); return;
+    }
+    renderJadual();
+  });
+  $('jadual-refresh').addEventListener('click', function () { loadJadual(); });
+
   $('th-test').addEventListener('click', async function () {
     toast('Menguji sambungan Threads…');
     var r = await db.functions.invoke('threads-post', { body: { test: true } });
