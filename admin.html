@@ -348,6 +348,26 @@ button{cursor:pointer}
         <small>Story: gambar utama listing dihantar, atau video Reels jika ada. Story tiada kapsyen dan hilang selepas 24 jam. Pautan dalam kapsyen ditanda utm_source=facebook supaya pelawat dari Facebook kelihatan dalam Prestasi listing.</small>
       </div>
 
+      <div class="chk" id="th-box" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong style="font-size:15px">Threads</strong>
+          <span id="th-st" style="font-size:12px;font-weight:600;color:#8A6420;background:#fff;border:1px solid #D9B26A;border-radius:999px;padding:3px 10px">Belum pernah dihantar</span>
+        </div>
+        <small>Teks Threads <span id="th-count"></span> · versi ringkas, had 500 aksara.</small>
+        <textarea id="th-text" rows="9" style="width:100%;font:14px/1.45 inherit;padding:10px;border:1px solid #d8d2c4;border-radius:10px;background:#fff;resize:vertical"></textarea>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button type="button" class="btn btn-line" id="th-regen" style="min-height:36px;padding:6px 14px;font-size:13px">↻ Jana semula</button>
+          <button type="button" class="btn btn-line" id="th-copy" style="min-height:36px;padding:6px 14px;font-size:13px">Salin teks</button>
+        </div>
+        <label id="th-vid-wrap" hidden><input type="checkbox" id="th-vid"> Guna video Reels (bukan gambar)</label>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button type="button" class="btn" id="th-post" style="min-height:40px;padding:8px 16px;font-size:14px;background:#000;color:#fff;border:0">Terbit ke Threads</button>
+          <a class="btn btn-line" id="th-view" target="_blank" rel="noopener" hidden style="min-height:36px;padding:6px 14px;font-size:13px">Lihat di Threads ↗</a>
+          <button type="button" class="btn btn-line" id="th-test" style="min-height:36px;padding:6px 14px;font-size:13px">Uji Threads</button>
+        </div>
+        <small>Gambar utama listing disertakan, atau video Reels jika ditanda. Pautan ditanda utm_source=threads.</small>
+      </div>
+
       <div class="actions">
         <button class="btn btn-navy" type="button" id="save">Simpan &amp; terbitkan</button>
         <button class="btn btn-line" type="button" id="draft">Simpan draf</button>
@@ -428,6 +448,7 @@ button{cursor:pointer}
   function showLogin() { $('login').hidden = false; $('app').hidden = true; $('logout').hidden = true; $('rebuild').hidden = true; $('who').textContent = ''; }
   async function showApp(user) {
     try { localStorage.setItem('za_admin', '1'); } catch (e) {} // jangan kira lawatan admin sendiri
+    setTimeout(threadsKeepAlive, 3000);
     $('login').hidden = true; $('app').hidden = false; $('logout').hidden = false; $('rebuild').hidden = false; $('who').textContent = user.email;
     await load();
   }
@@ -678,6 +699,7 @@ button{cursor:pointer}
     $('tg-resend').hidden = !(l.telegram_dihantar_pada && l.status === 'dijual');
     renderGbp(l);
     renderFb(l);
+    renderTh(l);
     renderPhotos(l);
   }
   /* ---------- Google Business Profile (salin & tampal, tanpa API) ---------- */
@@ -906,6 +928,79 @@ button{cursor:pointer}
     toast('Ujian berjaya ✓ Disambung ke Page "' + out.page.name + '". Tiada apa diterbitkan.');
   });
 
+  /* ---------- Threads (Threads API melalui Edge Function threads-post) ---------- */
+  var thEdited = {};
+  function thUrl(l) { return fbUrl(l).replace('utm_source=facebook', 'utm_source=threads'); }
+  function thText(l) {
+    var has = function (v) { return v != null && String(v).trim() !== ''; };
+    var k = function (x) { return x >= 1000 ? Math.round(x / 1000) + 'K' : x; };
+    var t;
+    if (l.status === 'terjual') {
+      t = ['✅ TERJUAL: ' + l.jenis + ' di ' + (l.taman || l.kawasan || ''), '', 'Satu lagi unit berjaya dijual. Terima kasih pemilik & pembeli 🙏', '',
+        'Nak jual rumah, tanah, kedai atau kilang di ' + (l.kawasan || 'kawasan anda') + '? DM atau WhatsApp 019-607 1970.'];
+    } else {
+      var bulan = l.harga ? Math.round(l.harga * 0.9 * (0.042 / 12) / (1 - Math.pow(1 + 0.042 / 12, -420)) / 10) * 10 : 0;
+      var dekat = String(l.kemudahan || '').split(/\n+/).map(function (x) { return x.replace(/^[-•*]\s*/, '').trim(); }).filter(Boolean).slice(0, 3);
+      t = ['🏠 ' + (has(l.bilik) ? l.bilik + ' bilik' : l.jenis) + (l.harga ? ', RM' + k(l.harga) : '') + ' di ' + (l.taman ? l.taman + ', ' : '') + (l.kawasan || '') + '.', '',
+        [has(l.keluasan_kps) ? Number(l.keluasan_kps).toLocaleString('en-MY') + ' kps' : '', has(l.bilik_air) ? l.bilik_air + ' bilik air' : '',
+          has(l.yuran_penyelenggaraan) ? 'maintenance RM' + l.yuran_penyelenggaraan : '', bulan ? 'ansuran ≈ RM' + bulan.toLocaleString('en-MY') + '/bulan*' : ''].filter(Boolean).join(' · '),
+        dekat.length ? '' : null, dekat.length ? 'Dekat ' + dekat.join(', ') + '.' : null,
+        '', 'Gambar penuh 👇', thUrl(l), '', bulan ? '*Anggaran: 90%, 35 thn, 4.2%' : ''];
+    }
+    var out = t.filter(function (x) { return x !== null; }).filter(function (x, i, a) { return !(x === '' && (i === 0 || a[i - 1] === '')); }).join('\n').trim();
+    if (out.length > 500) out = out.replace(/\nDekat [^\n]*/, '').trim();
+    return out.slice(0, 500);
+  }
+  function thCount() { var n = $('th-text').value.length; $('th-count').textContent = '(' + n + ' / 500)'; $('th-count').style.color = n > 500 ? '#B42318' : ''; }
+  function renderTh(l) {
+    var ok = l.status === 'dijual' || l.status === 'terjual';
+    $('th-box').hidden = !ok;
+    if (!ok) return;
+    if (!thEdited[l.id]) $('th-text').value = thText(l);
+    thCount();
+    var ready = 'threads_dihantar_pada' in l;
+    $('th-st').textContent = !ready ? 'Perlu jalankan 008_threads.sql' : l.threads_dihantar_pada ? 'Dihantar ' + new Date(l.threads_dihantar_pada).toLocaleString('ms-MY', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'Belum pernah dihantar';
+    $('th-st').style.color = l.threads_dihantar_pada ? '#1F6B3A' : '#8A6420';
+    $('th-post').disabled = !ready;
+    $('th-vid-wrap').hidden = !l.fb_video_url;
+    $('th-view').hidden = !l.threads_pautan;
+    if (l.threads_pautan) $('th-view').href = l.threads_pautan;
+  }
+  $('th-text').addEventListener('input', function () { var l = sel(); if (l) thEdited[l.id] = true; thCount(); });
+  $('th-regen').addEventListener('click', function () { var l = sel(); if (!l) return; thEdited[l.id] = false; $('th-text').value = thText(l); thCount(); toast('Teks Threads dijana semula ✓'); });
+  $('th-copy').addEventListener('click', function () { copyText($('th-text').value, 'Teks Threads'); });
+  $('th-post').addEventListener('click', async function () {
+    var l = sel(); if (!l) return;
+    var text = $('th-text').value.trim();
+    if (!text) { toast('Teks Threads kosong.', true); return; }
+    if (text.length > 500) { toast('Teks Threads melebihi 500 aksara. Pendekkan dahulu.', true); return; }
+    if (l.threads_dihantar_pada && !window.confirm('Listing ini sudah dihantar ke Threads. Hantar sekali lagi?')) return;
+    toast('Menerbitkan ke Threads…' + ($('th-vid').checked ? ' (video boleh ambil masa 1–2 minit)' : ' (±10 saat)'));
+    var r = await db.functions.invoke('threads-post', { body: { id: l.id, text: text, guna_video: $('th-vid').checked && !!l.fb_video_url, video_url: l.fb_video_url || undefined } });
+    var out = r.data || {};
+    if (r.error || out.error) {
+      var why = await fnError(r, out);
+      if (/Failed to send|non-2xx|404/i.test(why) && !out.error) why += ' (Function "threads-post" belum di-deploy, atau Verify JWT masih hidup?)';
+      toast('Threads gagal: ' + why, true); return;
+    }
+    l.threads_dihantar_pada = out.threads_dihantar_pada;
+    if (out.threads_pautan) l.threads_pautan = out.threads_pautan;
+    renderTh(l);
+    toast('Diterbitkan ke Threads ✓' + (out.warning ? ' ⚠️ ' + out.warning : ''), !!out.warning);
+  });
+  $('th-test').addEventListener('click', async function () {
+    toast('Menguji sambungan Threads…');
+    var r = await db.functions.invoke('threads-post', { body: { test: true } });
+    var out = r.data || {};
+    if (r.error || out.error) { toast('Ujian gagal: ' + (await fnError(r, out)), true); return; }
+    toast('Ujian berjaya ✓ Disambung ke @' + out.akaun + (out.auto_perbaharui ? '. Token diperbaharui automatik.' : '. ⚠️ Token tidak dapat diperbaharui automatik (kunci service role tiada).') + ' Tiada apa diterbitkan.');
+  });
+  // Kekalkan token Threads hidup (sah 60 hari): perbaharui senyap sekali sehari bila admin dibuka.
+  function threadsKeepAlive() {
+    try { var today = new Date().toISOString().slice(0, 10); if (localStorage.getItem('za_th_refresh') === today) return; localStorage.setItem('za_th_refresh', today); } catch (e) {}
+    db.functions.invoke('threads-post', { body: { refresh: true } }).catch(function () {});
+  }
+
   /* ---------- prestasi listing (analitik) ---------- */
   function perfLabel() { return state.perfHari ? state.perfHari + ' hari' : 'semua masa'; }
   async function loadPerf() {
@@ -916,7 +1011,7 @@ button{cursor:pointer}
   function pct(a, b) { return b ? Math.round(a / b * 1000) / 10 : 0; }
   function dur(sec) { sec = Math.round(Number(sec) || 0); return sec >= 60 ? Math.floor(sec / 60) + 'm ' + (sec % 60) + 's' : sec + 's'; }
   function tile(v, label, sub) { return '<div class="perf-t"><b>' + v + '</b><span>' + label + '</span>' + (sub || '') + '</div>'; }
-  var SUMBER_NAMA = { gbp: 'Google Business', google: 'Google', carian_lain: 'Bing/lain', telegram: 'Telegram', whatsapp: 'WhatsApp', facebook: 'Facebook/IG', tiktok: 'TikTok', ai: 'ChatGPT/AI', dalaman: 'Dalam laman', terus: 'Terus', lain: 'Lain-lain' };
+  var SUMBER_NAMA = { gbp: 'Google Business', google: 'Google', carian_lain: 'Bing/lain', telegram: 'Telegram', whatsapp: 'WhatsApp', facebook: 'Facebook/IG', threads: 'Threads', tiktok: 'TikTok', ai: 'ChatGPT/AI', dalaman: 'Dalam laman', terus: 'Terus', lain: 'Lain-lain' };
   function kelengkapan(l) {
     var g = Array.isArray(l.gambar) ? l.gambar : [], tanpaKap = g.filter(function (x) { return !(x && x.kapsyen && String(x.kapsyen).trim()); }).length;
     var kw = state.kw[slugify(l.kawasan || '')];

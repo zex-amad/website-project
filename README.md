@@ -26,3 +26,11 @@ Persediaan: secret `GEMINI_API_KEY`; Settings › Actions › General › "Allow
 - Secrets Supabase: `FB_PAGE_ID`, `FB_PAGE_TOKEN` (Page access token jangka panjang, "Expires: Never", dari app Meta "Autopost", mod Development).
 - Video Reels dimuat naik ke bucket `listing-photos` (`listing-<id>/video-*.mp4`, maksimum 50 MB).
 - Deploy: Supabase › Edge Functions › Deploy new function › nama `facebook-post` › tampal kod › matikan Verify JWT. Uji dengan butang "Uji Facebook" di admin.
+
+## Threads
+
+- Edge Function `supabase/functions/threads-post` terbitkan listing ke Threads (graph.threads.net v1.0): bekas media IMAGE/VIDEO/TEXT, tunggu FINISHED, kemudian `threads_publish`. Teks = `thText()` dalam admin.html (had 500 aksara).
+- Migrasi: `supabase/migrations/008_threads.sql` (lajur `threads_dihantar_pada`, `threads_pautan`; jadual peribadi `rahsia_threads` untuk token yang diperbaharui, RLS tanpa polisi = service role sahaja).
+- Secrets Supabase: `THREADS_USER_ID`, `THREADS_TOKEN` (token jangka panjang 60 hari). Function perbaharui token setiap 7 hari dan admin.html memanggil `{refresh:true}` sekali sehari supaya token tidak tamat.
+- App Meta berasingan dengan use case "Access the Threads API" (app jenis Business "Autopost" tiada use case).
+- Deploy: nama `threads-post`, matikan Verify JWT. Uji dengan butang "Uji Threads" di admin.
