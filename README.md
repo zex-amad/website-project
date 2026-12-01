@@ -18,3 +18,11 @@ Persediaan: secret `GEMINI_API_KEY`; Settings › Actions › General › "Allow
 - Secrets Supabase: `GBP_CLIENT_ID`, `GBP_CLIENT_SECRET`, `GBP_REFRESH_TOKEN` (skop `https://www.googleapis.com/auth/business.manage`, dijana di OAuth Playground), pilihan `GBP_LOCATION`.
 - Google Cloud projek `zackahmad-gbp` (akses API diluluskan 1 Dis 2026). API diperlukan: Google My Business API, My Business Account Management API, My Business Business Information API. OAuth consent screen mesti **In production** (jika Testing, refresh token tamat selepas 7 hari).
 - Deploy: Supabase › Edge Functions › Deploy new function › nama `gbp-post` › tampal kod › matikan Verify JWT. Uji dengan butang "Uji Google Business" di admin.
+
+## Facebook Page (post, Reels, Story)
+
+- Edge Function `supabase/functions/facebook-post` terbitkan listing ke Facebook Page terus melalui Meta Graph API (v26.0): post gambar + kapsyen (`/photos`), Reels (`/video_reels`), Story (`/photo_stories` atau `/video_stories`). Kapsyen = `fbText()` dalam admin.html (boleh diubah sebelum terbit).
+- Migrasi: `supabase/migrations/007_facebook.sql` (lajur `fb_dihantar_pada`, `fb_reels_pada`, `fb_story_pada`, `fb_pautan`, `fb_video_url`).
+- Secrets Supabase: `FB_PAGE_ID`, `FB_PAGE_TOKEN` (Page access token jangka panjang, "Expires: Never", dari app Meta "Autopost", mod Development).
+- Video Reels dimuat naik ke bucket `listing-photos` (`listing-<id>/video-*.mp4`, maksimum 50 MB).
+- Deploy: Supabase › Edge Functions › Deploy new function › nama `facebook-post` › tampal kod › matikan Verify JWT. Uji dengan butang "Uji Facebook" di admin.

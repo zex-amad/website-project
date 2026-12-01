@@ -321,6 +321,33 @@ button{cursor:pointer}
         </div>
       </div>
 
+      <div class="chk" id="fb-box" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong style="font-size:15px">Facebook Page</strong>
+          <span id="fb-st" style="font-size:12px;font-weight:600;color:#8A6420;background:#fff;border:1px solid #D9B26A;border-radius:999px;padding:3px 10px">Belum pernah dihantar</span>
+        </div>
+        <small id="fb-note">Kapsyen dijana automatik dari butiran listing. Anda boleh ubah sebelum terbit.</small>
+        <textarea id="fb-text" rows="14" style="width:100%;font:14px/1.45 inherit;padding:10px;border:1px solid #d8d2c4;border-radius:10px;background:#fff;resize:vertical"></textarea>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button type="button" class="btn btn-line" id="fb-regen" style="min-height:36px;padding:6px 14px;font-size:13px">↻ Jana semula</button>
+          <button type="button" class="btn btn-line" id="fb-copy" style="min-height:36px;padding:6px 14px;font-size:13px">Salin kapsyen</button>
+          <a class="btn btn-line" id="fb-photo" target="_blank" rel="noopener" style="min-height:36px;padding:6px 14px;font-size:13px">Muat turun gambar</a>
+        </div>
+        <span style="font-size:13px;font-weight:600;color:var(--ink-muted)">Video Reels <span style="font-weight:400">(pilihan: MP4 menegak, 3–90 saat, maksimum 50 MB)</span></span>
+        <input type="file" id="fb-video" accept="video/mp4,video/quicktime" style="font:inherit;font-size:14px;padding:8px;border:1px dashed #CFC7B5;border-radius:10px;background:#fff;min-height:44px;width:100%;box-sizing:border-box">
+        <small id="fb-video-st"></small>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button type="button" class="btn" id="fb-post" style="min-height:40px;padding:8px 16px;font-size:14px;background:#1877F2;color:#fff;border:0">Terbit post ke Page</button>
+          <button type="button" class="btn btn-navy" id="fb-reels" style="min-height:40px;padding:8px 16px;font-size:14px">Terbit sebagai Reels</button>
+          <button type="button" class="btn btn-line" id="fb-story" style="min-height:40px;padding:8px 16px;font-size:14px">Terbit sebagai Story (status)</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <a class="btn btn-line" id="fb-view" target="_blank" rel="noopener" hidden style="min-height:36px;padding:6px 14px;font-size:13px">Lihat di Facebook ↗</a>
+          <button type="button" class="btn btn-line" id="fb-test" style="min-height:36px;padding:6px 14px;font-size:13px">Uji Facebook</button>
+        </div>
+        <small>Story: gambar utama listing dihantar, atau video Reels jika ada. Story tiada kapsyen dan hilang selepas 24 jam. Pautan dalam kapsyen ditanda utm_source=facebook supaya pelawat dari Facebook kelihatan dalam Prestasi listing.</small>
+      </div>
+
       <div class="actions">
         <button class="btn btn-navy" type="button" id="save">Simpan &amp; terbitkan</button>
         <button class="btn btn-line" type="button" id="draft">Simpan draf</button>
@@ -650,6 +677,7 @@ button{cursor:pointer}
       : 'Dihantar automatik bila anda tekan Simpan & terbitkan (status Dijual).';
     $('tg-resend').hidden = !(l.telegram_dihantar_pada && l.status === 'dijual');
     renderGbp(l);
+    renderFb(l);
     renderPhotos(l);
   }
   /* ---------- Google Business Profile (salin & tampal, tanpa API) ---------- */
@@ -764,6 +792,119 @@ button{cursor:pointer}
   }
   $('gbp-copy').addEventListener('click', function () { var l = sel(); if (l) copyText(gbpText(l), 'Teks post'); });
   $('gbp-link').addEventListener('click', function () { var l = sel(); if (l) copyText(gbpUrl(l), 'Pautan'); });
+
+  /* ---------- Facebook Page (Meta Graph API melalui Edge Function facebook-post) ---------- */
+  var fbEdited = {};
+  function fbUrl(l) {
+    var slug = l.slug || slugify([l.jenis, l.taman, l.kawasan, l.id].filter(Boolean).join(' '));
+    return 'https://zackahmad.my/hartanah/' + slug + '/?utm_source=facebook&utm_medium=post';
+  }
+  function fbText(l) {
+    var rm = function (n) { return 'RM' + Number(n).toLocaleString('en-MY'); };
+    var has = function (v) { return v != null && String(v).trim() !== ''; };
+    var tempat = l.taman && l.kawasan && l.kawasan !== l.taman ? l.taman + ', ' + l.kawasan : (l.taman || l.kawasan || '');
+    var negeri = l.negeri || 'Selangor';
+    var k = function (x) { return x >= 1000 ? Math.round(x / 1000) + 'K' : x; };
+    var t;
+    if (l.status === 'terjual') {
+      var bila = '';
+      if (l.tarikh_terjual) { var d = new Date(l.tarikh_terjual); bila = ' pada ' + ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'][d.getMonth()] + ' ' + d.getFullYear(); }
+      t = ['✅ TERJUAL! ' + l.jenis + ' di ' + tempat, '',
+        'Alhamdulillah, satu lagi unit berjaya dijual' + bila + '. Terima kasih atas kepercayaan pemilik dan pembeli 🙏', '',
+        '🏡 Ada rumah, tanah, kedai atau kilang nak dijual di ' + (l.kawasan || 'kawasan anda') + '?',
+        'Saya bantu kaji harga pasaran sebenar dan uruskan jualan sehingga serah kunci.', '',
+        '📲 WhatsApp Zack: 019-607 1970'];
+    } else {
+      var bulan = l.harga ? Math.round(l.harga * 0.9 * (0.042 / 12) / (1 - Math.pow(1 + 0.042 / 12, -420)) / 10) * 10 : 0;
+      var psf = l.harga && has(l.keluasan_kps) ? Math.round(l.harga / Number(l.keluasan_kps)) : 0;
+      var hook = (has(l.bilik) ? l.bilik + ' bilik' : l.jenis) + (l.harga ? ' dengan harga RM' + k(l.harga) : '') + ' di ' + (l.kawasan || tempat) + '?';
+      var spec = [has(l.keluasan_kps) ? Number(l.keluasan_kps).toLocaleString('en-MY') + ' kps' : '', has(l.bilik) ? l.bilik + ' bilik' : '',
+        has(l.bilik_air) ? l.bilik_air + ' bilik air' : '', has(l.parkir) ? l.parkir + ' parking' : ''].filter(Boolean).join(' · ');
+      var status2 = [has(l.tingkat) ? 'Tingkat ' + String(l.tingkat).trim() : '', l.pegangan || '', l.status_lot ? 'Lot ' + l.status_lot : ''].filter(Boolean).join(' · ');
+      var dekat = String(l.kemudahan || '').split(/\n+/).map(function (x) { return x.replace(/^[-•*]\s*/, '').trim(); }).filter(Boolean).slice(0, 3);
+      t = ['🏠 ' + hook, '', '📍 ' + tempat + ', ' + negeri,
+        l.harga ? '💰 ' + rm(l.harga) + (psf ? ' (≈ RM' + psf + ' se kps)' : '') : '',
+        spec ? '📐 ' + spec : '', status2 ? '🏢 ' + status2 : '',
+        has(l.yuran_penyelenggaraan) ? '🧾 Maintenance RM' + l.yuran_penyelenggaraan + ' sebulan' : '',
+        bulan ? '💳 Anggaran ansuran ≈ ' + rm(bulan) + ' sebulan*' : '',
+        dekat.length ? '' : null].concat(dekat.map(function (x) { return '✅ ' + x; }))
+        .concat(['', '📲 WhatsApp Zack: 019-607 1970', '🔗 Gambar penuh & kalkulator ansuran: ' + fbUrl(l), '',
+          bulan ? '*Pembiayaan 90%, 35 tahun, 4.2%. Anggaran sahaja.' : '']);
+    }
+    t.push('Zack Ahmad · REN 36121 · Legacy Real Property Sdn Bhd');
+    var tag = '#' + String(l.kawasan || '').replace(/[^A-Za-z0-9]/g, '') + ' #RumahDijual #ZackAhmad';
+    t.push('', tag);
+    return t.filter(function (x) { return x !== null && x !== undefined; })
+      .filter(function (x, i, a) { return !(x === '' && (i === 0 || a[i - 1] === '')); }).join('\n').trim();
+  }
+  function renderFb(l) {
+    var ok = l.status === 'dijual' || l.status === 'terjual';
+    $('fb-box').hidden = !ok;
+    if (!ok) return;
+    if (!fbEdited[l.id]) $('fb-text').value = fbText(l);
+    var g = (l.gambar || [])[0];
+    $('fb-photo').hidden = !(g && g.url);
+    if (g && g.url) $('fb-photo').href = g.url;
+    var ready = 'fb_dihantar_pada' in l;
+    var d = function (x) { return new Date(x).toLocaleString('ms-MY', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); };
+    var parts = [];
+    if (l.fb_dihantar_pada) parts.push('Post ' + d(l.fb_dihantar_pada));
+    if (l.fb_reels_pada) parts.push('Reels ' + d(l.fb_reels_pada));
+    if (l.fb_story_pada) parts.push('Story ' + d(l.fb_story_pada));
+    $('fb-st').textContent = !ready ? 'Perlu jalankan 007_facebook.sql' : parts.length ? 'Dihantar: ' + parts.join(' · ') : 'Belum pernah dihantar';
+    $('fb-st').style.color = parts.length ? '#1F6B3A' : '#8A6420';
+    ['fb-post', 'fb-reels', 'fb-story'].forEach(function (b) { $(b).disabled = !ready; });
+    $('fb-video-st').textContent = l.fb_video_url ? 'Video sedia: ' + l.fb_video_url.split('/').pop() : '';
+    $('fb-view').hidden = !l.fb_pautan;
+    if (l.fb_pautan) $('fb-view').href = l.fb_pautan;
+  }
+  $('fb-text').addEventListener('input', function () { var l = sel(); if (l) fbEdited[l.id] = true; });
+  $('fb-regen').addEventListener('click', function () { var l = sel(); if (!l) return; fbEdited[l.id] = false; $('fb-text').value = fbText(l); toast('Kapsyen dijana semula ✓'); });
+  $('fb-copy').addEventListener('click', function () { copyText($('fb-text').value, 'Kapsyen Facebook'); });
+  $('fb-video').addEventListener('change', async function (e) {
+    var l = sel(), f = e.target.files && e.target.files[0]; e.target.value = '';
+    if (!l || !f) return;
+    if (f.size > 50 * 1024 * 1024) { toast('Video terlalu besar (' + Math.round(f.size / 1048576) + ' MB). Maksimum 50 MB.', true); return; }
+    $('fb-video-st').textContent = 'Memuat naik video…';
+    var ext = (f.name.split('.').pop() || 'mp4').toLowerCase();
+    var path = 'listing-' + l.id + '/video-' + Date.now() + '.' + ext;
+    var up = await db.storage.from(BUCKET).upload(path, f, { contentType: f.type || 'video/mp4', cacheControl: '31536000', upsert: false });
+    if (up.error) { $('fb-video-st').textContent = ''; toast('Gagal muat naik video: ' + up.error.message, true); return; }
+    l.fb_video_url = db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+    l._fbVideoBaru = true;
+    renderFb(l);
+    toast('Video dimuat naik ✓ Tekan "Terbit sebagai Reels" atau "Story".');
+  });
+  async function sendFb(jenis) {
+    var l = sel(); if (!l) return;
+    var nama = { post: 'post', reels: 'Reels', story: 'Story' }[jenis];
+    var col = { post: 'fb_dihantar_pada', reels: 'fb_reels_pada', story: 'fb_story_pada' }[jenis];
+    if (jenis === 'reels' && !l.fb_video_url) { toast('Muat naik video MP4 dahulu untuk Reels.', true); return; }
+    if (l[col] && !window.confirm('Listing ini sudah dihantar sebagai ' + nama + ' sebelum ini. Hantar sekali lagi?')) return;
+    toast('Menerbitkan ' + nama + ' ke Facebook…' + (jenis !== 'post' ? ' (video boleh ambil masa 1–2 minit)' : ''));
+    var r = await db.functions.invoke('facebook-post', { body: { id: l.id, jenis: jenis, message: $('fb-text').value, link: fbUrl(l), video_url: l._fbVideoBaru ? l.fb_video_url : undefined } });
+    var out = r.data || {};
+    if (r.error || out.error) {
+      var why = await fnError(r, out);
+      if (/Failed to send|non-2xx|404/i.test(why) && !out.error) why += ' (Function "facebook-post" belum di-deploy, atau Verify JWT masih hidup?)';
+      toast('Facebook gagal: ' + why, true); return;
+    }
+    l[col] = out[col];
+    if (out.fb_pautan) l.fb_pautan = out.fb_pautan;
+    l._fbVideoBaru = false;
+    renderFb(l);
+    toast(nama.charAt(0).toUpperCase() + nama.slice(1) + ' diterbitkan ke Facebook ✓' + (out.warning ? ' ⚠️ ' + out.warning : ''), !!out.warning);
+  }
+  $('fb-post').addEventListener('click', function () { sendFb('post'); });
+  $('fb-reels').addEventListener('click', function () { sendFb('reels'); });
+  $('fb-story').addEventListener('click', function () { sendFb('story'); });
+  $('fb-test').addEventListener('click', async function () {
+    toast('Menguji sambungan Facebook…');
+    var r = await db.functions.invoke('facebook-post', { body: { test: true } });
+    var out = r.data || {};
+    if (r.error || out.error) { toast('Ujian gagal: ' + (await fnError(r, out)), true); return; }
+    toast('Ujian berjaya ✓ Disambung ke Page "' + out.page.name + '". Tiada apa diterbitkan.');
+  });
 
   /* ---------- prestasi listing (analitik) ---------- */
   function perfLabel() { return state.perfHari ? state.perfHari + ' hari' : 'semua masa'; }
