@@ -117,6 +117,18 @@ button{cursor:pointer}
 .ph-wrap{display:flex;flex-direction:column;gap:4px;width:96px}
 .ph-wrap input{font-size:11px;padding:4px 6px;border:1px solid var(--input);border-radius:6px;width:96px;min-height:28px}
 .chk{background:var(--cream);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+/* Saluran siaran: warna berbeza supaya mudah dibezakan */
+.ch-tg{--ch:#229ED9;--ch-bg:#EAF6FC}.ch-gbp{--ch:#188038;--ch-bg:#E8F4EC}.ch-fb{--ch:#1877F2;--ch-bg:#EAF1FE}.ch-th{--ch:#111111;--ch-bg:#F0F0F0}
+.chk.ch{background:var(--ch-bg);border-left:5px solid var(--ch);scroll-margin-top:80px}
+.ch-badge{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--ch)}
+.ch-ic{width:24px;height:24px;border-radius:7px;background:var(--ch);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:0 0 auto}
+#siar-sum{background:#fff;border:1px solid #E4DED0}
+.sc{display:inline-flex;align-items:center;gap:6px;font:600 13px/1 inherit;border-radius:999px;padding:6px 12px 6px 6px;min-height:36px;cursor:pointer;background:#fff;color:var(--ch);border:1.5px dashed var(--ch)}
+.sc .ch-ic{border-radius:999px;background:var(--ch-bg);color:var(--ch)}
+.sc.on{background:var(--ch);color:#fff;border:1.5px solid var(--ch)}.sc.on .ch-ic{background:#fff}
+.cdots{display:inline-flex;gap:3px;align-items:center;margin-left:6px}
+.cd{width:20px;height:20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;background:#fff;color:var(--ch);border:1.5px dashed var(--ch);opacity:.5}
+.cd.on{background:var(--ch);color:#fff;border:1.5px solid var(--ch);opacity:1}
 .chk>label{display:flex;align-items:center;gap:10px;min-height:32px;cursor:pointer}
 .chk>label>input[type=checkbox]{width:18px;height:18px;accent-color:var(--navy)}
 .chk>small{color:var(--ink-muted);padding-left:28px;margin-top:-6px}
@@ -293,7 +305,17 @@ button{cursor:pointer}
         <small id="ejen-note" hidden style="color:#A3261B">Jalankan <code>supabase/migrations/003_ejen_lain.sql</code> di Supabase dahulu untuk simpan maklumat ejen lain.</small>
       </div>
 
-      <div class="chk">
+      <div class="chk" id="siar-sum" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong style="font-size:15px">Status siaran listing ini</strong>
+          <span id="siar-count" style="font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px"></span>
+        </div>
+        <div id="siar-chips" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+        <small>Tekan mana-mana saluran untuk terus ke kotaknya. Facebook: ✅ bila post Page dihantar (Reels &amp; Story ditunjuk dalam kotaknya).</small>
+      </div>
+
+      <div class="chk ch ch-tg" id="tg-box">
+        <span class="ch-badge"><span class="ch-ic" aria-hidden="true">✈</span>Telegram channel</span>
         <label><input type="checkbox" id="e-tg"> Hantar ke Telegram channel</label>
         <small id="tg-note"></small>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
@@ -303,8 +325,8 @@ button{cursor:pointer}
         <label><input type="checkbox" id="e-crm"> Kongsi dengan WhatsApp CRM AI agent</label>
       </div>
 
-      <div class="chk" id="gbp-box" hidden>
-        <strong style="font-size:15px">Post ke Google Business Profile</strong>
+      <div class="chk ch ch-gbp" id="gbp-box" hidden>
+        <span class="ch-badge"><span class="ch-ic" aria-hidden="true">G</span>Google Business Profile</span>
         <small id="gbp-note"></small>
         <textarea id="gbp-text" rows="8" readonly style="width:100%;font:14px/1.5 inherit;padding:10px;border:1px solid #d8d2c4;border-radius:10px;background:#fff"></textarea>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
@@ -321,9 +343,9 @@ button{cursor:pointer}
         </div>
       </div>
 
-      <div class="chk" id="fb-box" hidden>
+      <div class="chk ch ch-fb" id="fb-box" hidden>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <strong style="font-size:15px">Facebook Page</strong>
+          <span class="ch-badge"><span class="ch-ic" aria-hidden="true">f</span>Facebook Page</span>
           <span id="fb-st" style="font-size:12px;font-weight:600;color:#8A6420;background:#fff;border:1px solid #D9B26A;border-radius:999px;padding:3px 10px">Belum pernah dihantar</span>
         </div>
         <small id="fb-note">Kapsyen dijana automatik dari butiran listing. Anda boleh ubah sebelum terbit.</small>
@@ -348,9 +370,9 @@ button{cursor:pointer}
         <small>Story: gambar utama listing dihantar, atau video Reels jika ada. Story tiada kapsyen dan hilang selepas 24 jam. Pautan pendek /fcbk/lid… (laman) dan /fcbk/lid…/wa (WhatsApp terus) dikesan sebagai sumber Facebook dalam Prestasi listing.</small>
       </div>
 
-      <div class="chk" id="th-box" hidden>
+      <div class="chk ch ch-th" id="th-box" hidden>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <strong style="font-size:15px">Threads <span style="font-weight:400;color:var(--ink-muted)">· gaya Zack</span></strong>
+          <span class="ch-badge"><span class="ch-ic" aria-hidden="true">@</span>Threads <span style="font-weight:400;color:var(--ink-muted)">· gaya Zack</span></span>
           <span id="th-st" style="font-size:12px;font-weight:600;color:#8A6420;background:#fff;border:1px solid #D9B26A;border-radius:999px;padding:3px 10px">Belum pernah dihantar</span>
         </div>
         <div id="th-hooks" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font-size:13px;font-weight:600">Hook:</span>
@@ -548,6 +570,7 @@ button{cursor:pointer}
           (state.perf[l.id] ? ' · <span class="r-views" title="Pelawat unik (' + perfLabel() + ')">👁 ' + state.perf[l.id].pelawat_unik + '</span>' : '') + '</span></div>' +
         '<span class="r-price">RM ' + rm(l.harga) + '</span>' +
         '<span class="pill p-' + l.status + '">' + l.status.toUpperCase() + '</span>' +
+        siarDots(l) +
         (state.ejen[l.id] ? '<span class="pill p-cobroke" title="Daripada ejen lain: ' + esc(state.ejen[l.id].nama_ejen || '') + '">CO-BROKE</span>' : '') +
         (state.locked ? '' : '<div class="move"><button type="button" data-mv="-1" aria-label="Naik">▲</button><button type="button" data-mv="1" aria-label="Turun">▼</button></div>') +
         '</li>';
@@ -712,6 +735,7 @@ button{cursor:pointer}
     renderGbp(l);
     renderFb(l);
     renderTh(l);
+    renderSiar(l);
     renderPhotos(l);
   }
   /* ---------- Google Business Profile (salin & tampal, tanpa API) ---------- */
@@ -753,7 +777,45 @@ button{cursor:pointer}
     return t.filter(function (x) { return x !== null; })
       .filter(function (x, i, a) { return !(x === '' && (i === 0 || a[i - 1] === '')); }).join('\n').trim().slice(0, 1500);
   }
+  /* ---------- Status siaran (ringkasan per listing + titik di senarai) ---------- */
+  var SALURAN_UI = [
+    { k: 'tg', nama: 'Telegram', ic: '✈', box: 'tg-box', bila: function (l) { return l.telegram_dihantar_pada; } },
+    { k: 'gbp', nama: 'Google', ic: 'G', box: 'gbp-box', bila: function (l) { return l.status === 'terjual' ? l.gbp_terjual_dihantar_pada : l.gbp_dihantar_pada; } },
+    { k: 'fb', nama: 'Facebook', ic: 'f', box: 'fb-box', bila: function (l) { return l.fb_dihantar_pada; } },
+    { k: 'th', nama: 'Threads', ic: '@', box: 'th-box', bila: function (l) { return l.threads_dihantar_pada; } }
+  ];
+  function tarikhPendek(x) { return new Date(x).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short' }); }
+  function siarDots(l) {
+    if (l.status !== 'dijual' && l.status !== 'terjual') return '';
+    return '<span class="cdots" aria-label="Status siaran">' + SALURAN_UI.map(function (c) {
+      var t = c.bila(l);
+      return '<span class="cd ch-' + c.k + (t ? ' on' : '') + '" title="' + c.nama + ': ' + (t ? 'dihantar ' + tarikhPendek(t) : 'belum') + '">' + c.ic + '</span>';
+    }).join('') + '</span>';
+  }
+  function renderSiar(l) {
+    var ok = l && (l.status === 'dijual' || l.status === 'terjual');
+    $('siar-sum').hidden = !ok;
+    if (!ok) return;
+    var n = 0;
+    $('siar-chips').innerHTML = SALURAN_UI.map(function (c) {
+      var t = c.bila(l); if (t) n++;
+      return '<button type="button" class="sc ch-' + c.k + (t ? ' on' : '') + '" data-box="' + c.box + '"><span class="ch-ic" aria-hidden="true">' + c.ic + '</span>' +
+        (t ? '✅ ' : '⏳ ') + c.nama + ' · ' + (t ? tarikhPendek(t) : 'belum') + '</button>';
+    }).join('');
+    $('siar-count').textContent = n + ' / ' + SALURAN_UI.length + ' saluran';
+    $('siar-count').style.background = n === SALURAN_UI.length ? '#E3F1E8' : '#FBF1DE';
+    $('siar-count').style.color = n === SALURAN_UI.length ? '#1F6B3A' : '#8A6420';
+    // kemas kini titik di senarai tanpa lukis semula keseluruhan senarai
+    var row = document.querySelector('#rows li[data-id="' + l.id + '"] .cdots');
+    if (row) row.outerHTML = siarDots(l);
+  }
+  $('siar-chips').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-box]'); if (!b) return;
+    var box = $(b.getAttribute('data-box')); if (box && !box.hidden) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
   function renderGbp(l) {
+    setTimeout(function () { renderSiar(l); }, 0);
     var ok = l.status === 'dijual' || l.status === 'terjual';
     $('gbp-box').hidden = !ok;
     if (!ok) return;
@@ -871,6 +933,7 @@ button{cursor:pointer}
       .filter(function (x, i, a) { return !(x === '' && (i === 0 || a[i - 1] === '')); }).join('\n').trim();
   }
   function renderFb(l) {
+    setTimeout(function () { renderSiar(l); }, 0);
     var ok = l.status === 'dijual' || l.status === 'terjual';
     $('fb-box').hidden = !ok;
     if (!ok) return;
@@ -1013,6 +1076,7 @@ button{cursor:pointer}
     });
   }
   function renderTh(l) {
+    setTimeout(function () { renderSiar(l); }, 0);
     var ok = l.status === 'dijual' || l.status === 'terjual';
     $('th-box').hidden = !ok;
     if (!ok) return;
