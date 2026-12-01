@@ -181,27 +181,15 @@ Deno.serve(async (req) => {
     let pautan = "";
     try { pautan = (await api(token, pub.id, { fields: "permalink" }, "GET")).permalink || ""; } catch { /* pautan tidak penting */ }
 
-    // Balasan 2/2 dengan pautan listing (pautan tidak diletak dalam post utama).
+    // Balasan 2/2 dengan pautan WhatsApp (pautan tidak diletak dalam post utama).
     let balasan = false, balasanRalat = "";
     if (reply_text && String(reply_text).trim()) {
       try {
-        // Pratonton pautan: guna halaman listing penuh (ada tag OG), bukan pautan pendek/WhatsApp yang hanya melencong.
-        const slug = l.slug || [l.jenis, l.taman, l.kawasan, l.id].filter(Boolean).join(" ").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-        const pautanListing = `https://zackahmad.my/hartanah/${slug}/?utm_source=threads&utm_medium=post`;
-        const cuba = async (extra: Record<string, string>) => {
-          const r = await api(token, `${uid}/threads`, { media_type: "TEXT", text: String(reply_text).slice(0, 500), reply_to_id: pub.id, ...extra });
-          await tunggu(r.id, false);
-          await api(token, `${uid}/threads_publish`, { creation_id: r.id });
-        };
-        // Harga disorok -> pratonton guna pautan pendek (tag OG tanpa harga); jika tidak, halaman listing penuh.
-        const pendek = `https://zackahmad.my/thrds/lid${l.id}/`;
-        const pilihan = sorok ? [pendek, pautanListing] : [pautanListing, pendek];
-        let akhir: Error | null = null;
-        for (const u of pilihan) {
-          try { await cuba({ link_attachment: u }); akhir = null; break; }
-          catch (e1) { akhir = e1 as Error; if (!/link/i.test(akhir.message)) throw akhir; }
-        }
-        if (akhir) throw akhir;
+        // Balasan hanya ada pautan WhatsApp (/thrds/lid…/wa). Tiada link_attachment ke halaman listing:
+        // pautan listing dihantar sendiri oleh Zack kepada pembeli yang minta.
+        const r = await api(token, `${uid}/threads`, { media_type: "TEXT", text: String(reply_text).slice(0, 500), reply_to_id: pub.id });
+        await tunggu(r.id, false);
+        await api(token, `${uid}/threads_publish`, { creation_id: r.id });
         balasan = true;
       } catch (e) { balasanRalat = (e as Error).message; }
     }
