@@ -305,8 +305,14 @@ button{cursor:pointer}
 
       <div class="chk" id="gbp-box" hidden>
         <strong style="font-size:15px">Post ke Google Business Profile</strong>
-        <small>Teks dijana daripada listing yang telah disimpan. Di app Google Maps: Profil anda › <b>Tambah kemas kini</b> › tampal teks, pilih gambar, butang <b>Ketahui lebih lanjut</b> › tampal pautan › Siarkan.</small>
+        <small id="gbp-note"></small>
         <textarea id="gbp-text" rows="8" readonly style="width:100%;font:14px/1.5 inherit;padding:10px;border:1px solid #d8d2c4;border-radius:10px;background:#fff"></textarea>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button type="button" class="btn btn-navy" id="gbp-send" style="min-height:36px;padding:6px 14px;font-size:13px">Siar ke Google Business sekarang</button>
+          <a class="btn btn-line" id="gbp-view" target="_blank" rel="noopener" hidden style="min-height:36px;padding:6px 14px;font-size:13px">Lihat post ↗</a>
+          <button type="button" class="btn btn-line" id="gbp-test" style="min-height:36px;padding:6px 14px;font-size:13px">Uji Google Business</button>
+        </div>
+        <small>Cara manual (jika automatik gagal): salin teks, simpan gambar, dan siarkan di app Google Maps › Profil anda › <b>Tambah kemas kini</b>.</small>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
           <button type="button" class="btn btn-line" id="gbp-copy" style="min-height:36px;padding:6px 14px;font-size:13px">1. Salin teks post</button>
           <a class="btn btn-line" id="gbp-photo" target="_blank" rel="noopener" style="min-height:36px;padding:6px 14px;font-size:13px">2. Buka gambar utama</a>
@@ -693,7 +699,58 @@ button{cursor:pointer}
     var g = (l.gambar || [])[0];
     $('gbp-photo').hidden = !(g && g.url);
     if (g && g.url) $('gbp-photo').href = g.url;
+    var ready = 'gbp_dihantar_pada' in l;
+    var sent = l.status === 'terjual' ? l.gbp_terjual_dihantar_pada : l.gbp_dihantar_pada;
+    $('gbp-note').textContent = !ready
+      ? 'Untuk siar automatik, jalankan supabase/migrations/006_gbp.sql di Supabase dahulu.'
+      : sent ? 'Sudah disiarkan' + (l.status === 'terjual' ? ' (TERJUAL)' : '') + ' pada ' + new Date(sent).toLocaleString('ms-MY') + '.'
+      : 'Disiarkan automatik bila listing baru diterbitkan sebagai Dijual, atau bila ditukar ke Terjual. Teks di bawah ialah yang akan disiarkan.';
+    $('gbp-send').textContent = sent ? 'Siar semula' : 'Siar ke Google Business sekarang';
+    $('gbp-send').disabled = !ready;
+    $('gbp-view').hidden = !l.gbp_pautan;
+    if (l.gbp_pautan) $('gbp-view').href = l.gbp_pautan;
   }
+  async function fnError(r, out) {
+    var why = out.error || (r.error && r.error.message) || 'ralat tidak diketahui';
+    if (r.error && r.error.context && typeof r.error.context.json === 'function') {
+      try { var j = await r.error.context.json(); if (j && j.error) { why = j.error; out.not_connected = j.not_connected; } } catch (e) {}
+    }
+    return why;
+  }
+  async function sendGbp(l, force, prefix) {
+    prefix = prefix ? prefix + ' ' : '';
+    toast(prefix + 'Menyiarkan ke Google Business…');
+    var r = await db.functions.invoke('gbp-post', { body: { id: l.id, summary: gbpText(l), link: gbpUrl(l), force: !!force } });
+    var out = r.data || {};
+    if (r.error || out.error) {
+      var why = await fnError(r, out);
+      if (/Failed to send|non-2xx|404/i.test(why) && !out.error) why += ' (Function "gbp-post" belum di-deploy, atau Verify JWT masih hidup?)';
+      toast(prefix + 'Google Business gagal: ' + why, true); return;
+    }
+    if (out.skipped) { toast(prefix + 'Google Business: ' + out.skipped); return; }
+    if (out.gbp_dihantar_pada) l.gbp_dihantar_pada = out.gbp_dihantar_pada;
+    if (out.gbp_terjual_dihantar_pada) l.gbp_terjual_dihantar_pada = out.gbp_terjual_dihantar_pada;
+    if (out.gbp_pautan) l.gbp_pautan = out.gbp_pautan;
+    render();
+    toast(prefix + 'Disiarkan ke Google Business ✓' + (out.state === 'PROCESSING' ? ' (sedang disemak Google, biasanya beberapa minit)' : '') + (out.warning ? ' ⚠️ ' + out.warning : ''), !!out.warning);
+  }
+  $('gbp-send').addEventListener('click', function () {
+    var l = sel(); if (!l) return;
+    var sent = l.status === 'terjual' ? l.gbp_terjual_dihantar_pada : l.gbp_dihantar_pada;
+    if (sent && !window.confirm('Listing ini sudah disiarkan. Siar sekali lagi?')) return;
+    sendGbp(l, true, '');
+  });
+  $('gbp-test').addEventListener('click', async function () {
+    toast('Menguji sambungan Google Business…');
+    var r = await db.functions.invoke('gbp-post', { body: { test: true } });
+    var out = r.data || {};
+    if (r.error || out.error) {
+      var why = await fnError(r, out);
+      var list = (out.locations || []).map(function (x) { return x.title + ' = ' + x.location; }).join('; ');
+      toast('Ujian gagal: ' + why + (list ? ' · Profil: ' + list : ''), true); return;
+    }
+    toast('Ujian berjaya ✓ Disambung ke profil "' + (out.chosen.title || out.chosen.location) + '"' + (out.chosen.website ? ' (' + out.chosen.website + ')' : '') + '. Tiada apa disiarkan.');
+  });
   async function copyText(text, label) {
     try { await navigator.clipboard.writeText(text); }
     catch (e) {
@@ -901,6 +958,7 @@ button{cursor:pointer}
   }
   async function save(status) {
     var l = sel(); if (!l) return;
+    var prevStatus = l.status;
     var data = collect();
     data.status = status;
     if (status === 'terjual') data.tarikh_terjual = $('e-sold-y').value + '-' + $('e-sold-m').value + '-01';
@@ -923,6 +981,11 @@ button{cursor:pointer}
     requestRebuild();
     if (l.status === 'dijual' && l.hantar_telegram && !l.telegram_dihantar_pada) {
       await sendTelegram(l, false, msg);
+    }
+    // Google Business: hanya bila status BARU bertukar (draf → dijual, atau → terjual), supaya edit biasa tidak siar semula.
+    if ('gbp_dihantar_pada' in l && prevStatus !== l.status &&
+        ((l.status === 'dijual' && !l.gbp_dihantar_pada) || (l.status === 'terjual' && !l.gbp_terjual_dihantar_pada))) {
+      await sendGbp(l, false, '');
     }
   }
 
