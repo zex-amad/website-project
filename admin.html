@@ -957,10 +957,9 @@ button{cursor:pointer}
     var jenis = String(l.jenis || 'Rumah').trim();
     var rumah = /^rumah/i.test(jenis) ? jenis : 'Rumah ' + jenis;
     var cta = 'Berminat klik ' + fbUrl(l).replace(/^https:\/\//, '') + '/wa';
-    var tapak = 'Zack Ahmad · REN 36121 · Legacy Real Property Sdn Bhd';
     if (l.status === 'terjual') {
       return [rumah + ' di ' + tempat + ' dah SOLD ✅', '', 'Alhamdulillah, satu lagi rumah selamat dijual. Terima kasih owner & pembeli atas kepercayaan.', '',
-        'Ada rumah nak jual area ' + (l.kawasan || 'anda') + '? Saya bantu sampai serah kunci.', '.', cta, '', tapak].join('\n');
+        'Ada rumah nak jual area ' + (l.kawasan || 'anda') + '? Saya bantu sampai serah kunci.', '.', cta].join('\n');
     }
     var teks = [l.ringkasan, l.penerangan, l.nota_zack].join(' ').toLowerCase();
     var strata = /pangsapuri|apartment|kondo|condo|flat|servis|service/i.test(jenis);
@@ -990,7 +989,6 @@ button{cursor:pointer}
     }
     var akhir = [tajuk, ''].concat(badan).concat(['', hargaBaris, '.', cta]);
     if (gaya === 'ansuran' && h) akhir.push('', '*Anggaran: pembiayaan 90%, 35 tahun, 4.2%.');
-    akhir.push('', tapak);
     return akhir.join('\n');
   }
   function renderFb(l) {
