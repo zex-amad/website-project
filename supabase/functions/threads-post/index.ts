@@ -157,9 +157,17 @@ Deno.serve(async (req) => {
       }
     };
     const teks = String(text).slice(0, 500);
+    // Topik Threads = kawasan listing (1–50 aksara, tanpa titik/&): post masuk ke topik kawasan untuk capaian setempat.
+    const tag = String(l.kawasan || "").replace(/[.&]/g, "").trim().slice(0, 50);
+    let topik: Record<string, string> = tag ? { topic_tag: tag } : {};
+    // Buat bekas media dengan topik; jika Threads menolak topik, cuba sekali lagi tanpa topik.
+    const buat = async (p: Record<string, string>) => {
+      try { return await api(token, `${uid}/threads`, { ...p, ...topik }); }
+      catch (e) { if (!topik.topic_tag || !/topic/i.test((e as Error).message)) throw e; topik = {}; return await api(token, `${uid}/threads`, p); }
+    };
     let cid: string;
     if (video) {
-      cid = (await api(token, `${uid}/threads`, { media_type: "VIDEO", video_url: video, text: teks })).id;
+      cid = (await buat({ media_type: "VIDEO", video_url: video, text: teks })).id;
       await tunggu(cid, true);
     } else if (carousel && photos.length >= 2) {
       // Carousel: sehingga 10 gambar (gambar pertama = gambar utama listing).
@@ -168,13 +176,13 @@ Deno.serve(async (req) => {
         anak.push((await api(token, `${uid}/threads`, { media_type: "IMAGE", image_url: url, is_carousel_item: "true" })).id);
       }
       for (const a of anak) await tunggu(a, false);
-      cid = (await api(token, `${uid}/threads`, { media_type: "CAROUSEL", children: anak.join(","), text: teks })).id;
+      cid = (await buat({ media_type: "CAROUSEL", children: anak.join(","), text: teks })).id;
       await tunggu(cid, false);
     } else if (photos.length) {
-      cid = (await api(token, `${uid}/threads`, { media_type: "IMAGE", image_url: photos[0], text: teks })).id;
+      cid = (await buat({ media_type: "IMAGE", image_url: photos[0], text: teks })).id;
       await tunggu(cid, false);
     } else {
-      cid = (await api(token, `${uid}/threads`, { media_type: "TEXT", text: teks })).id;
+      cid = (await buat({ media_type: "TEXT", text: teks })).id;
       await tunggu(cid, false);
     }
     const pub = await api(token, `${uid}/threads_publish`, { creation_id: cid });
