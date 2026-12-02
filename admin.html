@@ -371,6 +371,15 @@ button{cursor:pointer}
           <button type="button" class="btn" data-h="sorok" style="min-height:34px;padding:4px 12px;font-size:13px;border:1px solid #CFC7B5">Sorok (4xxK)</button>
           <button type="button" class="btn" data-h="ansuran" style="min-height:34px;padding:4px 12px;font-size:13px;border:1px solid #CFC7B5">Ansuran bulanan</button>
         </div>
+        <div id="fb-gambar-wrap" style="display:flex;flex-direction:column;gap:6px">
+          <span style="font-size:13px;font-weight:600">Gambar post <span style="font-weight:400;color:var(--ink-muted)">(tekan untuk pilih &amp; susun, maksimum 4 · <span id="fb-gambar-kira">0</span> dipilih)</span></span>
+          <div id="fb-gambar" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-line" id="fb-gambar-kosong" style="min-height:32px;padding:4px 10px;font-size:12px">Kosongkan</button>
+            <button type="button" class="btn btn-line" id="fb-gambar-4" style="min-height:32px;padding:4px 10px;font-size:12px">4 gambar pertama</button>
+          </div>
+          <small>Nombor = susunan di Facebook (1 = gambar besar). Tekan gambar bernombor untuk buang. Pilihan disimpan dalam peranti ini.</small>
+        </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
           <button type="button" class="btn btn-line" id="fb-regen" style="min-height:36px;padding:6px 14px;font-size:13px">↻ Jana semula</button>
           <button type="button" class="btn btn-line" id="fb-copy" style="min-height:36px;padding:6px 14px;font-size:13px">Salin kapsyen</button>
@@ -997,12 +1006,44 @@ button{cursor:pointer}
     if (gaya === 'ansuran' && h) akhir.push('', '*Anggaran: pembiayaan 90%, 35 tahun, 4.2%.');
     return akhir.join('\n');
   }
+  /* ---------- Gambar post Facebook: pilih & susun sehingga 4 (disimpan setempat per listing) ---------- */
+  function fbGambarSemua(l) { return (l.gambar || []).map(function (g) { return g.url; }).filter(Boolean); }
+  function fbGambarPilih(l) {
+    var semua = fbGambarSemua(l), simpan = null;
+    try { simpan = JSON.parse(localStorage.getItem('za_fb_g_' + l.id) || 'null'); } catch (e) {}
+    var p = Array.isArray(simpan) ? simpan.filter(function (u) { return semua.indexOf(u) >= 0; }) : semua.slice(0, 4);
+    return p.slice(0, 4);
+  }
+  function fbGambarSet(l, arr) { try { localStorage.setItem('za_fb_g_' + l.id, JSON.stringify(arr.slice(0, 4))); } catch (e) {} renderFbGambar(l); }
+  function renderFbGambar(l) {
+    var semua = fbGambarSemua(l), pilih = fbGambarPilih(l);
+    $('fb-gambar-wrap').hidden = !semua.length;
+    $('fb-gambar-kira').textContent = pilih.length;
+    $('fb-gambar').innerHTML = semua.map(function (u) {
+      var n = pilih.indexOf(u) + 1;
+      return '<button type="button" data-u="' + esc(u) + '" aria-pressed="' + (n > 0) + '" title="' + (n ? 'Gambar ' + n + ' (tekan untuk buang)' : 'Tekan untuk pilih') + '" style="position:relative;width:76px;height:58px;border-radius:8px;padding:0;overflow:hidden;cursor:pointer;background:#eee;border:' + (n ? '3px solid #1877F2' : '1px solid #CFC7B5') + ';opacity:' + (n ? 1 : .55) + '">' +
+        '<img src="' + esc(u) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">' +
+        (n ? '<span style="position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:999px;background:#1877F2;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center">' + n + '</span>' : '') + '</button>';
+    }).join('');
+  }
+  $('fb-gambar').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-u]'); var l = sel(); if (!b || !l) return;
+    var u = b.getAttribute('data-u'), p = fbGambarPilih(l), i = p.indexOf(u);
+    if (i >= 0) p.splice(i, 1);
+    else if (p.length >= 4) { toast('Maksimum 4 gambar. Buang satu dahulu.', true); return; }
+    else p.push(u);
+    fbGambarSet(l, p);
+  });
+  $('fb-gambar-kosong').addEventListener('click', function () { var l = sel(); if (l) fbGambarSet(l, []); });
+  $('fb-gambar-4').addEventListener('click', function () { var l = sel(); if (l) fbGambarSet(l, fbGambarSemua(l).slice(0, 4)); });
+
   function renderFb(l) {
     setTimeout(function () { renderSiar(l); }, 0);
     var ok = l.status === 'dijual' || l.status === 'terjual';
     $('fb-box').hidden = !ok;
     if (!ok) return;
     fbHargaChips(l);
+    renderFbGambar(l);
     if (!fbEdited[l.id]) $('fb-text').value = fbText(l);
     var g = (l.gambar || [])[0];
     $('fb-photo').hidden = !(g && g.url);
@@ -1056,7 +1097,7 @@ button{cursor:pointer}
     if (jenis === 'reels' && !l.fb_video_url) { toast('Muat naik video MP4 dahulu untuk Reels.', true); return; }
     if (l[col] && !window.confirm('Listing ini sudah dihantar sebagai ' + nama + ' sebelum ini. Hantar sekali lagi?')) return;
     toast('Menerbitkan ' + nama + ' ke Facebook…' + (jenis !== 'post' ? ' (video boleh ambil masa 1–2 minit)' : ''));
-    var r = await db.functions.invoke('facebook-post', { body: { id: l.id, jenis: jenis, message: $('fb-text').value, video_url: l._fbVideoBaru ? l.fb_video_url : undefined } });
+    var r = await db.functions.invoke('facebook-post', { body: { id: l.id, jenis: jenis, message: $('fb-text').value, gambar: jenis === 'post' ? fbGambarPilih(l) : undefined, video_url: l._fbVideoBaru ? l.fb_video_url : undefined } });
     var out = r.data || {};
     if (r.error || out.error) {
       var why = await fnError(r, out);
@@ -1253,6 +1294,7 @@ button{cursor:pointer}
     if (saluran === 'facebook') {
       baris.teks = $('fb-text').value.trim();
       if (!baris.teks) { toast('Kapsyen Facebook kosong.', true); return; }
+      baris.pilihan = { gambar: fbGambarPilih(l) };
     } else {
       baris.teks = $('th-text').value.trim(); baris.balasan = $('th-reply').value.trim() || null;
       if (!baris.teks) { toast('Teks Threads kosong.', true); return; }

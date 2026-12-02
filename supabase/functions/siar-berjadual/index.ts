@@ -55,7 +55,7 @@ async function call(base: string, nama: string, token: string, path: string, par
 
 type Baris = {
   id: number; listing_id: number; saluran: "facebook" | "threads"; masa: string; teks: string; balasan: string | null;
-  pilihan: { carousel?: boolean; sorok?: boolean; guna_video?: boolean }; status_listing: string | null;
+  pilihan: { carousel?: boolean; sorok?: boolean; guna_video?: boolean; gambar?: string[] }; status_listing: string | null;
 };
 type Listing = { id: number; status: string; kawasan?: string | null; gambar: { url: string }[] | null; fb_video_url: string | null };
 
@@ -64,10 +64,15 @@ async function terbitFacebook(sv: SupabaseClient, b: Baris, l: Listing) {
   const page = Deno.env.get("FB_PAGE_ID"), token = Deno.env.get("FB_PAGE_TOKEN");
   if (!page || !token) throw new Error("Facebook belum disambung (FB_PAGE_ID / FB_PAGE_TOKEN).");
   const fb = (p: string, params: Record<string, string>) => call(G, "Facebook", token, p, params);
-  const photo = (l.gambar ?? []).map((g) => g.url).find(Boolean);
+  const semua = (l.gambar ?? []).map((g) => g.url).filter(Boolean);
+  const pilih = Array.isArray(b.pilihan.gambar) ? b.pilihan.gambar.filter((u) => semua.includes(u)).slice(0, 4) : semua.slice(0, 1);
   const text = b.teks.slice(0, 5000);
   let pautan: string;
-  if (photo) { const r = await fb(`${page}/photos`, { url: photo, message: text }); pautan = `https://www.facebook.com/${r.post_id || r.id}`; }
+  if (pilih.length >= 2) { // post berbilang gambar ikut susunan Zack
+    const att: Record<string, string> = {};
+    for (let i = 0; i < pilih.length; i++) { const up = await fb(`${page}/photos`, { url: pilih[i], published: "false" }); att[`attached_media[${i}]`] = JSON.stringify({ media_fbid: String(up.id) }); }
+    const r = await fb(`${page}/feed`, { message: text, ...att }); pautan = `https://www.facebook.com/${r.id}`;
+  } else if (pilih.length === 1) { const r = await fb(`${page}/photos`, { url: pilih[0], message: text }); pautan = `https://www.facebook.com/${r.post_id || r.id}`; }
   else { const r = await fb(`${page}/feed`, { message: text }); pautan = `https://www.facebook.com/${r.id}`; }
   await sv.from("listings").update({ fb_dihantar_pada: new Date().toISOString(), fb_pautan: pautan }).eq("id", l.id);
   return { pautan, amaran: "" };

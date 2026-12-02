@@ -97,8 +97,20 @@ Deno.serve(async (req) => {
 
     if (jenis === "post") {
       if (!text) return json({ error: "Kapsyen kosong." }, 400);
-      if (photo) {
-        const r = await graph(token, `${page}/photos`, { url: photo, message: text });
+      // Gambar pilihan Zack (sehingga 4, ikut susunan); hanya URL yang memang milik listing ini diterima.
+      const semua: string[] = (l.gambar ?? []).map((g: { url: string }) => g.url).filter(Boolean);
+      const pilih: string[] = Array.isArray(body.gambar) ? body.gambar.filter((u: string) => semua.includes(u)).slice(0, 4) : (photo ? [photo] : []);
+      if (pilih.length >= 2) {
+        // Post berbilang gambar: muat naik setiap gambar tanpa terbit, kemudian satu post dengan attached_media (susunan dikekalkan).
+        const att: Record<string, string> = {};
+        for (let i = 0; i < pilih.length; i++) {
+          const up = await graph(token, `${page}/photos`, { url: pilih[i], published: "false" });
+          att[`attached_media[${i}]`] = JSON.stringify({ media_fbid: String(up.id) });
+        }
+        const r = await graph(token, `${page}/feed`, { message: text, ...att });
+        pautan = `https://www.facebook.com/${r.id}`;
+      } else if (pilih.length === 1) {
+        const r = await graph(token, `${page}/photos`, { url: pilih[0], message: text });
         pautan = `https://www.facebook.com/${r.post_id || r.id}`;
       } else {
         const r = await graph(token, `${page}/feed`, { message: text, ...(link ? { link } : {}) });
