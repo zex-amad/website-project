@@ -130,6 +130,7 @@ button{cursor:pointer}
 .cd{width:20px;height:20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;background:#fff;color:var(--ch);border:1.5px dashed var(--ch);opacity:.5}
 .cd.on{background:var(--ch);color:#fff;border:1.5px solid var(--ch);opacity:1}
 .jd-h{font:700 14px inherit;margin:10px 0 4px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.jd-h span{font-weight:500;color:var(--ink-muted);font-size:12px}
+.jd-suis{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 8px}
 .jd-sasaran{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.jd-pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:#FBE9E7;color:#A3261B}.jd-pill.ok{background:#E3F1E8;color:#1F6B3A}
 .jd-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .jd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--ch-bg);border-left:4px solid var(--ch);border-radius:10px;padding:8px 10px;font-size:13px}
@@ -202,7 +203,11 @@ button{cursor:pointer}
     </div>
     <details class="extra" id="jadual-panel" open style="background:#fff">
       <summary>📅 Jadual siaran automatik <span class="sub" id="jadual-ringkas" style="font:400 13px inherit;margin-left:6px"></span></summary>
-      <p class="sub" style="margin:6px 0 4px">Post yang diluluskan diterbitkan secara automatik pada masa rawak antara 6 pagi – 12 malam, sasaran minimum 10 sehari setiap saluran (had 20). Hari ini diisi dahulu; bila penuh, ke hari esok. Hari yang kurang 10 ditanda ⚠️.</p>
+      <p class="sub" style="margin:6px 0 4px">Post yang diluluskan diterbitkan secara automatik pada masa rawak antara 6 pagi – 12 malam, sasaran minimum 10 sehari setiap saluran (had 20). Hari ini diisi dahulu; bila penuh, ke hari esok. Hari yang kurang 10 ditanda ⚠️. Guna butang Jeda untuk hentikan sementara.</p>
+      <div class="jd-suis" id="jadual-suis-wrap" hidden>
+        <span class="jd-pill" id="jadual-suis-st"></span>
+        <button type="button" class="btn" id="jadual-suis" style="min-height:36px;padding:6px 14px;font-size:13px"></button>
+      </div>
       <div id="jadual-body"></div>
       <button type="button" class="btn btn-line" id="jadual-refresh" style="min-height:32px;padding:4px 12px;font-size:12px;margin-top:8px">↻ Muat semula</button>
     </details>
@@ -1155,6 +1160,8 @@ button{cursor:pointer}
   var AKTIF = ['menunggu', 'sedang', 'diterbitkan'];
 
   async function loadJadual() {
+    var t = await db.from('tetapan_jadual').select('aktif').eq('id', 1).maybeSingle();
+    state.jadualAktif = t.error ? null : !(t.data && t.data.aktif === false);
     var r = await db.from('jadual_siaran').select('*').or('status.eq.menunggu,masa.gte."' + new Date(Date.now() - 2 * 864e5).toISOString() + '"').order('masa');
     state.jadualOk = !r.error; state.jadual = r.data || [];
     renderJadual();
@@ -1231,7 +1238,8 @@ button{cursor:pointer}
     var tanda = function (n) { return n + '/' + JADUAL.sasaran + (n >= JADUAL.sasaran ? ' ✓' : ' ⚠️'); };
     var label3 = function (h, i) { return i === 0 ? 'Hari ini' : i === 1 ? 'Esok' : new Date(awalHari(h) + 12 * 3600e3).toLocaleDateString('ms-MY', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kuala_Lumpur' }); };
     var tigaHari = [0, 1, 2].map(function (i) { return hariMYT(Date.now() + i * 864e5); });
-    $('jadual-ringkas').textContent = 'Hari ini: FB ' + tanda(kira('facebook', hariIni)) + ' · Threads ' + tanda(kira('threads', hariIni));
+    $('jadual-ringkas').textContent = (state.jadualAktif === false ? '⏸ DIJEDA · ' : '') + 'Hari ini: FB ' + tanda(kira('facebook', hariIni)) + ' · Threads ' + tanda(kira('threads', hariIni));
+    renderSuis();
     var item = function (x, butang) {
       var c = CH[x.saluran];
       return '<li class="jd ch-' + c.k + '" data-jid="' + x.id + '"><span class="ch-ic" aria-hidden="true">' + c.ic + '</span>' +
@@ -1291,16 +1299,55 @@ button{cursor:pointer}
       r = await db.from('jadual_siaran').update({ masa: new Date().toISOString() }).eq('id', id).eq('status', 'menunggu');
       if (r.error) { toast('Gagal: ' + r.error.message, true); return; }
       toast('Menerbitkan ke ' + CH[x.saluran].nama + '… (sehingga 1–2 minit)');
-      var f = await db.functions.invoke('siar-berjadual', { body: {} });
+      var f = await db.functions.invoke('siar-berjadual', { body: { id: id } });
       var out = f.data || {};
       if (f.error || out.error) { toast('Gagal: ' + (await fnError(f, out)) + ' (Function "siar-berjadual" belum di-deploy?)', true); await loadJadual(); return; }
       var h = (out.hasil || []).find(function (y) { return y.id === id; });
-      toast(h && h.status === 'diterbitkan' ? 'Diterbitkan ke ' + CH[x.saluran].nama + ' ✓' : h ? 'Tidak diterbitkan: ' + (h.ralat || h.status) : 'Ada post lain yang lebih awal untuk saluran ini; cuba lagi sebentar.', !(h && h.status === 'diterbitkan'));
+      toast(h && h.status === 'diterbitkan' ? 'Diterbitkan ke ' + CH[x.saluran].nama + ' ✓' : h ? 'Tidak diterbitkan: ' + (h.ralat || h.status) : 'Post ini tidak dijumpai dalam status menunggu. Muat semula panel.', !(h && h.status === 'diterbitkan'));
       await load(); return;
     }
     renderJadual();
   });
   $('jadual-refresh').addEventListener('click', function () { loadJadual(); });
+
+  // Suis Hidup / Jeda (jadual tetapan_jadual, migrasi 010).
+  function renderSuis() {
+    var ada = state.jadualOk && state.jadualAktif !== null;
+    $('jadual-suis-wrap').hidden = !state.jadualOk;
+    if (!state.jadualOk) return;
+    var st = $('jadual-suis-st'), b = $('jadual-suis');
+    if (!ada) { st.className = 'jd-pill'; st.textContent = 'Suis belum dipasang: jalankan 010_tetapan_jadual.sql'; b.hidden = true; return; }
+    b.hidden = false;
+    if (state.jadualAktif) {
+      st.className = 'jd-pill ok'; st.textContent = '● Auto jadual: HIDUP';
+      b.textContent = '⏸ Jeda auto jadual'; b.className = 'btn btn-line';
+    } else {
+      st.className = 'jd-pill'; st.textContent = '⏸ Auto jadual: DIJEDA (tiada post akan diterbitkan)';
+      b.textContent = '▶ Hidupkan auto jadual'; b.className = 'btn btn-navy';
+    }
+  }
+  $('jadual-suis').addEventListener('click', async function () {
+    var hidup = !state.jadualAktif;
+    if (!hidup && !window.confirm('Jeda auto jadual? Post dalam jadual tidak akan diterbitkan sehingga dihidupkan semula.')) return;
+    this.disabled = true;
+    var r = await db.from('tetapan_jadual').update({ aktif: hidup, dikemaskini: new Date().toISOString() }).eq('id', 1).select('aktif');
+    this.disabled = false;
+    if (r.error || !r.data || !r.data.length) { toast('Gagal tukar suis: ' + (r.error ? r.error.message : 'baris tetapan tiada (jalankan 010_tetapan_jadual.sql)'), true); return; }
+    state.jadualAktif = hidup;
+    var n = 0;
+    if (hidup) { // post yang sudah lewat semasa dijeda -> slot baharu
+      var lewat = state.jadual.filter(function (x) { return x.status === 'menunggu' && new Date(x.masa).getTime() < Date.now() + JADUAL.awal * 60e3; });
+      for (var i = 0; i < lewat.length; i++) {
+        var x = lewat[i], masa = cariSlot(x.saluran, x.listing_id, x.id);
+        if (!masa) continue;
+        var u = await db.from('jadual_siaran').update({ masa: masa }).eq('id', x.id).eq('status', 'menunggu');
+        if (!u.error) { x.masa = masa; n++; }
+      }
+      state.jadual.sort(function (a, b) { return a.masa < b.masa ? -1 : 1; });
+    }
+    renderJadual();
+    toast(hidup ? '▶ Auto jadual dihidupkan ✓' + (n ? ' ' + n + ' post yang lewat dijadual semula.' : '') : '⏸ Auto jadual dijeda ✓');
+  });
 
   $('th-test').addEventListener('click', async function () {
     toast('Menguji sambungan Threads…');
