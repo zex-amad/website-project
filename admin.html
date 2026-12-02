@@ -366,6 +366,11 @@ button{cursor:pointer}
         </div>
         <small id="fb-note">Kapsyen dijana automatik dari butiran listing. Anda boleh ubah sebelum terbit.</small>
         <textarea id="fb-text" rows="14" style="width:100%;font:14px/1.45 inherit;padding:10px;border:1px solid #d8d2c4;border-radius:10px;background:#fff;resize:vertical"></textarea>
+        <div id="fb-harga" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font-size:13px;font-weight:600">Harga:</span>
+          <button type="button" class="btn" data-h="penuh" style="min-height:34px;padding:4px 12px;font-size:13px;border:1px solid #CFC7B5">Harga penuh</button>
+          <button type="button" class="btn" data-h="sorok" style="min-height:34px;padding:4px 12px;font-size:13px;border:1px solid #CFC7B5">Sorok (4xxK)</button>
+          <button type="button" class="btn" data-h="ansuran" style="min-height:34px;padding:4px 12px;font-size:13px;border:1px solid #CFC7B5">Ansuran bulanan</button>
+        </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
           <button type="button" class="btn btn-line" id="fb-regen" style="min-height:36px;padding:6px 14px;font-size:13px">↻ Jana semula</button>
           <button type="button" class="btn btn-line" id="fb-copy" style="min-height:36px;padding:6px 14px;font-size:13px">Salin kapsyen</button>
@@ -917,49 +922,83 @@ button{cursor:pointer}
   // Pautan pendek media sosial: /fcbk/lid18 (laman listing) dan /fcbk/lid18/wa (WhatsApp terus); dijana semasa bina laman.
   function shortUrl(l, kod) { return 'https://zackahmad.my/' + kod + '/lid' + l.id; }
   function fbUrl(l) { return shortUrl(l, 'fcbk'); }
+  // Kapsyen Facebook gaya iklan Zack (dari 20 iklan sebenar): tajuk "Rumah … di …, … untuk dijual",
+  // "X Bilik Y Tandas", status lot/pegangan, 2–3 kelebihan unik tanpa emoji, harga "Nak jual RM…K jer ❗", ".", "Berminat klik …".
+  var fbHarga = {};
+  function fbCiri(l) {
+    var teks = [l.ringkasan, l.penerangan, l.nota_zack].join(' \n ').toLowerCase();
+    var strata = /pangsapuri|apartment|kondo|condo|flat|servis|service|townhouse/i.test(l.jenis || '');
+    var out = [], ada = function (re) { return re.test(teks); };
+    var push = function (x) { if (x && out.indexOf(x) < 0) out.push(x); };
+    if (ada(/full extend|fully extend/)) push('Dah full extend');
+    else if (ada(/dapur[^.\n]{0,20}extend|extend[^.\n]{0,20}dapur/)) push('Dapur dah extend');
+    else if (ada(/extend/)) push('Belakang dah extend');
+    if (ada(/renovat|full reno|diubah suai penuh/) || l.keadaan === 'Diubah suai penuh') push('Dah siap renovate');
+    if (ada(/extra land|tanah ekstra|tanah extra|extra tanah/)) push('Ada extra land');
+    if (l.arah && /tak (facing|menghadap)|tidak (berdepan|menghadap)|lapang|padang|open/i.test(l.arah) || ada(/tak facing rumah|tidak berdepan rumah|facing open|tak hadap rumah/)) push('Tak facing rumah lain');
+    if (ada(/kabinet dapur|kitchen cabinet/)) push(ada(/table top/) ? 'Table top + kabinet dapur' : 'Ada kabinet dapur');
+    else if (ada(/table top/)) push('Ada table top dapur');
+    if (ada(/loteng/)) push('Siap ada loteng');
+    if (ada(/bebas banjir|tak banjir|tidak banjir/)) push('Kawasan bebas banjir');
+    if (ada(/parking luas|parkir luas|extra parking|ekstra parkir|parkir lebih/)) push('Laman parking luas');
+    if (ada(/awning/)) push('Ada awning');
+    var transit = String(l.kemudahan || '').split(/\n+/).map(function (x) { return x.replace(/^[-•*]\s*/, '').trim(); })
+      .find(function (x) { var m = x.match(/(\d+)\s*min/); return /\b(LRT|MRT|KTM|Komuter)\b/i.test(x) && m && +m[1] <= 10; });
+    if (transit) { var tm = transit.match(/(\d+)\s*min/); push(tm[1] + ' min je ke ' + transit.split(/\s+[–-]\s+/)[0].replace(/^stesen\s+/i, '')); }
+    if (strata && Number(l.yuran_penyelenggaraan) > 0 && Number(l.yuran_penyelenggaraan) <= 200) push('Maintenance RM' + Number(l.yuran_penyelenggaraan) + ' je sebulan');
+    if (/lengkap|fully/i.test(l.perabot || '')) push('Siap perabot');
+    var sekolah = String(l.kemudahan || '').split(/\n+/).find(function (x) { var m = x.match(/(\d+)\s*min/); return /\b(SK|SMK|sekolah)\b/i.test(x) && m && +m[1] <= 5; });
+    if (out.length < 2 && sekolah) push('Sekolah ' + sekolah.match(/(\d+)\s*min/)[1] + ' minit je dari rumah');
+    return out.slice(0, 3);
+  }
   function fbText(l) {
-    var rm = function (n) { return 'RM' + Number(n).toLocaleString('en-MY'); };
     var has = function (v) { return v != null && String(v).trim() !== ''; };
-    var tempat = l.taman && l.kawasan && l.kawasan !== l.taman ? l.taman + ', ' + l.kawasan : (l.taman || l.kawasan || '');
-    var negeri = l.negeri || 'Selangor';
-    var k = function (x) { return x >= 1000 ? Math.round(x / 1000) + 'K' : x; };
-    var t;
+    var tempat = [l.taman, l.kawasan].filter(Boolean).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(', ');
+    var jenis = String(l.jenis || 'Rumah').trim();
+    var rumah = /^rumah/i.test(jenis) ? jenis : 'Rumah ' + jenis;
+    var cta = 'Berminat klik ' + fbUrl(l).replace(/^https:\/\//, '') + '/wa';
+    var tapak = 'Zack Ahmad · REN 36121 · Legacy Real Property Sdn Bhd';
     if (l.status === 'terjual') {
-      var bila = '';
-      if (l.tarikh_terjual) { var d = new Date(l.tarikh_terjual); bila = ' pada ' + ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'][d.getMonth()] + ' ' + d.getFullYear(); }
-      t = ['✅ TERJUAL! ' + l.jenis + ' di ' + tempat, '',
-        'Alhamdulillah, satu lagi unit berjaya dijual' + bila + '. Terima kasih atas kepercayaan pemilik dan pembeli 🙏', '',
-        '🏡 Ada rumah, tanah, kedai atau kilang nak dijual di ' + (l.kawasan || 'kawasan anda') + '?',
-        'Saya bantu kaji harga pasaran sebenar dan uruskan jualan sehingga serah kunci.', '',
-        '📲 WhatsApp Zack: ' + fbUrl(l) + '/wa'];
-    } else {
-      var bulan = l.harga ? Math.round(l.harga * 0.9 * (0.042 / 12) / (1 - Math.pow(1 + 0.042 / 12, -420)) / 10) * 10 : 0;
-      var psf = l.harga && has(l.keluasan_kps) ? Math.round(l.harga / Number(l.keluasan_kps)) : 0;
-      var hook = (has(l.bilik) ? l.bilik + ' bilik' : l.jenis) + (l.harga ? ' dengan harga RM' + k(l.harga) : '') + ' di ' + (l.kawasan || tempat) + '?';
-      var spec = [has(l.keluasan_kps) ? Number(l.keluasan_kps).toLocaleString('en-MY') + ' kps' : '', has(l.bilik) ? l.bilik + ' bilik' : '',
-        has(l.bilik_air) ? l.bilik_air + ' bilik air' : '', has(l.parkir) ? l.parkir + ' parking' : ''].filter(Boolean).join(' · ');
-      var status2 = [has(l.tingkat) ? 'Tingkat ' + String(l.tingkat).trim() : '', l.pegangan || '', l.status_lot ? 'Lot ' + l.status_lot : ''].filter(Boolean).join(' · ');
-      var dekat = String(l.kemudahan || '').split(/\n+/).map(function (x) { return x.replace(/^[-•*]\s*/, '').trim(); }).filter(Boolean).slice(0, 3);
-      t = ['🏠 ' + hook, '', '📍 ' + tempat + ', ' + negeri,
-        l.harga ? '💰 ' + rm(l.harga) + (psf ? ' (≈ RM' + psf + ' se kps)' : '') : '',
-        spec ? '📐 ' + spec : '', status2 ? '🏢 ' + status2 : '',
-        has(l.yuran_penyelenggaraan) ? '🧾 Maintenance RM' + l.yuran_penyelenggaraan + ' sebulan' : '',
-        bulan ? '💳 Anggaran ansuran ≈ ' + rm(bulan) + ' sebulan*' : '',
-        dekat.length ? '' : null].concat(dekat.map(function (x) { return '✅ ' + x; }))
-        .concat(['', '📲 WhatsApp Zack: ' + fbUrl(l) + '/wa', '',
-          bulan ? '*Pembiayaan 90%, 35 tahun, 4.2%. Anggaran sahaja.' : '']);
+      return [rumah + ' di ' + tempat + ' dah SOLD ✅', '', 'Alhamdulillah, satu lagi rumah selamat dijual. Terima kasih owner & pembeli atas kepercayaan.', '',
+        'Ada rumah nak jual area ' + (l.kawasan || 'anda') + '? Saya bantu sampai serah kunci.', '.', cta, '', tapak].join('\n');
     }
-    t.push('Zack Ahmad · REN 36121 · Legacy Real Property Sdn Bhd');
-    var tag = '#' + String(l.kawasan || '').replace(/[^A-Za-z0-9]/g, '') + ' #RumahDijual #ZackAhmad';
-    t.push('', tag);
-    return t.filter(function (x) { return x !== null && x !== undefined; })
-      .filter(function (x, i, a) { return !(x === '' && (i === 0 || a[i - 1] === '')); }).join('\n').trim();
+    var teks = [l.ringkasan, l.penerangan, l.nota_zack].join(' ').toLowerCase();
+    var strata = /pangsapuri|apartment|kondo|condo|flat|servis|service/i.test(jenis);
+    var sifat = [];
+    if (/end ?lot|unit tepi|lot tepi/.test(teks)) sifat.push('Endlot');
+    else if (/corner/.test(teks)) sifat.push('Corner');
+    var dim = String(l.keluasan_tanah || '').match(/(\d{2,3})\s*[x×]\s*(\d{2,3})/i);
+    if (dim && !strata) sifat.push('Besar ' + dim[1] + 'x' + dim[2]);
+    var murah = Number(l.harga) && Number(l.harga) <= (strata ? 250000 : 400000);
+    if (murah && sifat.length < 2) sifat.push('Murah');
+    var tajuk = rumah + (sifat.length ? ' ' + sifat.join(' ') : '') + ' di ' + tempat + ' untuk dijual';
+    var badan = [];
+    if (has(l.bilik)) badan.push(l.bilik + ' Bilik' + (has(l.bilik_air) ? ' ' + l.bilik_air + ' Tandas' : ''));
+    if (/freehold|pegangan bebas/i.test(l.pegangan || '')) badan.push('Freehold');
+    if (l.status_lot === 'Bumi') badan.push('Bumi Lot');
+    else if (l.status_lot === 'Bukan Bumi') badan.push('Non-Bumi Lot (semua boleh beli)');
+    else if (/malay reserve|rizab/i.test(l.status_lot || '')) badan.push('Rizab Melayu');
+    if (!dim && !strata && has(l.keluasan_kps) && Number(l.keluasan_kps) >= 1500) badan.push('Saiz binaan ' + Number(l.keluasan_kps).toLocaleString('en-MY') + ' kps');
+    badan = badan.concat(fbCiri(l));
+    var h = Number(l.harga) || 0, gaya = fbHarga[l.id] || 'penuh', hargaBaris = 'Ada peminat? ❗';
+    var bulan = h ? Math.round(h * 0.9 * (0.042 / 12) / (1 - Math.pow(1 + 0.042 / 12, -420)) / 100) / 10 : 0;
+    if (h) {
+      var kk = h >= 1e6 ? (h / 1e6).toFixed(2).replace(/\.?0+$/, '') + ' juta' : Math.round(h / 1000) + 'K';
+      if (gaya === 'sorok') hargaBaris = 'Nak jual RM' + (h >= 1e6 ? Math.floor(h / 1e6) + '.x juta' : String(Math.round(h / 1000)).charAt(0) + 'xxK') + ' je ❗';
+      else if (gaya === 'ansuran') hargaBaris = 'Bulanan dalam ' + bulan + 'K jer. Harga RM' + kk + ' je ❗';
+      else hargaBaris = 'Nak jual RM' + kk + ' jer ❗';
+    }
+    var akhir = [tajuk, ''].concat(badan).concat(['', hargaBaris, '.', cta]);
+    if (gaya === 'ansuran' && h) akhir.push('', '*Anggaran: pembiayaan 90%, 35 tahun, 4.2%.');
+    akhir.push('', tapak);
+    return akhir.join('\n');
   }
   function renderFb(l) {
     setTimeout(function () { renderSiar(l); }, 0);
     var ok = l.status === 'dijual' || l.status === 'terjual';
     $('fb-box').hidden = !ok;
     if (!ok) return;
+    fbHargaChips(l);
     if (!fbEdited[l.id]) $('fb-text').value = fbText(l);
     var g = (l.gambar || [])[0];
     $('fb-photo').hidden = !(g && g.url);
@@ -978,6 +1017,16 @@ button{cursor:pointer}
     $('fb-view').hidden = !l.fb_pautan;
     if (l.fb_pautan) $('fb-view').href = l.fb_pautan;
   }
+  function fbHargaChips(l) {
+    var cur = fbHarga[l.id] || 'penuh';
+    document.querySelectorAll('#fb-harga button').forEach(function (b) {
+      var on = b.dataset.h === cur; b.setAttribute('aria-pressed', on);
+      b.style.background = on ? '#1877F2' : '#fff'; b.style.color = on ? '#fff' : '#13203A'; b.style.borderColor = on ? '#1877F2' : '#CFC7B5';
+    });
+  }
+  document.querySelectorAll('#fb-harga button').forEach(function (b) {
+    b.addEventListener('click', function () { var l = sel(); if (!l) return; fbHarga[l.id] = b.dataset.h; fbEdited[l.id] = false; fbHargaChips(l); $('fb-text').value = fbText(l); });
+  });
   $('fb-text').addEventListener('input', function () { var l = sel(); if (l) fbEdited[l.id] = true; });
   $('fb-regen').addEventListener('click', function () { var l = sel(); if (!l) return; fbEdited[l.id] = false; $('fb-text').value = fbText(l); toast('Kapsyen dijana semula ✓'); });
   $('fb-copy').addEventListener('click', function () { copyText($('fb-text').value, 'Kapsyen Facebook'); });
