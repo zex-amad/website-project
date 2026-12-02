@@ -57,7 +57,7 @@ type Baris = {
   id: number; listing_id: number; saluran: "facebook" | "threads"; masa: string; teks: string; balasan: string | null;
   pilihan: { carousel?: boolean; sorok?: boolean; guna_video?: boolean }; status_listing: string | null;
 };
-type Listing = { id: number; status: string; gambar: { url: string }[] | null; fb_video_url: string | null };
+type Listing = { id: number; status: string; kawasan?: string | null; gambar: { url: string }[] | null; fb_video_url: string | null };
 
 // ---------- Facebook: post gambar utama + kapsyen (atau teks sahaja jika tiada gambar) ----------
 async function terbitFacebook(sv: SupabaseClient, b: Baris, l: Listing) {
@@ -186,7 +186,7 @@ Deno.serve(async (req) => {
       const b = dituntut?.[0] as Baris | undefined;
       if (!b) continue;
 
-      const { data: l } = await sv.from("listings").select("id, status, gambar, fb_video_url").eq("id", b.listing_id).maybeSingle();
+      const { data: l } = await sv.from("listings").select("id, status, kawasan, gambar, fb_video_url").eq("id", b.listing_id).maybeSingle();
       if (!l || l.status === "draf" || (b.status_listing && l.status !== b.status_listing)) {
         const sebab = !l ? "Listing telah dipadam." : `Status listing berubah (${b.status_listing} → ${l.status}). Jana kapsyen baharu dan jadual semula.`;
         await sv.from("jadual_siaran").update({ status: "dibatalkan", ralat: sebab }).eq("id", b.id);
