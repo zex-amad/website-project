@@ -9,6 +9,7 @@
 //   - Tiada cubaan semula automatik bila gagal (elak post berganda); Zack tekan "Jadual semula" di admin.
 //
 // Secrets (sama seperti facebook-post & threads-post): FB_PAGE_ID, FB_PAGE_TOKEN; token Threads dari jadual rahsia_threads.
+// Suis Hidup/Jeda: jadual tetapan_jadual (migrasi 010), dikawal butang di panel admin.
 // Pilihan: CRON_SECRET – jika ditetapkan, pemanggil mesti hantar header x-cron-secret yang sama (admin dikecualikan).
 // Verify JWT dimatikan.
 
@@ -138,14 +139,25 @@ Deno.serve(async (req) => {
     if (!secretKey) return json({ error: "Kunci service role Supabase tiada dalam Edge Function." }, 500);
     const sv = createClient(url, secretKey);
 
-    // Kawalan pemanggil (pilihan): CRON_SECRET, atau sesi admin dari admin.html.
-    const rahsia = Deno.env.get("CRON_SECRET");
-    if (rahsia && req.headers.get("x-cron-secret") !== rahsia) {
+    const body = await req.json().catch(() => ({}));
+    const hanyaId = body.id != null ? Number(body.id) : null; // "Terbit sekarang" dari admin: satu post sahaja
+    const semakAdmin = async () => {
       const publicKey = key("SUPABASE_ANON_KEY", "SUPABASE_PUBLISHABLE_KEYS")!;
       const db = createClient(url, publicKey, { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } });
       const { data: isAdmin } = await db.rpc("is_admin");
-      if (!isAdmin) return json({ error: "Tidak dibenarkan." }, 403);
+      return !!isAdmin;
+    };
+    // Kawalan pemanggil: "Terbit sekarang" mesti admin; selain itu CRON_SECRET (jika ditetapkan) atau admin.
+    const rahsia = Deno.env.get("CRON_SECRET");
+    if (hanyaId != null || (rahsia && req.headers.get("x-cron-secret") !== rahsia)) {
+      if (!(await semakAdmin())) return json({ error: "Tidak dibenarkan." }, 403);
     }
+
+    // Suis Hidup / Jeda (jadual tetapan_jadual, migrasi 010). Bila dijeda, pencetus tidak buat apa-apa
+    // (post tidak ditanda terlepas); "Terbit sekarang" oleh admin masih dibenarkan.
+    const { data: tetapan, error: tErr } = await sv.from("tetapan_jadual").select("aktif").eq("id", 1).maybeSingle();
+    const aktif = tErr || !tetapan ? true : tetapan.aktif !== false;
+    if (!aktif && hanyaId == null) return json({ ok: true, dijeda: true, hasil: [] });
 
     const kini = Date.now();
     // 1) Baris "sedang" yang tersangkut > 15 minit (function terhenti di tengah jalan): tanda gagal, jangan cuba semula.
@@ -157,9 +169,10 @@ Deno.serve(async (req) => {
 
     const hasil: unknown[] = [];
     for (const saluran of ["facebook", "threads"] as const) {
-      // 3) Ambil SATU baris yang sudah tiba masanya, dan tuntut secara atomik (elak dua panggilan terbitkan post sama).
-      const { data: calon } = await sv.from("jadual_siaran").select("id").eq("saluran", saluran).eq("status", "menunggu")
-        .lte("masa", new Date(kini).toISOString()).order("masa").limit(1);
+      // 3) Ambil SATU baris yang sudah tiba masanya (atau baris yang diminta admin), dan tuntut secara atomik.
+      let q = sv.from("jadual_siaran").select("id").eq("saluran", saluran).eq("status", "menunggu");
+      q = hanyaId != null ? q.eq("id", hanyaId) : q.lte("masa", new Date(kini).toISOString());
+      const { data: calon } = await q.order("masa").limit(1);
       if (!calon?.length) continue;
       const { data: dituntut } = await sv.from("jadual_siaran").update({ status: "sedang", dituntut_pada: new Date().toISOString() }).eq("id", calon[0].id).eq("status", "menunggu").select("*");
       const b = dituntut?.[0] as Baris | undefined;
@@ -182,7 +195,7 @@ Deno.serve(async (req) => {
         hasil.push({ id: b.id, saluran, status: "gagal", ralat: m });
       }
     }
-    return json({ ok: true, hasil });
+    return json({ ok: true, aktif, hasil });
   } catch (e) {
     return json({ error: e instanceof Error ? e.message : String(e) }, 500);
   }
