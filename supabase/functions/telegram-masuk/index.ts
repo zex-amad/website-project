@@ -291,7 +291,16 @@ function jsonDari(teks: string): any {
 }
 
 // Claude (Anthropic) dahulu jika ANTHROPIC_API_KEY ada; Gemini sebagai sandaran
+// Bila semua model AI gagal (503 / timeout), langkau AI selama 5 minit supaya mesej seterusnya
+// tidak menunggu lama (listing tetap disimpan guna pembaca kapsyen biasa).
+let aiGagalPada = 0;
 async function panggilAI(arahan: string): Promise<any | null> {
+  if (Date.now() - aiGagalPada < 5 * 60_000) { console.log("AI dilangkau (gagal baru-baru ini) -> guna pembaca kapsyen biasa"); return null; }
+  const g = await panggilAIAsal(arahan);
+  if (!g) { aiGagalPada = Date.now(); console.error("AI tidak tersedia -> listing disimpan tanpa AI (perlu semak)"); }
+  return g;
+}
+async function panggilAIAsal(arahan: string): Promise<any | null> {
   const claude = env("ANTHROPIC_API_KEY");
   if (claude) {
     const model = env("ANTHROPIC_MODEL", "claude-haiku-5-5");
@@ -299,7 +308,7 @@ async function panggilAI(arahan: string): Promise<any | null> {
       const r = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers: { "x-api-key": claude, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-        signal: AbortSignal.timeout(40_000),
+        signal: AbortSignal.timeout(20_000),
         body: JSON.stringify({
           model,
           max_tokens: 3000,
@@ -323,7 +332,7 @@ async function panggilAI(arahan: string): Promise<any | null> {
         const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${gemini}`, {
           method: "POST",
           headers: { "content-type": "application/json" },
-          signal: AbortSignal.timeout(25_000),
+          signal: AbortSignal.timeout(15_000),
           body: JSON.stringify({ contents: [{ parts: [{ text: arahan }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.2 } }),
         });
         if (!r.ok) { console.error(`Gemini ${model} ${r.status}:`, (await r.text()).slice(0, 300)); continue; }
@@ -700,6 +709,10 @@ async function simpanEjenLain(listingId: number | string, post: any, teks: strin
 }
 
 async function medanCobroke(post: any, teks: string) {
+  // Butiran co-broke disimpan dalam jadual peribadi listing_ejen_lain sahaja (simpanEjenLain).
+  // Pengesan lajur automatik dalam `listings` tersalah pilih fb_pautan / threads_pautan sebagai "pautan",
+  // jadi hanya guna jika lajur ditetapkan manual melalui secret LAJUR_COBROKE.
+  if (!env("LAJUR_COBROKE")) return {};
   const e = butiranEjen(post, pecahTeks(teks).dibuang);
   if (!e.cobroke) return {};
   const l = await lajurCobroke();
@@ -753,7 +766,8 @@ export async function prosesPost(post: any, edit: boolean) {
   const h = await medanDariTeks(teks);
   const adaTeks = teks.trim().length > 0;
   // Teks tanpa harga tetap dikira listing jika ada butiran hartanah (bilik, kps, jenis, pegangan)
-  const nampakListing = !!(h.harga || h.bilik || h.keluasan_kps || h.jenis || h.pegangan);
+  const nampakListing = !!(h.harga || h.bilik || h.keluasan_kps || h.jenis || h.pegangan)
+    || (teks.trim().length >= 80 && TELEFON.test(teks)); // co-broke tanpa pautan / format luar biasa
   if (!foto && !nampakListing) return "bukan listing";
   if (await cariListing(chat, "telegram_mesej_id", msgId)) return "sudah ada";
 
@@ -777,8 +791,10 @@ export async function prosesPost(post: any, edit: boolean) {
       return "gambar dicantum ke listing terbaru";
     }
   }
-  if (!foto && adaTeks) {
-    // Teks selepas gambar -> isi listing gambar terbaru yang belum ada butiran
+  if (!foto && adaTeks && env("CANTUM_TEKS_SELEPAS_GAMBAR") === "1") {
+    // (DIMATIKAN secara lalai) Teks selepas gambar -> isi listing gambar terbaru yang belum ada butiran.
+    // Aliran Zack: detail dahulu, kemudian gambar. Jika teks gagal diproses, gambarnya jadi draf
+    // "gambar sahaja" sendiri dan tidak lagi dilekat pada teks listing seterusnya.
     // Tempoh lebih pendek (3 minit) supaya teks tidak tersalah lekat pada gambar post lain
     const sasaran = (await listingTerkini(chat, 3)).find((l: any) => (l.gambar || []).length && !(l.penerangan || "").trim());
     if (sasaran) {
