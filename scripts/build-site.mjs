@@ -763,7 +763,8 @@ const PROFIL = [
   ["Linktree", "https://linktr.ee/zackahmad", "linktr.ee/zackahmad"],
 ];
 const LPPEH_CARIAN = "https://search.lppeh.gov.my/";
-const VIDEO_PENGENALAN = "tiUk4ae-2EA"; // YouTube: video pengenalan Zack (juga di index.html #video)
+const VIDEO_PENGENALAN = "tiUk4ae-2EA"; // YouTube: video pengenalan Zack (juga di index.html #video + VideoObject)
+const VIDEO_TAJUK = "Servis Jual Beli Rumah bersama Zack Ahmad (REN 36121)";
 // Gambar kecil dahulu; iframe YouTube hanya dimuat bila ditekan
 const ytFacade = (id, tajuk) => `<a class="tz-yt" href="https://youtu.be/${id}" data-yt="${id}" target="_blank" rel="noopener" aria-label="Main video: ${esc(tajuk)}"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="${esc(tajuk)}" loading="lazy" width="480" height="360"><span aria-hidden="true"><svg width="68" height="48" viewBox="0 0 68 48"><path d="M66.5 7.7A8.5 8.5 0 0 0 60.5 1.6C55.2.2 34 .2 34 .2s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6.1C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6.1C12.8 47.8 34 47.8 34 47.8s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6.1C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z" fill="#D9B26A"/><path d="M45 24 27 14v20z" fill="#13203A"/></svg></span></a>`;
 const ytScript = `<script>document.querySelectorAll("a.tz-yt[data-yt]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();var f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+a.dataset.yt+"?autoplay=1&rel=0";f.title=a.getAttribute("aria-label");f.allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share";f.allowFullscreen=true;a.replaceWith(f)})});</script>`;
@@ -825,7 +826,7 @@ ${terjual.length ? `<div><a href="/terjual/"><b>${terjual.length}</b><span>rekod
 ${REVIEWS ? `<div><a href="/ulasan/"><b>${REVIEWS.rating} ★</b><span>${REVIEWS.count} ulasan Google →</span></a></div>` : ""}
 <div><b>~10 thn</b><span>pengalaman industri hartanah</span></div>
 </div>
-<section class="tz-box"><h2>Kenali saya dalam 1 video</h2><div class="tz-vid">${ytFacade(VIDEO_PENGENALAN, "Kenali Zack Ahmad – video pengenalan")}</div></section>
+<section class="tz-box"><h2>${esc(VIDEO_TAJUK)}</h2><div class="tz-vid">${ytFacade(VIDEO_PENGENALAN, VIDEO_TAJUK)}</div><p>Nak jual atau beli hartanah? Saya bantu penjual jual hartanah dengan cepat dan selamat, dengan pengalaman hampir 10 tahun dan lebih 300 unit hartanah telah terjual. Saya juga sediakan senarai rumah untuk dijual serta panduan percuma untuk penjual dan pembeli.</p></section>
 <section class="tz-box gold" id="sahkan">
 <h2>Sahkan pendaftaran saya sendiri</h2>
 <p>Perunding hartanah yang sah berdaftar dengan Lembaga Penilai, Pentaksir, Ejen Harta Tanah dan Pengurus Harta (LPPEH). Jangan percaya kata-kata saya sahaja. Semak di daftar rasmi LPPEH:</p>
@@ -854,7 +855,8 @@ ${panduan ? `<section class="tz-box"><h2>Panduan kawasan</h2><p>Fakta kawasan, a
     title: "Tentang Zack Ahmad (Zakaria Ahmad) – Perunding Hartanah REN 36121",
     desc: "Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar REN 36121, Legacy Real Property Sdn Bhd. Sahkan pendaftaran di LPPEH, profil rasmi dan rekod jualan.",
     canonical: href, body, script: ytScript,
-    jsonld: { "@context": "https://schema.org", "@graph": [crumbLd(crumbs), { "@type": "ProfilePage", "@id": SITE + href, url: SITE + href, name: "Tentang Zack Ahmad", mainEntity: { "@id": SITE + "/#person" } }, person] },
+    jsonld: { "@context": "https://schema.org", "@graph": [crumbLd(crumbs), { "@type": "ProfilePage", "@id": SITE + href, url: SITE + href, name: "Tentang Zack Ahmad", mainEntity: { "@id": SITE + "/#person" }, video: { "@id": SITE + "/#video-pengenalan" } }, person,
+      { "@type": "VideoObject", "@id": SITE + "/#video-pengenalan", name: VIDEO_TAJUK, description: "Nak jual atau beli hartanah? Saya bantu penjual jual hartanah dengan cepat dan selamat, dengan pengalaman hampir 10 tahun dan lebih 300 unit hartanah telah terjual. Saya juga sediakan senarai rumah untuk dijual serta panduan percuma untuk penjual dan pembeli.", thumbnailUrl: [`https://i.ytimg.com/vi/${VIDEO_PENGENALAN}/hqdefault.jpg`], uploadDate: "2026-12-04T00:00:00+08:00", embedUrl: `https://www.youtube.com/embed/${VIDEO_PENGENALAN}`, url: `https://www.youtube.com/watch?v=${VIDEO_PENGENALAN}`, inLanguage: "ms", author: { "@id": SITE + "/#person" } }] },
   });
 }
 
