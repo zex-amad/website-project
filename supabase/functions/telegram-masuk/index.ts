@@ -751,6 +751,36 @@ export function buangCoret(t: string, entiti: any[] | undefined): string {
   return t.replace(/[ \t]{2,}/g, " ");
 }
 
+// Mesej "rich" Telegram (Bot API 10.x): teks berada dalam post.rich_message (blok: perenggan, tajuk, senarai, jadual),
+// bukan post.text. Pembaca generik: kumpul semua medan teks, satu baris setiap blok, item senarai diberi "- ",
+// teks bergaris (strikethrough) dibuang.
+const KUNCI_BARIS = /^(blocks|items|rows|cells|lines|elements|children|list|paragraphs)$/i;
+const KUNCI_ABAI = /^(type|url|media|file_id|file_unique_id|photo|video|document|audio|thumbnail|width|height|duration|mime_type|file_size|language|anchor|name|id|is_rtl|ordered|start)$/i;
+export function teksRich(v: any, kunci = ""): string {
+  if (v == null) return "";
+  if (typeof v === "string") return /^(text|plain|value|content|caption)$/i.test(kunci) ? v : "";
+  if (typeof v === "number" || typeof v === "boolean") return "";
+  if (Array.isArray(v)) return v.map((x) => teksRich(x, kunci)).filter((x) => x !== "").join(KUNCI_BARIS.test(kunci) ? "\n" : "");
+  const jenis = String(v.type ?? "");
+  if (/strike/i.test(jenis)) return "";
+  let out = "";
+  for (const [k, x] of Object.entries(v)) {
+    if (KUNCI_ABAI.test(k)) continue;
+    const t = teksRich(x, k);
+    if (!t) continue;
+    out += out && (KUNCI_BARIS.test(k) || /block|paragraph|heading|title|item|quote|row/i.test(jenis)) && !out.endsWith("\n") ? "\n" + t : t;
+  }
+  if (/list_?item|^item$/i.test(jenis) && out.trim()) out = "- " + out.trim();
+  return /block|paragraph|heading|title|item|quote|row|preformatted|divider/i.test(jenis) && out ? out + "\n" : out;
+}
+
+// Ringkasan struktur (jenis sahaja, tanpa isi) untuk log
+function bentukRich(v: any, d = 0): string {
+  if (d > 4 || v == null || typeof v !== "object") return "";
+  if (Array.isArray(v)) return `[${v.slice(0, 4).map((x) => bentukRich(x, d + 1)).join(",")}${v.length > 4 ? ",…" : ""}]`;
+  return `{${Object.keys(v).map((k) => (typeof v[k] === "object" && v[k] ? `${k}:${bentukRich(v[k], d + 1)}` : k === "type" ? `type=${v[k]}` : k)).join(" ")}}`;
+}
+
 export function biasakan(t: string): string {
   return t
     .replace(/(?:[^\n]\u0336)+/gu, "") // teks dicoret guna aksara Unicode (R̶M̶4̶5̶0̶k̶) -> buang
@@ -762,7 +792,10 @@ export async function prosesPost(post: any, edit: boolean) {
   const sumber = env("TELEGRAM_SUMBER_CHAT_ID").split(",").map((s: string) => s.trim()).filter(Boolean);
   if (chat === String(env("TELEGRAM_CHAT_ID")) || !sumber.includes(chat)) return `chat ${chat} bukan sumber`;
   // NFKC: huruf "fancy" Unicode (𝐒𝐢𝐧𝐠𝐥𝐞, 𝖱𝖬𝟦𝟥𝟫𝗄, ｆｕｌｌｗｉｄｔｈ) -> huruf/nombor biasa supaya harga, bilik dll. boleh dibaca
-  const teks: string = biasakan(buangCoret(post.caption ?? post.text ?? "", post.caption_entities ?? post.entities));
+  const asas = post.caption ?? post.text ?? "";
+  const rich = !asas && post.rich_message ? teksRich(post.rich_message).replace(/\n{3,}/g, "\n\n").trim() : "";
+  if (post.rich_message) console.log(`mesej ${post.message_id}: rich_message ${bentukRich(post.rich_message).slice(0, 600)} -> ${rich.length} aksara`);
+  const teks: string = biasakan(rich || buangCoret(asas, post.caption_entities ?? post.entities));
   if (/#abaikan/i.test(teks)) return "abaikan";
 
   const foto = post.photo?.length ? post.photo[post.photo.length - 1] : null; // saiz terbesar
