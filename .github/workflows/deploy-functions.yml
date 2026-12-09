@@ -94,7 +94,7 @@ jobs:
           gagal=""
           for f in $SENARAI; do
             echo "::group::Deploy $f"
-            if supabase functions deploy "$f" --project-ref "$PROJECT_REF" --no-verify-jwt; then
+            if supabase functions deploy "$f" --project-ref "$PROJECT_REF" --no-verify-jwt --yes; then
               echo "✅ $f" >> "$GITHUB_STEP_SUMMARY"
             else
               echo "❌ $f" >> "$GITHUB_STEP_SUMMARY"; gagal="$gagal $f"
