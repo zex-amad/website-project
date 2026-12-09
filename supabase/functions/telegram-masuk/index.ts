@@ -106,6 +106,9 @@ function cariBilik(t: string): { bilik: number | null; bilik_air: number | null 
   let bilik_air: number | null = null;
   const ringkas = t.match(/\b(\d)\s*r\s*(\d)\s*b\b/i) || t.match(/\b(\d)\s*\+\s*\d?\s*r?\s*\/\s*(\d)\s*b/i);
   if (ringkas) { bilik = +ringkas[1]; bilik_air = +ringkas[2]; }
+  // "3b & 2br", "3 bed / 2 bath", "3br + 2ba"
+  const pasang = t.match(/\b(\d)\s*(?:b|br|bed|bedrooms?|r|rooms?)\s*(?:&|and|dan|\+|\/|,)\s*(\d)\s*(?:b|br|ba|bath|bathrooms?|t|toilets?)\b/i);
+  if (pasang) { bilik = +pasang[1]; bilik_air = +pasang[2]; }
   const ba = t.match(/(\d)\s*(bilik\s*air|bathroom|bath|toilet|tandas)/i);
   if (ba) bilik_air = +ba[1];
   const bt = t.match(/(\d)\s*(bilik(?!\s*air)|bedroom|bed\b|rooms?\b)/i);
@@ -117,7 +120,8 @@ function cariLuas(t: string): { kps: number | null; tanah: string | null } {
   const barisTanah = t.split("\n").filter((b) => /tanah|land|\blot\b|plot/i.test(b));
   const tanah = barisTanah.map((b) => b.match(/(\d{2,3})\s*'?\s*(?:ft|kaki)?\s*[x×]\s*(\d{2,3})/i)).find(Boolean)
     ?? t.match(/(?:tanah|land|lot)[^\d\n]{0,15}(\d+)\s*'?\s*[x×]\s*(\d+)/i);
-  const tanahKps = !tanah ? barisTanah.map((b) => b.match(/([\d][\d,]{2,})\s*(?:kps|sf|sqft|sq\.?\s?ft|kaki\s*persegi)/i)).find(Boolean) : null;
+  const tanahUmum = !tanah ? t.match(/(?:^|[\s•\-*])(\d{2})\s*'?\s*[x×]\s*(\d{2,3})\s*'?\s*(?:ft|kaki|sq\.?\s*ft|sf|sqft)?\b/i) : null;
+  const tanahKps = !tanah && !tanahUmum ? barisTanah.map((b) => b.match(/([\d][\d,]{2,})\s*(?:kps|sf|sqft|sq\.?\s?ft|kaki\s*persegi)/i)).find(Boolean) : null;
   // Keluasan binaan: utamakan baris "Built up"; abaikan baris keluasan TANAH (Land area / tanah / lot)
   const KPS = /([\d][\d,]{2,})\s*(kps|sf|sqft|sq\.?\s?ft|kaki\s*persegi)/i;
   const barisT = t.split("\n");
@@ -127,7 +131,7 @@ function cariLuas(t: string): { kps: number | null; tanah: string | null } {
   return {
     kps: kps ? nombor(kps[1]) : null,
     // ikut format admin.html, cth "22 × 75 kaki"; jika hanya kps diberi -> "2,292 kps"
-    tanah: tanah ? `${tanah[1]} × ${tanah[2]} kaki` : tanahKps ? `${nombor(tanahKps[1]).toLocaleString("en-US")} kps` : null,
+    tanah: tanah ? `${tanah[1]} × ${tanah[2]} kaki` : tanahUmum ? `${tanahUmum[1]} × ${tanahUmum[2]} kaki` : tanahKps ? `${nombor(tanahKps[1]).toLocaleString("en-US")} kps` : null,
   };
 }
 
@@ -157,7 +161,14 @@ export function bacaKapsyen(t: string): Hasil {
     if (!taman && iTaman >= 0) taman = bahagian[iTaman];
     if (!kawasan) kawasan = bahagian.find((_, i) => i !== iTaman) ?? (bahagian.length ? null : lokasi);
   }
-  if (!taman) taman = t.match(new RegExp(`\\b${NAMA_TAMAN}\\s+[A-Z][a-z'][\\w']*(?:\\s+(?:[A-Z][a-z'][\\w']*|\\d+\\b)){0,3}`))?.[0] ?? null;
+  if (!taman) taman = t.match(new RegExp(`\\b${NAMA_TAMAN}[ \\t]+[A-Z][a-z'][\\w']*(?:[ \\t]+(?:[A-Z][a-z'][\\w']*|\\d+\\b)){0,3}`))?.[0] ?? null;
+  if (taman && !kawasan) {
+    // "Taman Amansari\nBukit Rahman Putra\nSg. Buloh" -> kawasan = baris selepas taman
+    const baris = t.split("\n").map((b) => b.trim());
+    const i = baris.findIndex((b) => b.startsWith(taman!));
+    const seterusnya = i >= 0 ? baris[i + 1] : "";
+    if (seterusnya && /^[\p{L}][\p{L} .'-]{2,30}$/u.test(seterusnya) && !NEGERI.some((n) => n.toLowerCase() === seterusnya.toLowerCase())) kawasan = seterusnya;
+  }
   if (taman && !kawasan) {
     // "Bandar Tasik Puteri, Rawang" -> kawasan "Rawang"
     const m = t.match(new RegExp(`${taman.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*,\\s*([A-Z][\\w' ]{2,30})`));
@@ -578,7 +589,11 @@ export function pautanAsal(post: any): string | null {
 
 export function butiranEjen(post: any, dibuang: string[]) {
   const o = post.forward_origin;
-  const sumberNama = o?.chat?.title ?? post.forward_from_chat?.title ?? o?.sender_user?.first_name ?? o?.sender_user_name ?? post.forward_sender_name ?? null;
+  const namaAsal = o?.chat?.title ?? post.forward_from_chat?.title
+    ?? [o?.sender_user?.first_name, o?.sender_user?.last_name].filter(Boolean).join(" ") ?? null;
+  const namaPengirim = namaAsal || o?.sender_user_name || post.forward_sender_name || null;
+  // Forward dari akaun/channel Zack sendiri -> bukan ejen lain
+  const sumberNama = namaPengirim && !MILIK_ZACK.test(namaPengirim) ? namaPengirim : null;
   const telefon = dibuang.map((b) => b.match(TELEFON)?.[0]).find(Boolean)?.replace(/\s+/g, " ").trim() ?? null;
   const ren = dibuang.map((b) => b.match(/\b(?:REN|REA|PEA)\s*[:.\-#]?\s*\d{3,6}\b/i)?.[0]).find(Boolean) ?? null;
   // "ANUAR (REN59100)" / "Ahmad Ali REN 12345" -> nama sebelum REN
@@ -729,11 +744,18 @@ async function medanCobroke(post: any, teks: string) {
   return o;
 }
 
+// Buang teks bergaris (strikethrough), cth harga lama "~~RM450k NETT~~ RM439k" -> "RM439k"
+export function buangCoret(t: string, entiti: any[] | undefined): string {
+  const coret = (entiti || []).filter((e) => e?.type === "strikethrough").sort((a, b) => b.offset - a.offset);
+  for (const e of coret) t = t.slice(0, e.offset) + t.slice(e.offset + e.length); // offset Telegram = unit UTF-16, sama seperti JS
+  return t.replace(/[ \t]{2,}/g, " ");
+}
+
 export async function prosesPost(post: any, edit: boolean) {
   const chat = String(post.chat?.id);
   const sumber = env("TELEGRAM_SUMBER_CHAT_ID").split(",").map((s: string) => s.trim()).filter(Boolean);
   if (chat === String(env("TELEGRAM_CHAT_ID")) || !sumber.includes(chat)) return `chat ${chat} bukan sumber`;
-  const teks: string = post.caption ?? post.text ?? "";
+  const teks: string = buangCoret(post.caption ?? post.text ?? "", post.caption_entities ?? post.entities);
   if (/#abaikan/i.test(teks)) return "abaikan";
 
   const foto = post.photo?.length ? post.photo[post.photo.length - 1] : null; // saiz terbesar
