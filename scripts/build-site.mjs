@@ -196,6 +196,18 @@ table{border-collapse:collapse;font-size:15px;width:100%;max-width:560px}th,td{t
 .card{flex:1 1 280px;max-width:390px;text-decoration:none;color:var(--navy);background:#fff;border:1px solid var(--cl);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
 .card .ph{position:relative;aspect-ratio:4/3;background:var(--photo);display:flex;align-items:center;justify-content:center;color:var(--ink);font-size:13px}
 .card .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+[hidden]{display:none!important}
+.cari{background:#fff;border:1px solid var(--cl);border-radius:20px;padding:18px;margin-top:18px;display:flex;flex-direction:column;gap:12px}
+.cari .row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.cari label{flex:1 1 130px;display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--ink)}
+.cari label.q{flex:2 1 260px}.cari .qw{position:relative;display:block}.cari .qw svg{position:absolute;left:12px;top:50%;transform:translateY(-50%)}
+.cari input,.cari select{width:100%;font:inherit;font-size:16px;font-weight:400;padding:10px 12px;min-height:48px;box-sizing:border-box;border:1px solid #CFC7B5;border-radius:12px;background:#fff;color:var(--navy)}
+.cari input{padding-left:38px}.cari input:focus,.cari select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.cari .st{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--ink)}.cari .st b{color:var(--navy)}
+.cari button,.cari-kosong button{font:inherit;font-size:14px;font-weight:600;background:transparent;color:var(--brass);border:0;padding:8px 4px;min-height:44px;cursor:pointer}
+.cari-kosong{background:#fff;border:1px dashed #CFC7B5;border-radius:20px;padding:28px;margin-top:20px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.cari-kosong h2{font:700 22px var(--head)}.cari-kosong p{color:var(--ink);line-height:1.5}
+.cari-kosong .act{display:flex;flex-wrap:wrap;gap:12px}.cari-kosong .act button{border:1px solid #CFC7B5;border-radius:999px;padding:12px 20px;min-height:48px}
 .card .b{padding:18px;display:flex;flex-direction:column;gap:6px}.card .p{font:800 20px var(--head)}.card .t{font-weight:600}.card .m{font-size:14px;color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:10px}.chip{color:var(--navy);background:#fff;border:1px solid var(--cl);border-radius:999px;padding:10px 16px;text-decoration:none;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
 .empty{padding:28px;border:2px dashed #CFC7B5;border-radius:16px;color:var(--ink)}
@@ -314,7 +326,8 @@ const crumbHtml = (items) =>
 function card(l) {
   const sold = l.status === "terjual";
   const ph = photos(l)[0];
-  return `<a class="card" href="${listingPath(l)}">
+  const cariTeks = [l.jenis, l.taman, l.kawasan, l.negeri, l.pegangan, l.bilik != null ? `${l.bilik} bilik` : "", `#${l.id}`].filter(Boolean).join(" ").toLowerCase();
+  return `<a class="card" href="${listingPath(l)}" data-q="${esc(cariTeks)}" data-j="${esc(l.jenis || "")}" data-k="${esc(l.kawasan || "")}" data-h="${num(l.harga) ? Number(l.harga) : ""}" data-s="${l.keluasan_kps != null ? Number(l.keluasan_kps) : ""}">
 <div class="ph">${ph ? `<img src="${esc(ph)}" alt="${esc(titleOf(l))}" loading="lazy">` : "Gambar akan dikemas kini"}<span class="tag${sold ? " sold" : ""}">${sold ? "TERJUAL" : "DIJUAL"}</span></div>
 <div class="b">${sold ? `<span class="m">${esc(soldWhen(l))}</span>` : `<span class="p">${num(l.harga) ? "RM " + num(l.harga) : "Harga: hubungi"}</span>`}
 <span class="t">${esc(titleOf(l))}</span>
@@ -465,18 +478,62 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 }
 
 /* ---------------- list pages ---------------- */
-function listPage({ canonical, title, h1, intro, items, crumbs, extra = "", noindex = false, emptyText }) {
+// Bar carian pembeli (/rumah-dijual/): tapis kad statik di pelayar; ?q=&jenis=&kawasan=&bajet=&susun= boleh dikongsi
+function cariHtml(items) {
+  const uniq = (k) => [...new Set(items.map((l) => l[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ms"));
+  const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
+  const ikon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B4A66" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>`;
+  return `<section class="cari" id="cari" aria-label="Cari rumah" hidden>
+<div class="row">
+<label class="q">Cari<span class="qw">${ikon}<input id="c-q" type="search" placeholder="Taman, kawasan atau jenis rumah…" autocomplete="off" enterkeyhint="search"></span></label>
+<label>Jenis<select id="c-jenis"><option value="">Semua jenis</option>${uniq("jenis").map((v) => opt(v, v)).join("")}</select></label>
+<label>Kawasan<select id="c-kawasan"><option value="">Semua kawasan</option>${uniq("kawasan").map((v) => opt(v, v)).join("")}</select></label>
+<label>Bajet<select id="c-bajet"><option value="">Semua harga</option>${opt("0-300000", "Bawah RM300k")}${opt("300000-500000", "RM300k – RM500k")}${opt("500000-800000", "RM500k – RM800k")}${opt("800000-", "Melebihi RM800k")}</select></label>
+<label>Susun ikut<select id="c-susun"><option value="">Terbaru</option>${opt("harga-asc", "Harga: rendah → tinggi")}${opt("harga-desc", "Harga: tinggi → rendah")}${opt("kps-desc", "Keluasan: besar → kecil")}</select></label>
+</div>
+<div class="st"><span aria-live="polite"><b id="c-n">${items.length}</b> rumah dijumpai</span><button type="button" id="c-clear" hidden>Kosongkan carian</button></div>
+</section>`;
+}
+const cariKosong = () => `<div class="cari-kosong" id="c-kosong" hidden><h2>Tiada rumah yang sepadan buat masa ini</h2>
+<p>Cuba kosongkan sebahagian carian, atau beritahu Zack bajet dan kawasan anda. Ada unit yang belum disenaraikan di laman.</p>
+<div class="act"><a class="btn btn-accent" href="${waLink("Salam Zack, saya sedang cari rumah. Bajet saya: ... Kawasan: ...")}" target="_blank" rel="noopener">WhatsApp Zack: cari ikut bajet</a><button type="button" id="c-clear2">Kosongkan carian</button></div></div>`;
+const cariScript = `<script>(function(){
+var box=document.getElementById("cari"),wrap=document.querySelector(".cards");if(!box||!wrap)return;box.hidden=false;
+var cards=[].slice.call(wrap.querySelectorAll(".card"));cards.forEach(function(c,i){c._i=i});
+var el=function(id){return document.getElementById(id)},f={q:el("c-q"),jenis:el("c-jenis"),kawasan:el("c-kawasan"),bajet:el("c-bajet"),susun:el("c-susun")};
+var P=new URLSearchParams(location.search);Object.keys(f).forEach(function(k){var v=P.get(k);if(v!=null){if(f[k].tagName==="SELECT"&&![].some.call(f[k].options,function(o){return o.value===v}))return;f[k].value=v}});
+function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function run(){
+var w=norm(f.q.value).trim().split(/\s+/).filter(Boolean),j=f.jenis.value,k=f.kawasan.value,b=f.bajet.value.split("-"),min=b[0]?+b[0]:null,max=b[1]?+b[1]:null,n=0;
+var vis=cards.filter(function(c){var d=c.dataset,h=d.h?+d.h:null,hay=norm(d.q);
+var ok=w.every(function(x){return hay.indexOf(x)>=0||(x.replace(/[^0-9]/g,"")&&String(d.h).indexOf(x.replace(/[^0-9]/g,""))===0)})&&(!j||d.j===j)&&(!k||d.k===k)&&(min==null||(h!=null&&h>=min))&&(max==null||(h!=null&&h<max));
+c.hidden=!ok;return ok});
+var s=f.susun.value,key=function(c){return c.dataset.h?+c.dataset.h:Infinity};
+var urut=cards.slice().sort(function(a,c){if(s==="harga-asc")return key(a)-key(c)||a._i-c._i;if(s==="harga-desc")return (c.dataset.h?+c.dataset.h:-1)-(a.dataset.h?+a.dataset.h:-1)||a._i-c._i;if(s==="kps-desc")return (+c.dataset.s||0)-(+a.dataset.s||0)||a._i-c._i;return a._i-c._i});
+urut.forEach(function(c){wrap.appendChild(c)});
+el("c-n").textContent=vis.length;var ada=w.length||j||k||f.bajet.value||s;el("c-clear").hidden=!ada;el("c-kosong").hidden=vis.length>0;
+var q=new URLSearchParams();Object.keys(f).forEach(function(x){if(f[x].value.trim())q.set(x,f[x].value.trim())});
+try{history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash)}catch(e){}}
+var t;f.q.addEventListener("input",function(){clearTimeout(t);t=setTimeout(run,120)});
+["jenis","kawasan","bajet","susun"].forEach(function(x){f[x].addEventListener("change",run)});
+function clear(){Object.keys(f).forEach(function(x){f[x].value=""});run();f.q.focus()}
+el("c-clear").addEventListener("click",clear);el("c-clear2").addEventListener("click",clear);
+run();})();</script>`;
+
+function listPage({ canonical, title, h1, intro, items, crumbs, extra = "", noindex = false, emptyText, cari = false }) {
   const body = `<main class="wrap">
 ${crumbHtml(crumbs)}
 <div style="display:flex;flex-direction:column;gap:12px;padding:12px 0 8px;max-width:760px">
 <h1 style="font-weight:800;font-size:clamp(30px,4vw,46px)">${esc(h1)}</h1>
 <p style="font-size:18px;color:var(--ink)">${esc(intro)}</p>
 </div>
+${cari && items.length > 1 ? cariHtml(items) : ""}
 ${items.length ? `<div class="cards" style="margin-top:20px">${items.map(card).join("")}</div>` : `<p class="empty" style="margin-top:20px">${emptyText}</p>`}
+${cari && items.length > 1 ? cariKosong() : ""}
 ${extra}
 </main>`;
   return page({
-    title, desc: intro, canonical, noindex, body,
+    title, desc: intro, canonical, noindex, body, script: cari && items.length > 1 ? cariScript : "",
     jsonld: { "@context": "https://schema.org", "@graph": [crumbLd(crumbs), { "@type": "ItemList", itemListElement: items.map((l, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + listingPath(l), name: titleOf(l) })) }] },
   });
 }
@@ -801,7 +858,7 @@ async function main() {
   await write("rumah-dijual/index.html", listPage({
     canonical: "/rumah-dijual/", title: "Rumah Untuk Dijual di Lembah Klang & Semenanjung | Zack Ahmad, REN 36121",
     h1: "Rumah untuk dijual", intro: `Senarai terkini ${dijual.length} rumah untuk dijual oleh Zack Ahmad, Perunding Hartanah Berdaftar REN 36121, di Lembah Klang dan Semenanjung Malaysia.`,
-    items: dijual, crumbs: [["Utama", "/"], ["Rumah Dijual", "/rumah-dijual/"]], extra: areaChips(dijual),
+    items: dijual, crumbs: [["Utama", "/"], ["Rumah Dijual", "/rumah-dijual/"]], extra: areaChips(dijual), cari: true,
     emptyText: `Senarai terkini sedang dikemas kini. <a href="${waLink("Salam Zack, boleh kongsi senarai rumah dijual terkini?")}">WhatsApp Zack untuk senarai terkini →</a>`,
   }));
   await write("terjual/index.html", listPage({
