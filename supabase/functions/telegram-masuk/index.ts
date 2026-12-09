@@ -751,11 +751,18 @@ export function buangCoret(t: string, entiti: any[] | undefined): string {
   return t.replace(/[ \t]{2,}/g, " ");
 }
 
+export function biasakan(t: string): string {
+  return t
+    .replace(/(?:[^\n]\u0336)+/gu, "") // teks dicoret guna aksara Unicode (R̶M̶4̶5̶0̶k̶) -> buang
+    .normalize("NFKC");
+}
+
 export async function prosesPost(post: any, edit: boolean) {
   const chat = String(post.chat?.id);
   const sumber = env("TELEGRAM_SUMBER_CHAT_ID").split(",").map((s: string) => s.trim()).filter(Boolean);
   if (chat === String(env("TELEGRAM_CHAT_ID")) || !sumber.includes(chat)) return `chat ${chat} bukan sumber`;
-  const teks: string = buangCoret(post.caption ?? post.text ?? "", post.caption_entities ?? post.entities);
+  // NFKC: huruf "fancy" Unicode (𝐒𝐢𝐧𝐠𝐥𝐞, 𝖱𝖬𝟦𝟥𝟫𝗄, ｆｕｌｌｗｉｄｔｈ) -> huruf/nombor biasa supaya harga, bilik dll. boleh dibaca
+  const teks: string = biasakan(buangCoret(post.caption ?? post.text ?? "", post.caption_entities ?? post.entities));
   if (/#abaikan/i.test(teks)) return "abaikan";
 
   const foto = post.photo?.length ? post.photo[post.photo.length - 1] : null; // saiz terbesar
@@ -789,7 +796,8 @@ export async function prosesPost(post: any, edit: boolean) {
   const adaTeks = teks.trim().length > 0;
   // Teks tanpa harga tetap dikira listing jika ada butiran hartanah (bilik, kps, jenis, pegangan)
   const nampakListing = !!(h.harga || h.bilik || h.keluasan_kps || h.jenis || h.pegangan)
-    || (teks.trim().length >= 80 && TELEFON.test(teks)); // co-broke tanpa pautan / format luar biasa
+    || (teks.trim().length >= 80 && TELEFON.test(teks)) // co-broke tanpa pautan / format luar biasa
+    || (!!(post.forward_origin || post.forward_date) && teks.trim().length >= 150); // teks panjang yang diforward = listing (draf, Zack semak)
   if (!foto && !nampakListing) return "bukan listing";
   if (await cariListing(chat, "telegram_mesej_id", msgId)) return "sudah ada";
 
