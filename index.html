@@ -221,6 +221,10 @@ p{margin:0}
 .video{flex:1 1 320px;margin:0;display:flex;flex-direction:column;gap:12px}
 .video .frame{aspect-ratio:16/9;border-radius:16px;background:var(--navy-2);border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted-2);font-size:14px;overflow:hidden}
 .video .frame iframe{width:100%;height:100%;border:0}
+.video .yt{position:relative;border:0;padding:0;cursor:pointer;display:block;background:#000}
+.video .yt img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92;transition:opacity .2s}
+.video .yt:hover img{opacity:1}
+.video .yt-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .video figcaption strong{display:block;font:700 18px var(--head)}
 .video figcaption span{font-size:14px;color:var(--muted-2)}
 
@@ -430,21 +434,45 @@ p{margin:0}
   </div>
 </section>
 
-<!-- VIDEO: disembunyikan sehingga video sedia. Buang atribut "hidden" untuk paparkan semula. -->
-<section id="video" class="section" hidden>
+<!-- VIDEO pengenalan (YouTube tiUk4ae-2EA). Gambar kecil dahulu; iframe YouTube hanya dimuat bila ditekan (laman lebih laju). -->
+<section id="video" class="section">
   <div class="wrap">
     <div class="head">
       <span class="eyebrow">Kenali saya</span>
-      <h2 class="h2">Tonton video</h2>
+      <h2 class="h2">Tonton video pengenalan</h2>
     </div>
-    <div class="row cards">
-      <!-- Ganti setiap .frame dengan: <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="..." loading="lazy" allowfullscreen></iframe> dan tambah transkrip di bawah video. -->
-      <figure class="video"><div class="frame">[VIDEO YOUTUBE]</div><figcaption><strong>Kenali Zack Ahmad</strong><span>Siapa saya dan bagaimana saya bekerja.</span></figcaption></figure>
-      <figure class="video"><div class="frame">[VIDEO YOUTUBE]</div><figcaption><strong>Proses jual rumah</strong><span>Langkah demi langkah dari penilaian hingga serahan kunci.</span></figcaption></figure>
-      <figure class="video"><div class="frame">[VIDEO YOUTUBE]</div><figcaption><strong>Lawatan rumah</strong><span>[Tajuk video lawatan hartanah]</span></figcaption></figure>
+    <div class="row" style="gap:32px;align-items:center">
+      <figure class="video" style="flex:1.6 1 520px">
+        <a class="frame yt" href="https://youtu.be/tiUk4ae-2EA" data-yt="tiUk4ae-2EA" target="_blank" rel="noopener" aria-label="Main video: Kenali Zack Ahmad">
+          <img src="https://i.ytimg.com/vi/tiUk4ae-2EA/hqdefault.jpg" alt="Video pengenalan Zack Ahmad, Perunding Hartanah Berdaftar REN 36121" loading="lazy" width="480" height="360">
+          <span class="yt-play" aria-hidden="true"><svg width="68" height="48" viewBox="0 0 68 48"><path d="M66.5 7.7A8.5 8.5 0 0 0 60.5 1.6C55.2.2 34 .2 34 .2s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6.1C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6.1C12.8 47.8 34 47.8 34 47.8s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6.1C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z" fill="#D9B26A"/><path d="M45 24 27 14v20z" fill="#13203A"/></svg></span>
+        </a>
+      </figure>
+      <div style="flex:1 1 300px;display:flex;flex-direction:column;gap:14px">
+        <h3 style="font:700 26px var(--head, Manrope, sans-serif)">Kenali Zack Ahmad</h3>
+        <p style="font-size:16px;line-height:1.6;color:var(--muted-2)">Video pengenalan ringkas: siapa saya dan bagaimana saya membantu anda menjual dan membeli rumah.</p>
+        <div class="row" style="gap:12px">
+          <a class="btn btn-accent" href="https://youtu.be/tiUk4ae-2EA" target="_blank" rel="noopener">Tonton di YouTube ↗</a>
+          <a class="more" href="/tentang/" style="align-self:center">Tentang Zack →</a>
+        </div>
+      </div>
     </div>
   </div>
 </section>
+<script>
+document.querySelectorAll('a.yt[data-yt]').forEach(function (a) {
+  a.addEventListener('click', function (e) {
+    e.preventDefault();
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + a.dataset.yt + '?autoplay=1&rel=0';
+    f.title = 'Kenali Zack Ahmad – video pengenalan';
+    f.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share';
+    f.allowFullscreen = true;
+    var d = document.createElement('div'); d.className = 'frame'; d.style.border = '0'; d.appendChild(f);
+    a.replaceWith(d);
+  });
+});
+</script>
 
 <!-- LISTINGS -->
 <section id="senarai" class="section rule-top">
