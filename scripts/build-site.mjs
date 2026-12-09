@@ -9,6 +9,7 @@
 
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import qrcode from "./vendor/qrcode.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const OUT = path.join(ROOT, "_site");
@@ -271,7 +272,7 @@ function footer() {
   <div style="flex:1 1 260px;display:flex;flex-direction:column;gap:8px"><strong style="font:800 18px var(--head)">Zack Ahmad</strong>
   <span>Perunding Hartanah Berdaftar REN 36121<br>Legacy Real Property Sdn Bhd<br>No 38, Jalan Cemara 8, Bandar Saujana Utama,<br>47000 Sungai Buloh, Selangor<br><a href="tel:+60196071970">+6019-607 1970</a></span></div>
   <div style="flex:2 1 380px;display:flex;flex-direction:column;gap:10px"><strong>Rumah dijual mengikut kawasan</strong><nav aria-label="Kawasan">${areas}</nav></div>
-  </div><div class="legal">© ${new Date().getFullYear()} Zack Ahmad · Legacy Real Property Sdn Bhd · <a href="/">Laman utama</a> · <a href="/rumah-dijual/">Rumah dijual</a> · <a href="/terjual/">Rekod jualan</a></div></footer>`;
+  </div><div class="legal">© ${new Date().getFullYear()} Zack Ahmad · Legacy Real Property Sdn Bhd · <a href="/">Laman utama</a> · <a href="/rumah-dijual/">Rumah dijual</a> · <a href="/terjual/">Rekod jualan</a> · <a href="/tentang/">Tentang Zack</a> · <a href="/ulasan/">Ulasan klien</a></div></footer>`;
 }
 
 function page({ title, desc, canonical, image, jsonld, body, noindex, script = "" }) {
@@ -305,7 +306,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 <body>
 <header class="top"><nav class="nav" aria-label="Utama">
 <a href="/" class="brand">${HOUSE}<span>Legacy Real Property</span></a>
-<div class="links"><a href="/">Utama</a><a href="/rumah-dijual/">Rumah Dijual</a><a href="/terjual/">Rekod Jualan</a><a href="/panduan/">Panduan</a><a href="/#hubungi">Hubungi</a>
+<div class="links"><a href="/">Utama</a><a href="/rumah-dijual/">Rumah Dijual</a><a href="/terjual/">Rekod Jualan</a><a href="/panduan/">Panduan</a><a href="/tentang/">Tentang</a><a href="/#hubungi">Hubungi</a>
 <a href="https://wa.me/${WA}" class="btn btn-accent" target="_blank" rel="noopener">WhatsApp Sekarang</a></div>
 </nav></header>
 ${body}
@@ -751,6 +752,138 @@ ${crumbHtml(crumbs)}
     jsonld: { "@context": "https://schema.org", "@graph": [crumbLd(crumbs), { "@type": "ItemList", itemListElement: ARTICLES.map((a, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + articlePath(a), name: a.tajuk })) }] } });
 }
 
+/* ---------------- Tentang Zack & Ulasan klien ---------------- */
+// Profil rasmi (sumber: brief/zack-ahmad-profil.md + Linktree Zack). Tambah Mudah / PropertyGuru / iProperty bila URL disahkan.
+const PROFIL = [
+  ["Google Business Profile", "https://maps.app.goo.gl/tbTeGyfb98bCn36V9", "ulasan klien"],
+  ["EdgeProp", "https://www.edgeprop.my/agent/97607/zack-ahmad", "profil ejen"],
+  ["Facebook", "https://www.facebook.com/zackahmad1991", "zackahmad1991"],
+  ["TikTok", "https://www.tiktok.com/@zackahmad91", "@zackahmad91"],
+  ["Threads", "https://www.threads.com/@zex_amad", "@zex_amad"],
+  ["Linktree", "https://linktr.ee/zackahmad", "linktr.ee/zackahmad"],
+];
+const LPPEH_CARIAN = "https://search.lppeh.gov.my/";
+const ULASAN_TULIS = "/ulasan/tulis/"; // pautan tetap untuk kod QR; destinasi = reviews.json write_review_url
+
+const TENTANG_CSS = `<style>
+.tz{display:flex;flex-direction:column;gap:28px;padding-bottom:64px}
+.tz-hero{display:flex;flex-wrap:wrap;gap:32px;align-items:center}
+.tz-hero img{flex:0 0 260px;width:260px;height:260px;object-fit:cover;object-position:top;border-radius:24px;background:var(--photo)}
+.tz-hero>div{flex:1 1 380px;display:flex;flex-direction:column;gap:14px}
+.tz-eb{font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--brass)}
+.tz h1{font:800 clamp(32px,4vw,48px)/1.1 var(--head)}.tz h1 span{font-weight:600;color:var(--ink)}
+.tz-lead{font-size:18px;line-height:1.6;color:var(--ink)}
+.tz-act{display:flex;flex-wrap:wrap;gap:12px}
+.tz-stats{display:flex;flex-wrap:wrap;gap:14px}.tz-stats div{flex:1 1 180px;background:#fff;border:1px solid var(--cl);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:4px}
+.tz-stats b{font:800 30px var(--head)}.tz-stats span{font-size:14px;color:var(--ink)}.tz-stats a{color:inherit;text-decoration:none;display:flex;flex-direction:column;gap:4px}
+.tz-box{background:#fff;border:1px solid var(--cl);border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.tz-box.gold{border:2px solid var(--accent)}.tz-box h2{font:800 26px var(--head)}.tz-box p{font-size:16px;line-height:1.6;color:var(--ink)}
+.tz-box ol{padding-left:22px;display:flex;flex-direction:column;gap:8px;line-height:1.5}
+.tz-prof a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--cl);color:var(--navy);text-decoration:none;min-height:44px}
+.tz-prof a span{font-size:14px;color:var(--brass)}
+.tz-cta{background:var(--navy);color:var(--cream);border-radius:24px;padding:32px;display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center}
+.tz-cta h2{font:800 26px var(--head)}.tz-cta span{color:var(--muted)}.tz-cta a{color:var(--cream)}
+.btn-navy{background:var(--navy);color:var(--cream)}
+.rv-top{display:flex;flex-wrap:wrap;gap:28px;align-items:stretch}.rv-top>div:first-child{flex:1 1 420px;display:flex;flex-direction:column;gap:14px;justify-content:center}
+.rv-score{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px}.rv-score b{font:800 44px var(--head)}.rv-score i{color:var(--accent);font-style:normal;font-size:22px;letter-spacing:2px}.rv-score span{color:var(--ink)}
+.rv-qr{flex:0 1 300px;background:var(--navy);color:var(--cream);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
+.rv-qr .qr{width:200px;height:200px;background:#fff;border-radius:12px;padding:10px;box-sizing:border-box}.rv-qr .qr svg{width:100%;height:100%;display:block}
+.rv-qr strong{font:700 18px var(--head)}.rv-qr span{font-size:14px;color:var(--muted)}.rv-qr a{color:var(--accent);font-weight:600;font-size:14px}
+.rv-g{display:flex;flex-wrap:wrap;gap:18px}.rv-g figure{margin:0;flex:1 1 300px;background:#fff;border:1px solid var(--cl);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.rv-g i{color:var(--accent);font-style:normal;letter-spacing:2px}.rv-g blockquote{margin:0;font-size:16px;line-height:1.55;white-space:pre-line}.rv-g figcaption{font-size:14px;color:var(--ink)}
+@media print{header.top,.foot,.crumb,.rv-g,.tz-box,.rv-top>div:first-child{display:none!important}.rv-qr{background:#fff;color:#000;margin:40px auto}.rv-qr span,.rv-qr a{color:#000}}
+</style>`;
+
+function qrSvg(teks) {
+  const q = qrcode(0, "M"); q.addData(teks); q.make();
+  return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }).replace("<svg ", `<svg role="img" aria-label="Kod QR ke ${esc(teks)}" `);
+}
+
+function tentangPage(dijual, terjual) {
+  const href = "/tentang/";
+  const crumbs = [["Utama", "/"], ["Tentang Zack Ahmad", href]];
+  const panduan = [...GUIDES.values()].map((g) => `<a class="chip" href="${areaPath(g.kawasan, g.negeri)}">${esc(g.kawasan)}</a>`).join("");
+  const body = `${TENTANG_CSS}<main class="wrap tz">
+${crumbHtml(crumbs)}
+<section class="tz-hero">
+<img src="/img/zack-ahmad.jpg" alt="Zack Ahmad, Perunding Hartanah Berdaftar REN 36121" width="260" height="260">
+<div><span class="tz-eb">Perunding Hartanah Berdaftar · REN 36121</span>
+<h1>Zack Ahmad <span>(Zakaria Ahmad)</span></h1>
+<p class="tz-lead">Perunding Hartanah Berdaftar di bawah Legacy Real Property Sdn Bhd, dengan hampir 10 tahun pengalaman dan lebih 300 unit rumah terjual. Pejabat di Bandar Saujana Utama, Sungai Buloh, Selangor.</p>
+<div class="tz-act"><a class="btn btn-accent" href="${waLink("Salam Zack, saya nak tanya tentang jual beli rumah.")}" target="_blank" rel="noopener">WhatsApp Zack</a><a class="btn btn-navy" href="#sahkan">Sahkan REN saya</a></div></div>
+</section>
+<div class="tz-stats">
+<div><a href="/rumah-dijual/"><b>${dijual.length}</b><span>rumah sedang dijual di laman →</span></a></div>
+${terjual.length ? `<div><a href="/terjual/"><b>${terjual.length}</b><span>rekod jualan diterbitkan →</span></a></div>` : ""}
+${REVIEWS ? `<div><a href="/ulasan/"><b>${REVIEWS.rating} ★</b><span>${REVIEWS.count} ulasan Google →</span></a></div>` : ""}
+<div><b>~10 thn</b><span>pengalaman industri hartanah</span></div>
+</div>
+<section class="tz-box gold" id="sahkan">
+<h2>Sahkan pendaftaran saya sendiri</h2>
+<p>Perunding hartanah yang sah berdaftar dengan Lembaga Penilai, Pentaksir, Ejen Harta Tanah dan Pengurus Harta (LPPEH). Jangan percaya kata-kata saya sahaja. Semak di daftar rasmi LPPEH:</p>
+<ol><li>Buka laman carian rasmi LPPEH (pautan di bawah).</li><li>Cari dengan nombor <strong>REN 36121</strong>.</li><li>Pastikan nama dan firma <strong>Legacy Real Property Sdn Bhd</strong> sepadan.</li></ol>
+<a class="btn btn-navy" style="align-self:flex-start" href="${LPPEH_CARIAN}" target="_blank" rel="noopener">Semak di search.lppeh.gov.my ↗</a>
+</section>
+<section class="tz-box">
+<h2>Profil rasmi saya</h2>
+<p>Semua akaun di bawah adalah milik saya. Jika anda jumpa akaun lain yang guna nama atau gambar saya untuk urusan hartanah, sila maklumkan kepada saya.</p>
+<div class="tz-prof">${PROFIL.map(([n, u, h]) => `<a href="${u}" target="_blank" rel="noopener me">${esc(n)}<span>${esc(h)} ↗</span></a>`).join("")}</div>
+</section>
+${panduan ? `<section class="tz-box"><h2>Panduan kawasan</h2><p>Fakta kawasan, akses dan kemudahan untuk pembeli dan penjual.</p><div class="chips">${panduan}</div></section>` : ""}
+<section class="tz-cta"><div style="display:flex;flex-direction:column;gap:6px"><h2>Nak jual atau beli rumah?</h2><span><a href="tel:+60196071970">+6019-607 1970</a> · <a href="mailto:zakariaahmad@legacyrealty.my">zakariaahmad@legacyrealty.my</a></span></div>
+<a class="btn btn-accent" href="${waLink("Salam Zack, saya nak tanya tentang jual beli rumah.")}" target="_blank" rel="noopener">WhatsApp Sekarang</a></section>
+</main>`;
+  const person = {
+    "@type": "Person", "@id": SITE + "/#person", name: "Zack Ahmad", alternateName: "Zakaria Ahmad",
+    jobTitle: "Perunding Hartanah Berdaftar", image: SITE + "/img/zack-ahmad.jpg", url: SITE + href,
+    telephone: "+60196071970", email: "zakariaahmad@legacyrealty.my",
+    identifier: { "@type": "PropertyValue", propertyID: "REN", value: "36121" },
+    worksFor: { "@type": "Organization", name: "Legacy Real Property Sdn Bhd" },
+    knowsLanguage: ["ms", "en"], knowsAbout: ["Jual beli rumah", "Hartanah Lembah Klang", "Pinjaman perumahan"],
+    sameAs: PROFIL.map(([, u]) => u),
+  };
+  return page({
+    title: "Tentang Zack Ahmad (Zakaria Ahmad) – Perunding Hartanah REN 36121",
+    desc: "Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar REN 36121, Legacy Real Property Sdn Bhd. Sahkan pendaftaran di LPPEH, profil rasmi dan rekod jualan.",
+    canonical: href, body,
+    jsonld: { "@context": "https://schema.org", "@graph": [crumbLd(crumbs), { "@type": "ProfilePage", "@id": SITE + href, url: SITE + href, name: "Tentang Zack Ahmad", mainEntity: { "@id": SITE + "/#person" } }, person] },
+  });
+}
+
+function ulasanPage() {
+  const href = "/ulasan/";
+  const crumbs = [["Utama", "/"], ["Ulasan klien", href]];
+  const revs = (REVIEWS?.reviews || []).filter((r) => r && r.text && r.text.trim());
+  const qr = qrSvg(SITE + ULASAN_TULIS);
+  const body = `${TENTANG_CSS}<main class="wrap tz">
+${crumbHtml(crumbs)}
+<section class="rv-top">
+<div><h1>Ulasan klien Zack Ahmad</h1>
+${REVIEWS ? `<div class="rv-score"><b>${REVIEWS.rating}</b><i>★★★★★</i><span>daripada ${REVIEWS.count} ulasan Google</span></div>` : ""}
+<p class="tz-lead">Ulasan di bawah ditulis oleh klien di Google Business Profile Zack Ahmad dan disalin tepat tanpa suntingan${REVIEWS && revs.length < REVIEWS.count ? ` (${revs.length} daripada ${REVIEWS.count} ulasan)` : ""}. Semua ulasan boleh dibaca terus di Google.</p>
+<div class="tz-act"><a class="btn btn-accent" href="${ULASAN_TULIS}">Tulis ulasan di Google</a>${REVIEWS ? `<a class="btn btn-navy" href="${REVIEWS.profile_url}" target="_blank" rel="noopener">Baca semua di Google ↗</a>` : ""}</div></div>
+<div class="rv-qr"><div class="qr">${qr}</div><strong>Klien saya? Imbas untuk tulis ulasan</strong><span>Ambil masa 1 minit sahaja. Terima kasih!</span><a href="#" onclick="window.print();return false">Cetak kod QR</a></div>
+</section>
+${revs.length ? `<div class="rv-g">${revs.map((r) => `<figure><i>${"★".repeat(Number(r.stars) || 5)}${"☆".repeat(5 - (Number(r.stars) || 5))}</i><blockquote>“${esc(r.text.trim())}”</blockquote><figcaption>${esc(r.name)}${r.date ? " · " + esc(r.date) : ""} · Google</figcaption></figure>`).join("")}</div>` : ""}
+<section class="tz-box"><h2>Cara tulis ulasan (untuk klien)</h2>
+<ol><li>Tekan “Tulis ulasan di Google” atau imbas kod QR.</li><li>Log masuk akaun Google anda.</li><li>Pilih bintang dan ceritakan pengalaman anda: kawasan, jual atau beli, dan apa yang paling membantu.</li></ol></section>
+</main>`;
+  return page({
+    title: "Ulasan Klien Zack Ahmad, Perunding Hartanah REN 36121",
+    desc: REVIEWS ? `${REVIEWS.rating} bintang daripada ${REVIEWS.count} ulasan Google untuk Zack Ahmad, Perunding Hartanah Berdaftar REN 36121.` : "Ulasan klien Zack Ahmad, Perunding Hartanah Berdaftar REN 36121.",
+    canonical: href, body, jsonld: { "@context": "https://schema.org", "@graph": [crumbLd(crumbs)] },
+  });
+}
+
+// /ulasan/tulis/ : pautan tetap dalam kod QR -> borang ulasan Google (tukar destinasi di data/reviews.json)
+function ulasanTulisPage() {
+  const dest = REVIEWS?.write_review_url || REVIEWS?.profile_url || "https://maps.app.goo.gl/tbTeGyfb98bCn36V9";
+  return `<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tulis ulasan – Zack Ahmad</title><meta http-equiv="refresh" content="0;url=${esc(dest)}"><link rel="canonical" href="${SITE}/ulasan/"></head>
+<body style="font-family:system-ui,sans-serif;padding:32px"><p>Membuka borang ulasan Google… <a href="${esc(dest)}">Tekan di sini jika tidak dibuka.</a></p>
+<script>location.replace(${JSON.stringify(dest)})</script></body></html>`;
+}
+
 /* ---------------- halaman statik (dasar privasi, penafian) ---------------- */
 // Kandungan: data/halaman/{slug}.md (frontmatter: tajuk, ringkasan, dikemaskini).
 async function legalPages() {
@@ -904,6 +1037,11 @@ async function main() {
     }));
     if (d.length || t.length) urls.push({ loc: href, pri: "0.7" });
   }
+
+  // Tentang Zack, Ulasan klien (+ /ulasan/tulis/ untuk kod QR)
+  await write("tentang/index.html", tentangPage(dijual, terjual)); urls.push({ loc: "/tentang/", pri: "0.7" });
+  await write("ulasan/index.html", ulasanPage()); urls.push({ loc: "/ulasan/", pri: "0.6" });
+  await write("ulasan/tulis/index.html", ulasanTulisPage());
 
   // Dasar privasi, penafian
   for (const lp of await legalPages()) { await write(lp.rel, lp.html); urls.push({ loc: lp.href, pri: "0.2" }); }
