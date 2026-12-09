@@ -763,6 +763,10 @@ const PROFIL = [
   ["Linktree", "https://linktr.ee/zackahmad", "linktr.ee/zackahmad"],
 ];
 const LPPEH_CARIAN = "https://search.lppeh.gov.my/";
+const VIDEO_PENGENALAN = "tiUk4ae-2EA"; // YouTube: video pengenalan Zack (juga di index.html #video)
+// Gambar kecil dahulu; iframe YouTube hanya dimuat bila ditekan
+const ytFacade = (id, tajuk) => `<a class="tz-yt" href="https://youtu.be/${id}" data-yt="${id}" target="_blank" rel="noopener" aria-label="Main video: ${esc(tajuk)}"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="${esc(tajuk)}" loading="lazy" width="480" height="360"><span aria-hidden="true"><svg width="68" height="48" viewBox="0 0 68 48"><path d="M66.5 7.7A8.5 8.5 0 0 0 60.5 1.6C55.2.2 34 .2 34 .2s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6.1C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6.1C12.8 47.8 34 47.8 34 47.8s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6.1C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z" fill="#D9B26A"/><path d="M45 24 27 14v20z" fill="#13203A"/></svg></span></a>`;
+const ytScript = `<script>document.querySelectorAll("a.tz-yt[data-yt]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();var f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+a.dataset.yt+"?autoplay=1&rel=0";f.title=a.getAttribute("aria-label");f.allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share";f.allowFullscreen=true;a.replaceWith(f)})});</script>`;
 const ULASAN_TULIS = "/ulasan/tulis/"; // pautan tetap untuk kod QR; destinasi = reviews.json write_review_url
 
 const TENTANG_CSS = `<style>
@@ -784,6 +788,9 @@ const TENTANG_CSS = `<style>
 .tz-cta{background:var(--navy);color:var(--cream);border-radius:24px;padding:32px;display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center}
 .tz-cta h2{font:800 26px var(--head)}.tz-cta span{color:var(--muted)}.tz-cta a{color:var(--cream)}
 .btn-navy{background:var(--navy);color:var(--cream)}
+.tz-vid{aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#000;max-width:860px}
+.tz-yt{position:relative;display:block;width:100%;height:100%}.tz-yt img{width:100%;height:100%;object-fit:cover;display:block}
+.tz-yt span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.tz-vid iframe{width:100%;height:100%;border:0}
 .rv-top{display:flex;flex-wrap:wrap;gap:28px;align-items:stretch}.rv-top>div:first-child{flex:1 1 420px;display:flex;flex-direction:column;gap:14px;justify-content:center}
 .rv-score{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px}.rv-score b{font:800 44px var(--head)}.rv-score i{color:var(--accent);font-style:normal;font-size:22px;letter-spacing:2px}.rv-score span{color:var(--ink)}
 .rv-qr{flex:0 1 300px;background:var(--navy);color:var(--cream);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
@@ -818,6 +825,7 @@ ${terjual.length ? `<div><a href="/terjual/"><b>${terjual.length}</b><span>rekod
 ${REVIEWS ? `<div><a href="/ulasan/"><b>${REVIEWS.rating} ★</b><span>${REVIEWS.count} ulasan Google →</span></a></div>` : ""}
 <div><b>~10 thn</b><span>pengalaman industri hartanah</span></div>
 </div>
+<section class="tz-box"><h2>Kenali saya dalam 1 video</h2><div class="tz-vid">${ytFacade(VIDEO_PENGENALAN, "Kenali Zack Ahmad – video pengenalan")}</div></section>
 <section class="tz-box gold" id="sahkan">
 <h2>Sahkan pendaftaran saya sendiri</h2>
 <p>Perunding hartanah yang sah berdaftar dengan Lembaga Penilai, Pentaksir, Ejen Harta Tanah dan Pengurus Harta (LPPEH). Jangan percaya kata-kata saya sahaja. Semak di daftar rasmi LPPEH:</p>
@@ -845,7 +853,7 @@ ${panduan ? `<section class="tz-box"><h2>Panduan kawasan</h2><p>Fakta kawasan, a
   return page({
     title: "Tentang Zack Ahmad (Zakaria Ahmad) – Perunding Hartanah REN 36121",
     desc: "Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar REN 36121, Legacy Real Property Sdn Bhd. Sahkan pendaftaran di LPPEH, profil rasmi dan rekod jualan.",
-    canonical: href, body,
+    canonical: href, body, script: ytScript,
     jsonld: { "@context": "https://schema.org", "@graph": [crumbLd(crumbs), { "@type": "ProfilePage", "@id": SITE + href, url: SITE + href, name: "Tentang Zack Ahmad", mainEntity: { "@id": SITE + "/#person" } }, person] },
   });
 }
