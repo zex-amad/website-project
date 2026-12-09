@@ -27,10 +27,11 @@ jobs:
           API=https://api.supabase.com/v1/projects/$REF
           MULA=$(date -u -d "-${JAM:-2} hours" +%Y-%m-%dT%H:%M:%SZ); AKHIR=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           echo "== Log telegram-masuk ($MULA -> $AKHIR) =="
-          SQL="select timestamp, event_message, m.level from function_logs cross join unnest(metadata) as m where m.function_id = 'c7658370-1768-46a5-83ff-2bd121cb6bc5' order by timestamp asc limit 300"
+          SQL="select timestamp, event_message, metadata.level as level from function_logs cross join unnest(metadata) as metadata where metadata.function_id = 'c7658370-1768-46a5-83ff-2bd121cb6bc5' order by timestamp asc limit 300"
           curl -sS -G "$API/analytics/endpoints/logs.all" -H "Authorization: Bearer $TOKEN" \
             --data-urlencode "sql=$SQL" --data-urlencode "iso_timestamp_start=$MULA" --data-urlencode "iso_timestamp_end=$AKHIR" \
-            | jq -r '(.result // [])[] | "\((.timestamp/1000000)|strftime("%H:%M:%S"))Z [\(.level)] \(.event_message|gsub("\n";" ")|.[0:300])"' 2>&1 | sorok || true
+            > /tmp/log.json
+          jq -r 'if (.result|type)=="array" then (.result[] | "\((.timestamp/1000000|floor)|strftime("%H:%M:%S"))Z [\(.level)] \(.event_message|gsub("\n";" ")|.[0:300])") else tostring end' /tmp/log.json 2>&1 | sorok | head -300 || head -c 600 /tmp/log.json
           echo
           echo "== Draf/listing dari Telegram (terkini) =="
           Q="select id, to_char(created_at at time zone 'Asia/Kuala_Lumpur','DD/MM HH24:MI:SS') dicipta, status, perlu_semak, jenis, taman, kawasan, harga, bilik, jsonb_array_length(coalesce(gambar,'[]'::jsonb)) gambar, length(coalesce(penerangan,'')) pjg_teks, telegram_mesej_id mesej, telegram_media_group album from listings where sumber = 'telegram' order by created_at desc limit 12"
