@@ -79,10 +79,10 @@ jobs:
             echo "ada=1" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: supabase/setup-cli@v1
+      - uses: actions/setup-node@v5
         if: steps.token.outputs.ada == '1' && steps.pilih.outputs.senarai != ''
         with:
-          version: latest
+          node-version: 22
 
       - name: Deploy
         if: steps.token.outputs.ada == '1' && steps.pilih.outputs.senarai != ''
@@ -94,7 +94,7 @@ jobs:
           gagal=""
           for f in $SENARAI; do
             echo "::group::Deploy $f"
-            if supabase functions deploy "$f" --project-ref "$PROJECT_REF" --no-verify-jwt --yes; then
+            if npx --yes supabase@latest functions deploy "$f" --project-ref "$PROJECT_REF" --no-verify-jwt --yes; then
               echo "✅ $f" >> "$GITHUB_STEP_SUMMARY"
             else
               echo "❌ $f" >> "$GITHUB_STEP_SUMMARY"; gagal="$gagal $f"
