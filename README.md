@@ -51,3 +51,9 @@ Persediaan: secret `GEMINI_API_KEY`; Settings › Actions › General › "Allow
 - Corak: `zackahmad.my/<saluran>/lid<ID>` → halaman listing dengan UTM; tambah `/wa` → WhatsApp terus dengan mesej siap (nama listing, ID, saluran) dan klik direkod dalam `analitik_acara` (jenis `whatsapp`, sumber = saluran).
 - Saluran (`SALURAN` dalam `scripts/build-site.mjs`): `thrds` = Threads, `fcbk` = Facebook, `ggl` = Google. Tambah saluran baru dengan corak yang sama.
 - Dijana semasa bina laman untuk setiap listing. Listing yang baru disimpan dan belum siap dijana diuruskan oleh 404.html (cari di Supabase, kemudian halakan).
+
+## Deploy Edge Functions (automatik dari GitHub)
+- Workflow `.github/workflows/deploy-functions.yml`: bila kod dalam `supabase/functions/<nama>/` berubah di `main`, function itu sahaja di-deploy ke Supabase (Verify JWT kekal dimatikan).
+- Manual (boleh dari iPad): Actions › **Deploy Edge Functions** › Run workflow › pilih function (atau `semua`).
+- Persediaan sekali: supabase.com › Account › Access Tokens › Generate → GitHub › Settings › Secrets and variables › Actions › `SUPABASE_ACCESS_TOKEN`. Tanpa secret ini, workflow hanya beri amaran dan tidak deploy.
+- Secrets function (token bot, token Meta, dll.) kekal di Supabase › Edge Functions › Secrets, tidak berubah.

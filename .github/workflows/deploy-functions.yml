@@ -1,0 +1,104 @@
+# Deploy Supabase Edge Functions terus dari repo (tiada lagi salin-tampal kod di Supabase).
+# - Automatik: bila kod dalam supabase/functions/<nama>/ berubah di main -> function itu sahaja di-deploy.
+# - Manual (boleh dari iPad): Actions › "Deploy Edge Functions" › Run workflow › pilih function.
+# Perlu secret GitHub: SUPABASE_ACCESS_TOKEN (supabase.com › Account › Access Tokens). JANGAN letak token dalam fail.
+# Semua function sedia ada guna "Verify JWT" dimatikan (function semak admin / rahsia webhook sendiri).
+name: Deploy Edge Functions
+
+on:
+  push:
+    branches: [main]
+    paths: ["supabase/functions/**"]
+  workflow_dispatch:
+    inputs:
+      function:
+        description: "Function untuk di-deploy"
+        type: choice
+        default: telegram-masuk
+        options:
+          - telegram-masuk
+          - telegram-post
+          - facebook-post
+          - threads-post
+          - siar-berjadual
+          - gbp-post
+          - rebuild-site
+          - semua
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-functions
+  cancel-in-progress: false
+
+env:
+  PROJECT_REF: ukblmuvaymkoszpcsxie
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Tentukan function
+        id: pilih
+        env:
+          PILIHAN: ${{ github.event.inputs.function }}
+          SEBELUM: ${{ github.event.before }}
+          SELEPAS: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ -n "${PILIHAN:-}" ]; then
+            if [ "$PILIHAN" = "semua" ]; then
+              senarai=$(ls -d supabase/functions/*/ | xargs -n1 basename)
+            else
+              senarai="$PILIHAN"
+            fi
+          else
+            if [ -z "${SEBELUM:-}" ] || ! git cat-file -e "$SEBELUM^{commit}" 2>/dev/null; then SEBELUM="$SELEPAS~1"; fi
+            senarai=$(git diff --name-only "$SEBELUM" "$SELEPAS" -- supabase/functions | cut -d/ -f3 | sort -u)
+          fi
+          # hanya folder yang masih wujud dan ada index.ts
+          akhir=""
+          for f in $senarai; do [ -f "supabase/functions/$f/index.ts" ] && akhir="$akhir $f"; done
+          echo "senarai=${akhir# }" >> "$GITHUB_OUTPUT"
+          echo "Function: ${akhir:- (tiada)}"
+
+      - name: Semak token
+        id: token
+        env:
+          T: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          if [ -z "$T" ]; then
+            echo "::warning::Secret SUPABASE_ACCESS_TOKEN belum ditambah di GitHub › Settings › Secrets and variables › Actions. Deploy dilangkau."
+            echo "ada=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "ada=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: supabase/setup-cli@v1
+        if: steps.token.outputs.ada == '1' && steps.pilih.outputs.senarai != ''
+        with:
+          version: latest
+
+      - name: Deploy
+        if: steps.token.outputs.ada == '1' && steps.pilih.outputs.senarai != ''
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SENARAI: ${{ steps.pilih.outputs.senarai }}
+        run: |
+          set -euo pipefail
+          gagal=""
+          for f in $SENARAI; do
+            echo "::group::Deploy $f"
+            if supabase functions deploy "$f" --project-ref "$PROJECT_REF" --no-verify-jwt; then
+              echo "✅ $f" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "❌ $f" >> "$GITHUB_STEP_SUMMARY"; gagal="$gagal $f"
+            fi
+            echo "::endgroup::"
+          done
+          if [ -n "$gagal" ]; then echo "::error::Gagal deploy:$gagal"; exit 1; fi
