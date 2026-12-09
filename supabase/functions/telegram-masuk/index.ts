@@ -798,7 +798,11 @@ export async function prosesPost(post: any, edit: boolean) {
   const nampakListing = !!(h.harga || h.bilik || h.keluasan_kps || h.jenis || h.pegangan)
     || (teks.trim().length >= 80 && TELEFON.test(teks)) // co-broke tanpa pautan / format luar biasa
     || (!!(post.forward_origin || post.forward_date) && teks.trim().length >= 150); // teks panjang yang diforward = listing (draf, Zack semak)
-  if (!foto && !nampakListing) return "bukan listing";
+  if (!foto && !nampakListing) {
+    const ent = (post.caption_entities ?? post.entities ?? []).map((e: any) => `${e.type}@${e.offset}+${e.length}`).join(",");
+    const mentah = String(post.caption ?? post.text ?? "");
+    return `bukan listing [kunci=${Object.keys(post).join(",")}; asal=${post.forward_origin?.type ?? "-"}; pjg_mentah=${mentah.length}; pjg_proses=${teks.length}; entiti=${ent.slice(0, 200)}; harga=${h.harga}; jenis=${h.jenis}; bilik=${h.bilik}]`;
+  }
   if (await cariListing(chat, "telegram_mesej_id", msgId)) return "sudah ada";
 
   // Cantum: detail (teks) dan gambar sering dihantar sebagai mesej berasingan.
