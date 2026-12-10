@@ -75,19 +75,42 @@ function autoSummary(l) {
   ];
   return parts.filter(Boolean).join(" ");
 }
-function faqFor(l) {
+// Harga ringkas untuk tajuk: RM480K / RM1.25 juta
+const hargaK = (h) => (Number(h) >= 1e6 ? `RM${(Number(h) / 1e6).toFixed(2).replace(/\.?0+$/, "")} juta` : `RM${Math.round(Number(h) / 1000)}K`);
+const potong = (t, n = 158) => (t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : t);
+const median = (xs) => { const a = [...xs].sort((x, y) => x - y), m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+// Data kawasan sebuah listing (dari listing Zack sendiri): rekod jualan + harga DIMINTA (listing aktif sahaja, bukan harga transaksi).
+function statKawasan(l, all) {
+  const sama = all.filter((x) => slugify(x.kawasan) === slugify(l.kawasan));
+  const terjual = sama.filter((x) => x.status === "terjual").sort((a, b) => String(b.tarikh_terjual || "").localeCompare(String(a.tarikh_terjual || "")));
+  const aktif = sama.filter((x) => x.status === "dijual" && Number(x.harga) > 0 && slugify(x.jenis) === slugify(l.jenis));
+  let harga = null;
+  if (aktif.length >= 3) { // minimum 3 listing supaya angka bermakna
+    const h = aktif.map((x) => Number(x.harga)), kps = aktif.filter((x) => Number(x.keluasan_kps) > 0).map((x) => Number(x.harga) / Number(x.keluasan_kps));
+    harga = { n: aktif.length, min: Math.min(...h), max: Math.max(...h), kps: kps.length >= 3 ? Math.round(median(kps)) : null };
+  }
+  return { terjual, harga };
+}
+function faqFor(l, st = { terjual: [], harga: null }) {
   const sold = l.status === "terjual";
   const q = [];
+  const nJual = st.terjual.length, tempat = l.taman || l.kawasan;
+  const qJual = [`Saya nak jual rumah di ${tempat}. Boleh Zack bantu?`, `Boleh. Zack Ahmad (REN 36121) aktif menjual rumah di ${l.kawasan}${nJual >= 3 ? ` dengan ${nJual} rekod jualan diterbitkan di laman ini` : ""}. WhatsApp +6019-607 1970 dengan nama taman, jenis rumah dan keluasan untuk anggaran harga pasaran dan nilai bank, percuma tanpa ikatan.`];
+  const qHarga = st.harga ? [`Berapa harga ${String(l.jenis).toLowerCase()} di ${l.kawasan} sekarang?`, `Berdasarkan ${st.harga.n} listing ${String(l.jenis).toLowerCase()} aktif Zack di ${l.kawasan}, harga diminta antara RM ${num(st.harga.min)} dan RM ${num(st.harga.max)}${st.harga.kps ? `, median kira-kira RM ${num(st.harga.kps)} sekaki persegi` : ""}. Ini harga diminta, bukan harga transaksi; harga sebenar bergantung pada keadaan, lot dan nilai bank.`] : null;
   if (sold) {
     q.push([`Ada rumah serupa untuk dijual di ${l.kawasan}?`, `Rumah ini sudah terjual. WhatsApp Zack Ahmad di +6019-607 1970 untuk senarai rumah terkini di ${l.kawasan}, atau lihat halaman rumah dijual di ${l.kawasan}.`]);
+    q.push(qJual);
+    if (qHarga) q.push(qHarga);
     return q;
   }
   const perKps = l.harga && l.keluasan_kps ? num(Math.round(l.harga / l.keluasan_kps)) : null;
   if (l.harga) q.push([`Berapa harga ${l.jenis.toLowerCase()} di ${l.taman} ini?`, `RM ${num(l.harga)}${perKps ? `, iaitu kira-kira RM ${perKps} sekaki persegi untuk keluasan binaan ${num(l.keluasan_kps)} kps` : ""}.`]);
   if (l.harga) q.push(["Berapa anggaran bayaran bulanan?", `Sekitar RM ${num(monthly(l.harga))} sebulan untuk pinjaman 90% selama 35 tahun pada kadar 4.2% setahun. Kadar sebenar bergantung pada bank dan kelayakan anda.`]);
-  if (l.status_lot || l.pegangan) q.push(["Apakah status lot dan pegangan rumah ini?", [l.status_lot ? `Lot ${l.status_lot}` : "", l.pegangan ? `pegangan ${String(l.pegangan).toLowerCase()}` : ""].filter(Boolean).join(", ") + "."]);
+  if (l.status_lot || l.pegangan) q.push(["Apakah status lot dan pegangan rumah ini?", (([l.status_lot ? `Lot ${l.status_lot}` : "", l.pegangan ? `pegangan ${String(l.pegangan).toLowerCase()}` : ""].filter(Boolean).join(", ")).replace(/^./, (c) => c.toUpperCase())) + "."]);
   if (l.yuran_penyelenggaraan) q.push(["Berapa yuran penyelenggaraan?", `RM ${num(l.yuran_penyelenggaraan)} sebulan.`]);
   q.push(["Bagaimana nak lawat atau buat tawaran?", `WhatsApp Zack Ahmad (REN 36121) di +6019-607 1970 dan sebut ID listing #${l.id} untuk tetapkan masa lawatan.`]);
+  if (qHarga) q.push(qHarga);
+  q.push(qJual);
   return q;
 }
 const waLink = (text) => `https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
@@ -384,8 +407,15 @@ function listingPage(l, all) {
   const perKps = l.harga && l.keluasan_kps ? num(Math.round(l.harga / l.keluasan_kps)) : null;
   const specs = [l.bilik != null ? `${l.bilik} bilik` : "", l.bilik_air != null ? `${l.bilik_air} bilik air` : "", l.keluasan_kps != null ? `${num(l.keluasan_kps)} kps` : "", l.pegangan].filter(Boolean);
   const summary = (l.ringkasan && l.ringkasan.trim()) || autoSummary(l);
-  const desc = summary.length > 158 ? summary.slice(0, 155).replace(/\s+\S*$/, "") + "…" : summary;
-  const faq = faqFor(l);
+  const st = statKawasan(l, all), nJual = st.terjual.length, tempat = tempatOf(l), pemilikDi = l.taman || l.kawasan;
+  // Meta description: fokus kawasan + bukti (rekod jualan) + ajakan untuk pemilik
+  // Kiraan rekod kawasan hanya ditunjuk bila ≥3 (angka kecil tidak meyakinkan pemilik); jika tidak, kelayakan umum Zack.
+  const bukti = nJual >= 3 ? `Zack Ahmad (REN 36121): ${nJual} rekod jualan di kawasan ini.` : "Zack Ahmad (REN 36121): 300+ unit terjual.";
+  const specsMeta = [l.keluasan_kps != null ? `${num(l.keluasan_kps)} kps` : "", l.bilik != null ? `${l.bilik} bilik` : "", l.pegangan ? String(l.pegangan).toLowerCase() : ""].filter(Boolean).join(", ");
+  const desc = potong(sold
+    ? `${l.jenis} di ${tempat} – ${soldWhen(l)}. ${bukti} Nak jual? Dapatkan anggaran harga percuma.`
+    : `${specsMeta ? specsMeta.charAt(0).toUpperCase() + specsMeta.slice(1) + " di " : `${l.jenis} di `}${tempat}. ${bukti} Pemilik rumah? Dapatkan nilai rumah anda.`, 175);
+  const faq = faqFor(l, st);
   const caption = (g, i) => (g && g.kapsyen) || `gambar ${i + 1}`;
   const gam = Array.isArray(l.gambar) ? l.gambar.filter((g) => g && g.url) : [];
   const askText = sold
@@ -399,6 +429,21 @@ function listingPage(l, all) {
     .filter((x) => x.id !== l.id && x.status === "dijual" && slugify(x.kawasan) === slugify(l.kawasan))
     .concat(all.filter((x) => x.id !== l.id && x.status === "dijual" && slugify(x.kawasan) !== slugify(l.kawasan) && x.negeri === l.negeri))
     .slice(0, 3);
+
+  // Tentang kawasan (ringkas, dari panduan kawasan) + harga diminta + rekod jualan Zack di kawasan ini
+  const g = GUIDES.get(slugify(l.kawasan));
+  const ayat = (t, n) => (String(t || "").match(/[^.!?]+[.!?]+/g) || []).slice(0, n).join(" ").trim();
+  const tentangTeks = g ? ayat(g.tentang?.perenggan?.[0] || (g.pengenalan || [])[0], 2) : "";
+  const akses = g ? (g.pengangkutan || []).slice(0, 2) : [];
+  const lainJual = st.terjual.filter((x) => x.id !== l.id).slice(0, 3);
+  const kawasanBlok = [
+    tentangTeks ? `<section style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:22px">Tentang ${esc(l.kawasan)}</h2><p class="desc">${esc(tentangTeks)}</p>${akses.length ? `<ul class="near">${akses.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}<a href="${areaHref}">Panduan kawasan &amp; servis jual rumah di ${esc(l.kawasan)} →</a></section>` : "",
+    st.harga ? `<section class="box"><h2>Harga ${esc(String(l.jenis).toLowerCase())} di ${esc(l.kawasan)}</h2><p>${st.harga.n} listing aktif Zack: harga diminta RM ${num(st.harga.min)} – RM ${num(st.harga.max)}${st.harga.kps ? ` · median ± RM ${num(st.harga.kps)} / kps` : ""}.${!sold && perKps && st.harga.kps ? ` Rumah ini: RM ${perKps} / kps.` : ""}</p><span class="meta">Harga diminta, bukan harga transaksi. Dikira automatik dari listing semasa.</span></section>` : "",
+    lainJual.length ? `<section style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:22px">Rekod jualan Zack di ${esc(l.kawasan)}</h2>${nJual >= 3 ? `<p class="meta">${nJual} unit terjual direkodkan di laman ini.</p>` : ""}<ul class="near">${lainJual.map((x) => `<li><a href="${listingPath(x)}">${esc(titleOf(x))}</a> · ${esc(soldWhen(x))}</li>`).join("")}</ul></section>` : "",
+  ].filter(Boolean).join("\n");
+  const jualWa = waLink(`Salam Zack, saya pemilik rumah di ${tempat}. Saya nak tahu anggaran harga pasaran rumah saya.`);
+  // data-penjual: klik dicatat sebagai 'whatsapp' dengan nilai 1 (= dari kotak penjual) dalam analitik_acara
+  const penjualBlok = `<section class="box" style="border-color:var(--accent)"><h2>Pemilik rumah di ${esc(pemilikDi)}?</h2><p>Saya aktif menjual rumah di ${esc(l.kawasan)}${nJual >= 3 ? `, dengan ${nJual} rekod jualan diterbitkan di laman ini` : ""}. WhatsApp nama taman dan jenis rumah anda; saya kongsi anggaran harga pasaran dan nilai bank, percuma tanpa ikatan.</p><div class="row-btns"><a class="btn btn-navy" data-penjual href="${jualWa}" target="_blank" rel="noopener">Dapatkan nilai rumah saya</a><a href="${areaHref}" style="align-self:center">Servis jual rumah di ${esc(l.kawasan)} →</a></div></section>`;
 
   const jsonld = {
     "@context": "https://schema.org",
@@ -457,7 +502,7 @@ ${gallery}
 <article class="detail">
 <div style="display:flex;flex-direction:column;gap:10px">
 <span class="eyebrow">${sold ? "Rekod jualan" : "Rumah dijual"} · ${esc([l.kawasan, l.negeri].filter(Boolean).join(", "))}</span>
-<h1 style="font-weight:800;font-size:clamp(28px,4vw,44px)">${esc(title)}</h1>
+<h1 style="font-weight:800;font-size:clamp(28px,4vw,44px)">${sold ? "Terjual – " : ""}${esc(title)}</h1>
 ${sold ? `<span class="price" style="font-size:24px;color:var(--brass)">${esc(soldWhen(l))}</span>` : `<span class="price">${harga ? "RM " + harga : "Harga: hubungi Zack"}</span>`}
 <span class="meta">Diterbitkan <time datetime="${esc(l.created_at || "")}">${fmtDate(l.created_at)}</time> · Dikemas kini <time datetime="${esc(l.updated_at || "")}">${fmtDate(l.updated_at)}</time> · Oleh <a href="/">Zack Ahmad</a>, REN 36121</span>
 </div>
@@ -467,7 +512,9 @@ ${l.nota_zack && l.nota_zack.trim() ? `<section class="nota"><img src="/img/zack
 ${l.penerangan ? `<section style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:22px">Penerangan</h2><p class="desc">${esc(l.penerangan.trim())}</p></section>` : ""}
 <section style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:22px">Butiran</h2><table><tbody>${rows}</tbody></table></section>
 ${lines(l.kemudahan).length ? `<section style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:22px">Lokasi &amp; kemudahan berdekatan</h2><ul class="near">${lines(l.kemudahan).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}
+${kawasanBlok}
 ${!sold && l.harga ? `<section class="box pay"><div><h2>Anggaran bayaran bulanan</h2><b>± RM ${num(monthly(l.harga))} / bulan</b><span class="meta">Pinjaman 90% · 35 tahun · 4.2% setahun. Anggaran sahaja.</span></div><a href="/#kalkulator">Kira sendiri →</a></section>` : ""}
+${penjualBlok}
 ${reviewsBlock}<section class="faq"><h2 style="font-size:22px">Soalan lazim tentang rumah ini</h2>${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</section>
 <p><a href="${areaHref}">Lihat semua rumah di ${esc(l.kawasan)} →</a></p>
 </article>
@@ -500,7 +547,7 @@ d=/iPad|Tablet/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'t
 function send(j,n,once){if(once){if(sent[j])return;sent[j]=1;}try{fetch(U,{method:'POST',keepalive:true,headers:{apikey:K,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({listing_id:L,jenis:j,pelawat:v,sumber:s,peranti:d,nilai:n==null?null:n})}).catch(function(){});}catch(e){}}
 send('lihat');
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a,button');if(!a)return;var hr=a.getAttribute('href')||'';
-if(/wa\\.me|whatsapp/i.test(hr))send('whatsapp',null,1);else if(/^tel:/.test(hr))send('telefon',null,1);else if(/#kalkulator/.test(hr))send('kalkulator',null,1);else if(a.closest('.thumbs'))send('gambar');},true);
+if(/wa\\.me|whatsapp/i.test(hr))send('whatsapp',a.hasAttribute('data-penjual')?1:null,1);else if(/^tel:/.test(hr))send('telefon',null,1);else if(/#kalkulator/.test(hr))send('kalkulator',null,1);else if(a.closest('.thumbs'))send('gambar');},true);
 var t0=Date.now(),act=0,vis=Date.now();
 function sc(){var r=(scrollY+innerHeight)/Math.max(document.documentElement.scrollHeight,1);if(r>=.5)send('skrol50',null,1);if(r>=.9)send('skrol90',null,1);}
 addEventListener('scroll',sc,{passive:true});
@@ -508,7 +555,10 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 })();</script>`;
 
   return page({
-    title: sold ? `${title} – Terjual | Zack Ahmad, REN 36121` : `${l.jenis} Untuk Dijual, ${tempatOf(l, " ")}${harga ? " – RM " + harga : ""} | Zack Ahmad`,
+    title: (() => { // Dijual: {Jenis} {Taman}, {Kawasan} – RM480K · Terjual: Terjual: {Jenis} {Taman}, {Kawasan}
+      const asas = sold ? `Terjual: ${l.jenis} ${tempat}` : `${l.jenis} ${tempat}${l.harga ? " – " + hargaK(l.harga) : ""}`;
+      return asas.length <= 52 ? `${asas} | Zack Ahmad` : asas;
+    })(),
     desc, canonical: p, image: pics[0], jsonld, body, script: script + tracker,
   });
 }
@@ -638,6 +688,7 @@ ${crumbHtml(crumbs).replace('class="crumb"', 'class="crumb" style="color:var(--m
     `<ol class="g-steps">${g.proses.map(([a, b], i) => `<li><b>0${i + 1}</b><strong>${esc(a)}</strong><span>${esc(b)}</span></li>`).join("")}</ol>`, "white") : "";
 
   const listings = `<section class="band" id="senarai"><div class="wrap band-in">${eb("Senarai semasa")}${h2(`Rumah dijual di ${esc(g.kawasan)}`)}
+${d.length || t.length ? `<p class="meta">${d.length} dijual · ${t.length} rekod jualan Zack di ${esc(g.kawasan)}</p>` : ""}
 ${d.length ? `<div class="cards">${d.map(card).join("")}</div>` : `<p class="empty">Tiada listing aktif di ${esc(g.kawasan)} buat masa ini. <a href="${waLink(`Salam Zack, saya cari rumah di ${g.kawasan}.`)}">WhatsApp Zack, saya bantu carikan →</a></p>`}
 ${t.length ? `<h3 style="font:800 22px var(--head);margin-top:12px">Rekod jualan di ${esc(g.kawasan)}</h3><div class="cards">${t.slice(0, 6).map(card).join("")}</div>` : ""}
 ${g.pembeli ? `<div class="nota" style="margin-top:8px"><div><h2>Untuk pembeli</h2><p>${esc(g.pembeli)}</p></div></div>` : ""}
