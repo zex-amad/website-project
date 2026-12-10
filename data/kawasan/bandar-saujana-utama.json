@@ -2,13 +2,13 @@
   "kawasan": "Bandar Saujana Utama",
   "negeri": "Selangor",
   "daerah": "Kuala Selangor (Mukim Ijok)",
-  "dikemaskini": "2026-11-25",
-  "ringkasan": "Saya Zack Ahmad, Perunding Hartanah Berdaftar (REN 36121), dan pejabat saya sendiri terletak di Bandar Saujana Utama. Saya aktif membantu pemilik menjual hartanah di sini dan sekitar Sungai Buloh: rumah teres, semi-D, banglo, townhouse, tanah, kedai komersial dan kilang. Matlamat saya: hartanah anda terjual cepat pada harga yang munasabah, dan pembeli rasa berbaloi.",
+  "dikemaskini": "2026-12-10",
+  "ringkasan": "Saya Zack Ahmad, Perunding Hartanah Berdaftar (REN 36121), dan pejabat saya sendiri terletak di Bandar Saujana Utama. Saya aktif membantu pemilik menjual hartanah di sini dan sekitar Sungai Buloh: rumah teres, semi-D, banglo, townhouse, pangsapuri, tanah, kedai komersial dan kilang. Bandar Saujana Utama ialah perbandaran matang di barat laut Sungai Buloh dengan akses ke LATAR, Guthrie Corridor dan NKVE, jadi ramai keluarga yang bekerja di Shah Alam, Petaling Jaya dan Kuala Lumpur memilih untuk tinggal di sini. Matlamat saya: hartanah anda terjual cepat pada harga yang munasabah, dan pembeli rasa berbaloi.",
   "tentang": {
-    "tajuk": "Tentang Bandar Saujana Utama",
+    "tajuk": "Tentang Bandar Saujana Utama, Sungai Buloh",
     "perenggan": [
-      "Bandar Saujana Utama ialah perbandaran seluas kira-kira 1,100 ekar yang dibangunkan oleh Glomac Berhad dan dilancarkan pada 1995. Walaupun alamat posnya 47000 Sungai Buloh, kawasan ini terletak dalam Mukim Ijok, Daerah Kuala Selangor, di bawah Majlis Perbandaran Kuala Selangor (MPKS). Hartanah di perbandaran ini umumnya berstatus pegangan pajakan (leasehold).",
-      "Perbandaran ini matang dan dibangunkan berperingkat: Saujana Utama 1, 2 dan 3, Bukit Saujana, Sungai Buloh Country Resort dan Saujana Perdana (kira-kira 200 ekar). Kebanyakan hartanahnya rumah teres 2 dan 2½ tingkat, selain semi-D, townhouse dan kedai pejabat. Akses ke enam lebuh raya utama menjadikannya pilihan keluarga muda yang bekerja di Shah Alam, Petaling Jaya dan Kuala Lumpur."
+      "Bandar Saujana Utama (juga dikenali sebagai Saujana Utama) ialah perbandaran seluas kira-kira 1,100 ekar yang dibangunkan oleh Glomac Berhad dan dilancarkan pada 1995. Walaupun alamat posnya 47000 Sungai Buloh, kawasan ini terletak dalam Mukim Ijok, Daerah Kuala Selangor, di bawah Majlis Perbandaran Kuala Selangor (MPKS). Hartanah di perbandaran ini umumnya berstatus pegangan pajakan (leasehold).",
+      "Perbandaran ini matang dan dibangunkan berperingkat: Saujana Utama 1 (kira-kira 200 ekar), Saujana Utama 2 (kira-kira 70 ekar), Saujana Utama 3, Bukit Saujana, Sungai Buloh Country Resort (kira-kira 625 ekar), Seri Pristana dan Saujana Perdana. Kebanyakan hartanahnya rumah teres 2 dan 2½ tingkat, selain semi-D, banglo berangkai, townhouse, pangsapuri dan rumah kedai. Pada akhir 2020, perbandaran ini dilaporkan kira-kira 80% siap dibangunkan. Akses ke beberapa lebuh raya utama menjadikannya pilihan keluarga muda yang bekerja di Shah Alam, Petaling Jaya dan Kuala Lumpur."
     ]
   },
   "taman": [
@@ -17,25 +17,28 @@
     "Saujana Utama 3 (SU3)",
     "Bukit Saujana",
     "Sungai Buloh Country Resort",
+    "Seri Pristana",
     "Saujana Perdana",
     "Sinar 2",
-    "Warisan (semi-D)"
+    "Warisan"
   ],
   "pengangkutan": [
     "Lebuh raya: LATAR, NKVE, Guthrie Corridor (GCE), Lebuhraya Persekutuan dan DASH",
-    "Jalan Sungai Buloh–Kuala Selangor (Laluan 54) ke pekan Sungai Buloh",
-    "Stesen rel terdekat: KTM Komuter & MRT Laluan Putrajaya di stesen Sungai Buloh",
+    "Jalan Sungai Buloh–Kuala Selangor (Laluan 54) ke pekan Sungai Buloh dan Ijok",
+    "Stesen rel terdekat: KTM Komuter serta MRT Laluan Kajang dan Laluan Putrajaya di stesen Sungai Buloh",
     "Hentian bas dalam perbandaran (cth. Bukit Saujana, Masjid Saujana Utama); kenderaan sendiri masih disyorkan"
   ],
   "pendidikan": [
-    "SK Saujana Utama",
-    "SMK Saujana Utama",
+    "SK Saujana Utama dan SMK Saujana Utama",
+    "SK Seri Pristana, SK Merbau Sempak, SK Kampung Subang",
+    "SRA Integrasi Saujana Utama",
     "UiTM Puncak Alam, UiTM Puncak Perdana dan Universiti Selangor (UNISEL) dalam jarak memandu"
   ],
   "kemudahan": [
-    "Hospital Sungai Buloh dalam jarak memandu",
+    "Hospital Sungai Buloh dan Hospital UiTM Puncak Alam dalam jarak memandu",
     "Masjid Saujana Utama dan dewan orang ramai Saujana Utama",
-    "Bank Islam, Bank Rakyat, stesen minyak dan kedai harian di pusat komersial Saujana Utama"
+    "Bank Islam, Bank Rakyat, stesen minyak dan kedai harian di pusat komersial Saujana Utama",
+    "Elmina Central Park dalam jarak memandu"
   ],
   "sumber": [
     [
@@ -57,6 +60,24 @@
     [
       "Ijok – Wikipedia",
       "https://en.wikipedia.org/wiki/Ijok"
+    ],
+    [
+      "Bandar Saujana Utama – StarProperty",
+      "https://www.starproperty.my/selangor/sungai-buloh/bandar-saujana-utama/property-insights/4815"
+    ],
+    [
+      "Saujana Utama 2, Ijok – iProperty",
+      "https://www.iproperty.com.my/property-for-sale/at-saujana-utama-2-13096"
+    ],
+    [
+      "MDKS kini diisytihar MPKS – Sinar Harian",
+      "https://www.sinarharian.com.my/article/154272/edisi/mdks-kini-diisytihar-mpks"
     ]
+  ],
+  "induk": "Sungai Buloh",
+  "nama_lain": [
+    "Saujana Utama",
+    "Saujana Utama, Sungai Buloh",
+    "Bandar Saujana Utama, Sungai Buloh"
   ]
 }

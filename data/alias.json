@@ -1,0 +1,15 @@
+{
+  "_nota": "Satu tempat = satu nama rasmi = satu halaman. Ejaan dalam 'alias' ditukar kepada 'nama' semasa bina laman dan semasa simpan di admin. URL lama kawasan dihalakan (redirect) ke halaman rasmi. Taman: perkataan dalam alias diganti dalam nama taman (cth. 'Sri Pristana SP1' -> 'Seri Pristana SP1').",
+  "kawasan": [
+    {
+      "nama": "Bandar Saujana Utama",
+      "negeri": "Selangor",
+      "induk": "Sungai Buloh",
+      "alias": ["Bandar Saujana Utama, Sungai Buloh", "Bandar Saujana Utama, Sg Buloh", "Saujana Utama, Sg Buloh", "Saujana Utama, Sungai Buloh", "Saujana Utama", "Bdr Saujana Utama"]
+    }
+  ],
+  "taman": [
+    { "nama": "Seri Pristana", "alias": ["Sri Pristana"] },
+    { "nama": "Iris Apartment", "alias": ["Iris Aparment", "Iris Apartmen"] }
+  ]
+}
