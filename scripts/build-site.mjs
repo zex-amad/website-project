@@ -47,7 +47,7 @@ const waTrack = (id, src, wa, js = false) => {
 fetch(${JSON.stringify(SB_URL + "/rest/v1/analitik_acara")},{method:'POST',keepalive:true,headers:{apikey:${JSON.stringify(SB_KEY)},'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({listing_id:Number(${v(id)}),jenis:'whatsapp',pelawat:p.slice(0,24),sumber:${v(src)},peranti:/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'telefon':'komputer'})}).catch(function(){});}catch(e){}
 setTimeout(go,350);})();`;
 };
-const titleOf = (l) => `${l.jenis} di ${l.taman}${l.kawasan ? ", " + l.kawasan : ""}`;
+const titleOf = (l) => `${l.jenis} di ${tempatOf(l)}`;
 const soldWhen = (l) => {
   if (!l.tarikh_terjual) return "Terjual";
   const d = new Date(l.tarikh_terjual);
@@ -62,7 +62,7 @@ const lines = (t) => String(t || "").split(/\r?\n/).map((x) => x.replace(/^[-•
 function autoSummary(l) {
   const sold = l.status === "terjual";
   const perKps = l.harga && l.keluasan_kps ? num(Math.round(l.harga / l.keluasan_kps)) : null;
-  const where = [l.taman, l.kawasan, l.negeri].filter(Boolean).join(", ");
+  const where = [tempatOf(l), l.negeri].filter(Boolean).join(", ");
   const head = `${l.jenis}${l.status_lot ? " lot " + l.status_lot : ""} di ${where}`;
   const specs = [l.bilik != null ? `${l.bilik} bilik` : "", l.bilik_air != null ? `${l.bilik_air} bilik air` : "",
     l.keluasan_kps != null ? `keluasan binaan ${num(l.keluasan_kps)} kps` : ""].filter(Boolean).join(", ");
@@ -113,15 +113,38 @@ async function copyDir(src, dst) {
 let REVIEWS = null;
 const GUIDES = new Map(); // panduan kawasan: data/kawasan/{slug-kawasan}.json
 // Ejaan rasmi kawasan & taman (data/alias.json): satu tempat = satu nama = satu halaman.
+// Kawasan: alias = rentetan, atau { nama, taman_tambah } (cth. "Seksyen 22, Shah Alam" -> Shah Alam + taman "…, Seksyen 22").
+// Taman: alias diganti dalam nama taman; "penuh": true = seluruh nama taman jadi nama rasmi; "kawasan" = pindah listing ke kawasan itu.
 let ALIAS = { kawasan: [], taman: [] };
 try { ALIAS = { kawasan: [], taman: [], ...JSON.parse(await fs.readFile(path.join(ROOT, "data", "alias.json"), "utf8")) }; } catch { /* tiada alias */ }
-const KAW_RASMI = new Map(); // slug ejaan (rasmi atau alias) -> rekod kawasan rasmi
-for (const k of ALIAS.kawasan) for (const n of [k.nama, ...(k.alias || [])]) KAW_RASMI.set(slugify(n), k);
-const kawasanRasmi = (nama) => (nama && KAW_RASMI.get(slugify(nama))) || null;
+const aliasNama = (a) => (typeof a === "string" ? a : a.nama);
+const KAW_RASMI = new Map(); // slug ejaan (rasmi atau alias) -> { k: rekod rasmi, a: rekod alias }
+for (const k of ALIAS.kawasan) { KAW_RASMI.set(slugify(k.nama), { k }); for (const a of k.alias || []) KAW_RASMI.set(slugify(aliasNama(a)), { k, a }); }
+const kawasanRasmi = (nama) => (nama && KAW_RASMI.get(slugify(nama))?.k) || null;
 const kanonKawasan = (nama) => kawasanRasmi(nama)?.nama || nama;
 const reEsc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const TAMAN_GANTI = ALIAS.taman.flatMap((t) => (t.alias || []).map((a) => [new RegExp(`(^|[^\\p{L}\\p{N}])${reEsc(a)}(?=$|[^\\p{L}\\p{N}])`, "giu"), t.nama]));
-const kanonTaman = (s) => TAMAN_GANTI.reduce((x, [re, n]) => x.replace(re, (_, pre) => pre + n), String(s ?? ""));
+const kataRe = (x) => new RegExp(`(^|[^\\p{L}\\p{N}])${reEsc(x)}(?=$|[^\\p{L}\\p{N}])`, "iu");
+// Pulangkan { taman, kawasan } selepas diselaraskan
+function selaras(taman, kawasan) {
+  taman = String(taman ?? ""); kawasan = String(kawasan ?? "");
+  for (const t of ALIAS.taman) {
+    const pola = t.penuh ? [t.nama, ...(t.alias || [])] : (t.alias || []);
+    let kena = pola.some((x) => kataRe(x).test(taman));
+    if (t.penuh) { if (kena) taman = t.nama; }
+    else for (const x of t.alias || []) taman = taman.replace(new RegExp(kataRe(x).source, "giu"), (_, pre) => pre + t.nama);
+    if (!kena && t.kawasan) kena = kataRe(t.nama).test(taman);
+    if (kena && t.kawasan) kawasan = t.kawasan;
+  }
+  const r = KAW_RASMI.get(slugify(kawasan));
+  if (r) {
+    const tambah = r.a && typeof r.a === "object" && r.a.taman_tambah;
+    if (tambah && !kataRe(tambah).test(taman)) taman = taman ? `${taman}, ${tambah}` : tambah;
+    kawasan = r.k.nama;
+  }
+  return { taman, kawasan };
+}
+// "Taman, Kawasan" tanpa ulang nama yang sama (cth. taman = kawasan)
+const tempatOf = (l, sep = ", ") => [l.taman, l.kawasan].filter(Boolean).filter((x, i, a) => i === 0 || slugify(x) !== slugify(a[0])).join(sep);
 // Breadcrumb: Negeri › Induk (cth. Sungai Buloh) › Kawasan
 const indukCrumb = (kawasan, negeri) => { const k = kawasanRasmi(kawasan); return k?.induk ? [[k.induk, areaPath(k.induk, negeri)]] : []; };
 // _asas.json: bahagian servis/proses/FAQ yang sama untuk semua kawasan ({kawasan} diganti nama kawasan).
@@ -485,7 +508,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 })();</script>`;
 
   return page({
-    title: sold ? `${title} – Terjual | Zack Ahmad, REN 36121` : `${l.jenis} Untuk Dijual, ${l.taman} ${l.kawasan}${harga ? " – RM " + harga : ""} | Zack Ahmad`,
+    title: sold ? `${title} – Terjual | Zack Ahmad, REN 36121` : `${l.jenis} Untuk Dijual, ${tempatOf(l, " ")}${harga ? " – RM " + harga : ""} | Zack Ahmad`,
     desc, canonical: p, image: pics[0], jsonld, body, script: script + tracker,
   });
 }
@@ -638,7 +661,7 @@ ${g.pembeli ? `<div class="nota" style="margin-top:8px"><div><h2>Untuk pembeli</
 
   const jsonld = { "@context": "https://schema.org", "@graph": [
     { "@type": "WebPage", name: g.h1 || `Rumah untuk dijual di ${g.kawasan}`, url: SITE + href, description: g.ringkasan, dateModified: g.dikemaskini, inLanguage: "ms-MY",
-      about: { "@type": "Place", name: g.kawasan, alternateName: [...new Set([...(g.nama_lain || []), ...(kawasanRasmi(g.kawasan)?.alias || [])])].filter((x) => slugify(x) !== slugify(g.kawasan)).slice(0, 8), address: { "@type": "PostalAddress", addressLocality: g.kawasan, addressRegion: g.negeri, addressCountry: "MY" } },
+      about: { "@type": "Place", name: g.kawasan, alternateName: [...new Set([...(g.nama_lain || []), ...(kawasanRasmi(g.kawasan)?.alias || []).map(aliasNama)])].filter((x) => slugify(x) !== slugify(g.kawasan)).slice(0, 8), address: { "@type": "PostalAddress", addressLocality: g.kawasan, addressRegion: g.negeri, addressCountry: "MY" } },
       author: { "@id": SITE + "/#zack" }, mainEntity: { "@id": SITE + "/#zack" } },
     { "@type": "RealEstateAgent", "@id": SITE + "/#zack", name: "Zack Ahmad", telephone: "+60196071970", url: SITE + "/",
       areaServed: { "@type": "Place", name: `${g.kawasan}, ${g.daerah || g.negeri}` },
@@ -951,9 +974,9 @@ async function main() {
   let diselaras = 0;
   for (const l of all) {
     l.slug = slugFor(l);
-    const k = kawasanRasmi(l.kawasan), taman = kanonTaman(l.taman);
-    if (k && k.nama !== l.kawasan) { l.kawasan = k.nama; l.negeri = l.negeri || k.negeri; diselaras++; }
-    if (taman !== String(l.taman ?? "")) { l.taman = taman; diselaras++; }
+    const r = selaras(l.taman, l.kawasan);
+    if (r.kawasan !== String(l.kawasan ?? "")) { l.kawasan = r.kawasan; l.negeri = l.negeri || kawasanRasmi(r.kawasan)?.negeri; diselaras++; }
+    if (r.taman !== String(l.taman ?? "")) { l.taman = r.taman; diselaras++; }
   }
   console.log(`ALIAS: ${diselaras} medan kawasan/taman diselaraskan kepada ejaan rasmi.`);
   const dijual = all.filter((l) => l.status === "dijual");
@@ -1083,7 +1106,7 @@ async function main() {
     for (const k of ALIAS.kawasan) {
       const to = areaPath(k.nama, k.negeri);
       for (const a of k.alias || []) {
-        const old = areaPath(a, k.negeri);
+        const old = areaPath(aliasNama(a), k.negeri);
         if (old === to || areas.has(old)) continue;
         await write(path.join(old, "index.html"), `<!doctype html><html lang="ms"><head><meta charset="utf-8"><title>${esc(k.nama)} | Zack Ahmad</title><link rel="canonical" href="${SITE}${to}"><meta name="robots" content="noindex,follow"><meta http-equiv="refresh" content="0; url=${to}"><script>location.replace(${JSON.stringify(to)}+location.search+location.hash)</script></head><body><p>Halaman ini telah dipindahkan ke <a href="${to}">${esc(k.nama)}</a>.</p></body></html>`);
         n++;

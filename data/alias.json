@@ -1,15 +1,30 @@
 {
-  "_nota": "Satu tempat = satu nama rasmi = satu halaman. Ejaan dalam 'alias' ditukar kepada 'nama' semasa bina laman dan semasa simpan di admin. URL lama kawasan dihalakan (redirect) ke halaman rasmi. Taman: perkataan dalam alias diganti dalam nama taman (cth. 'Sri Pristana SP1' -> 'Seri Pristana SP1').",
+  "_nota": "Satu tempat = satu nama rasmi = satu halaman (keputusan Zack, 10 Dis 2026). Kawasan: ejaan dalam 'alias' ditukar kepada 'nama'; URL lama dihalakan ke halaman rasmi; 'taman_tambah' = tambah nama itu pada taman (cth. Seksyen 22). Taman: alias diganti dalam nama taman; 'penuh': true = seluruh nama taman jadi nama rasmi (nama jalan/fasa dibuang); 'kawasan' = listing taman ini dipindah ke kawasan tersebut.",
   "kawasan": [
     {
-      "nama": "Bandar Saujana Utama",
-      "negeri": "Selangor",
-      "induk": "Sungai Buloh",
+      "nama": "Bandar Saujana Utama", "negeri": "Selangor", "induk": "Sungai Buloh",
       "alias": ["Bandar Saujana Utama, Sungai Buloh", "Bandar Saujana Utama, Sg Buloh", "Saujana Utama, Sg Buloh", "Saujana Utama, Sungai Buloh", "Saujana Utama", "Bdr Saujana Utama"]
+    },
+    {
+      "nama": "Meru, Klang", "negeri": "Selangor", "induk": "Klang",
+      "alias": ["Meru Klang", "Meru", "Meru, Kelang"]
+    },
+    {
+      "nama": "Bandar Tasik Puteri", "negeri": "Selangor", "induk": "Rawang",
+      "alias": ["Bandar Tasik Puteri, Rawang", "Tasik Puteri", "Tasik Puteri, Rawang", "Bdr Tasik Puteri"]
+    },
+    {
+      "nama": "Shah Alam", "negeri": "Selangor",
+      "alias": [{ "nama": "Seksyen 22, Shah Alam", "taman_tambah": "Seksyen 22" }]
     }
   ],
   "taman": [
-    { "nama": "Seri Pristana", "alias": ["Sri Pristana"] },
-    { "nama": "Iris Apartment", "alias": ["Iris Aparment", "Iris Apartmen"] }
+    { "nama": "Seri Pristana", "alias": ["Sri Pristana"], "penuh": true },
+    { "nama": "Sungai Buloh Country Resort (SBCR)", "alias": ["Sungai Buloh Country Resort", "SBCR"], "penuh": true },
+    { "nama": "Iris Apartment", "alias": ["Iris Aparment", "Iris Apartmen"] },
+    { "nama": "Taman Meru Jaya", "alias": [], "penuh": true, "kawasan": "Meru, Klang" },
+    { "nama": "Bandar Tasik Puteri", "alias": [], "kawasan": "Bandar Tasik Puteri" },
+    { "nama": "BRP 7", "alias": ["BRP 7 Bukit Rahman Putra"] },
+    { "nama": "Seri Permata", "alias": ["Kondominium Seri Permata"] }
   ]
 }

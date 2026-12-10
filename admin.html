@@ -470,24 +470,37 @@ button{cursor:pointer}
   var ALIAS = { kawasan: [], taman: [] };
   fetch('/alias.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
     .then(function (a) { if (a) { ALIAS = { kawasan: a.kawasan || [], taman: a.taman || [] }; if (state.listings.length) render(); } }).catch(function () {});
-  function kawasanRasmi(nama) {
+  function aliasNama(a) { return typeof a === 'string' ? a : a.nama; }
+  function cariKawasan(nama) {
     var s = slugify(nama || ''); if (!s) return null;
     for (var i = 0; i < ALIAS.kawasan.length; i++) {
       var k = ALIAS.kawasan[i];
-      if ([k.nama].concat(k.alias || []).some(function (n) { return slugify(n) === s; })) return k;
+      if (slugify(k.nama) === s) return { k: k };
+      var a = (k.alias || []).filter(function (x) { return slugify(aliasNama(x)) === s; })[0];
+      if (a) return { k: k, a: a };
     }
     return null;
   }
-  function kanonKawasan(nama) { var k = kawasanRasmi(nama); return k ? k.nama : nama; }
-  function kanonTaman(t) {
-    var out = String(t || '');
-    ALIAS.taman.forEach(function (x) {
-      (x.alias || []).forEach(function (a) {
-        var re = new RegExp('(^|[^\\p{L}\\p{N}])' + a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=$|[^\\p{L}\\p{N}])', 'giu');
-        out = out.replace(re, function (_, pre) { return pre + x.nama; });
-      });
+  function kanonKawasan(nama) { var r = cariKawasan(nama); return r ? r.k.nama : nama; }
+  function kataRe(x, g) { return new RegExp('(^|[^\\p{L}\\p{N}])' + x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=$|[^\\p{L}\\p{N}])', g ? 'giu' : 'iu'); }
+  // Sama seperti selaras() dalam scripts/build-site.mjs: pulangkan { taman, kawasan } ejaan rasmi
+  function selaras(taman, kawasan) {
+    taman = String(taman || ''); kawasan = String(kawasan || '');
+    ALIAS.taman.forEach(function (t) {
+      var pola = t.penuh ? [t.nama].concat(t.alias || []) : (t.alias || []);
+      var kena = pola.some(function (x) { return kataRe(x).test(taman); });
+      if (t.penuh) { if (kena) taman = t.nama; }
+      else (t.alias || []).forEach(function (x) { taman = taman.replace(kataRe(x, true), function (_, pre) { return pre + t.nama; }); });
+      if (!kena && t.kawasan) kena = kataRe(t.nama).test(taman);
+      if (kena && t.kawasan) kawasan = t.kawasan;
     });
-    return out;
+    var r = cariKawasan(kawasan);
+    if (r) {
+      var tambah = r.a && typeof r.a === 'object' && r.a.taman_tambah;
+      if (tambah && !kataRe(tambah).test(taman)) taman = taman ? taman + ', ' + tambah : tambah;
+      kawasan = r.k.nama;
+    }
+    return { taman: taman, kawasan: kawasan };
   }
   function rm(n) { return n === null || n === '' || n === undefined ? '—' : Number(n).toLocaleString('en-MY'); }
   function sel() { return state.listings.find(function (l) { return l.id === state.selId; }); }
@@ -1604,14 +1617,14 @@ button{cursor:pointer}
     return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return a.nama.localeCompare(b.nama, 'ms'); });
   }
   function setKawasan(nama) {
-    var asal = nama; nama = kanonKawasan(nama);
+    var asal = nama, tamanAsal = $('e-taman').value, sr = selaras(tamanAsal, nama); nama = sr.kawasan;
     var list = kawasanList(), sel = $('e-kawasan-pilih');
     sel.innerHTML = '<option value="">— Pilih kawasan —</option>' + list.map(function (x) { return '<option value="' + esc(x.nama) + '">' + esc(x.nama) + '</option>'; }).join('') +
       '<option value="' + BARU + '">＋ Tambah kawasan baru…</option>';
     sel.value = nama || '';
     $('e-kawasan').value = nama || ''; $('e-kawasan').hidden = true;
     showKwNota();
-    var tamanAsal = $('e-taman').value, taman = kanonTaman(tamanAsal), ubah = [];
+    var taman = sr.taman, ubah = [];
     if (asal && asal !== nama) ubah.push('kawasan "' + asal + '" → "' + nama + '"');
     if (taman !== tamanAsal) { $('e-taman').value = taman; ubah.push('taman "' + tamanAsal + '" → "' + taman + '"'); }
     if (ubah.length) $('kw-info').textContent = '✏️ Ejaan diselaraskan: ' + ubah.join('; ') + '. Tekan Simpan untuk kemas kini (pautan lama dihalakan automatik).';
@@ -1687,8 +1700,7 @@ button{cursor:pointer}
       var v = $(F[k]).value;
       data[k] = NUM[k] ? (v === '' ? null : Number(v)) : v.trim();
     });
-    if ('kawasan' in data) data.kawasan = kanonKawasan(data.kawasan);
-    if ('taman' in data) data.taman = kanonTaman(data.taman);
+    if ('kawasan' in data && 'taman' in data) { var sr = selaras(data.taman, data.kawasan); data.taman = sr.taman; data.kawasan = sr.kawasan; }
     data.hantar_telegram = $('e-tg').checked;
     data.kongsi_crm = $('e-crm').checked;
     if ('perlu_semak' in l) data.perlu_semak = false; // listing dari Telegram sudah disemak
