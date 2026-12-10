@@ -414,7 +414,7 @@ function listingPage(l, all) {
   const specsMeta = [l.keluasan_kps != null ? `${num(l.keluasan_kps)} kps` : "", l.bilik != null ? `${l.bilik} bilik` : "", l.pegangan ? String(l.pegangan).toLowerCase() : ""].filter(Boolean).join(", ");
   const desc = potong(sold
     ? `${l.jenis} di ${tempat} – ${soldWhen(l)}. ${bukti} Nak jual? Dapatkan anggaran harga percuma.`
-    : `${specsMeta ? specsMeta.charAt(0).toUpperCase() + specsMeta.slice(1) + " di " : `${l.jenis} di `}${tempat}. ${bukti} Pemilik rumah? Dapatkan nilai rumah anda.`, 160);
+    : `${specsMeta ? specsMeta.charAt(0).toUpperCase() + specsMeta.slice(1) + " di " : `${l.jenis} di `}${tempat}. ${bukti} Pemilik rumah? Dapatkan nilai rumah anda.`, 175);
   const faq = faqFor(l, st);
   const caption = (g, i) => (g && g.kapsyen) || `gambar ${i + 1}`;
   const gam = Array.isArray(l.gambar) ? l.gambar.filter((g) => g && g.url) : [];
