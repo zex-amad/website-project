@@ -71,7 +71,7 @@ function autoSummary(l) {
     sold ? `${head}, telah dijual (${soldWhen(l).toLowerCase()}).` : `${head}, untuk dijual pada RM ${num(l.harga)}${perKps ? ` (kira-kira RM ${perKps} sekaki persegi)` : ""}.`,
     specs ? `${specs.charAt(0).toUpperCase() + specs.slice(1)}${extra ? ", " + extra : ""}${l.pegangan ? `, ${String(l.pegangan).toLowerCase()}` : ""}.` : "",
     l.keadaan ? `Keadaan: ${String(l.keadaan).toLowerCase()}${l.perabot ? `, ${String(l.perabot).toLowerCase()}` : ""}.` : "",
-    "Diuruskan oleh Zack Ahmad, Perunding Hartanah Berdaftar REN 36121.",
+    "Diuruskan oleh Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar REN 36121.",
   ];
   return parts.filter(Boolean).join(" ");
 }
@@ -181,7 +181,7 @@ function autoGuide(k, negeri, tarikh) {
   return {
     ...fill(ASAS, k), kawasan: k, negeri: negeri || "Selangor", daerah: negeri || "Selangor", auto: true,
     dikemaskini: (tarikh || new Date().toISOString()).slice(0, 10),
-    ringkasan: `Saya Zack Ahmad, Perunding Hartanah Berdaftar (REN 36121) yang aktif membantu pemilik menjual hartanah di ${k}: rumah teres, semi-D, banglo, flat, pangsapuri, kondominium, townhouse, tanah, kedai komersial dan kilang. Matlamat saya: hartanah anda terjual cepat pada harga yang munasabah, dan pembeli rasa berbaloi.`,
+    ringkasan: `Saya Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar (REN 36121). Saya aktif dan fokus membantu pemilik hartanah/rumah di ${k}, termasuk rumah teres, semi-D, banglo, flat, pangsapuri, kondominium, townhouse, tanah, kedai komersial dan kilang. Matlamat saya: hartanah anda terjual cepat pada harga yang munasabah, dan pembeli rasa berbaloi.`,
     tentang: { tajuk: `Menjual hartanah di ${k}`, perenggan: [
       `Setiap taman dan projek di ${k} ada pembeli dan julat harga tersendiri. Rumah di taman yang sama pun boleh berbeza harga ikut kedudukan lot, keadaan, ubah suai dan status pegangan. Sebab itu saya tidak menetapkan harga berdasarkan purata kawasan, tetapi berdasarkan transaksi sebenar yang paling hampir dengan hartanah anda.`,
       `Sebagai perunding hartanah berdaftar, saya menguruskan proses jualan dari awal hingga kunci diserahkan: kajian nilai bank dan harga pasaran, pemasaran, tapisan pembeli yang layak pinjaman, rundingan, serta penyelarasan dengan peguam dan bank. Anda tidak perlu melayan setiap pertanyaan sendiri.`,
@@ -327,10 +327,10 @@ const HOUSE = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" strok
 function footer() {
   const areas = AREAS.map(([k, n]) => `<a href="${areaPath(k, n)}">${esc(k)}</a>`).join("");
   return `<footer class="foot"><div class="in">
-  <div style="flex:1 1 260px;display:flex;flex-direction:column;gap:8px"><strong style="font:800 18px var(--head)">Zack Ahmad</strong>
+  <div style="flex:1 1 260px;display:flex;flex-direction:column;gap:8px"><strong style="font:800 18px var(--head)">Zack Ahmad (Zakaria Ahmad)</strong>
   <span>Perunding Hartanah Berdaftar REN 36121<br>Legacy Real Property Sdn Bhd<br>No 38, Jalan Cemara 8, Bandar Saujana Utama,<br>47000 Sungai Buloh, Selangor<br><a href="tel:+60196071970">+6019-607 1970</a></span></div>
   <div style="flex:2 1 380px;display:flex;flex-direction:column;gap:10px"><strong>Rumah dijual mengikut kawasan</strong><nav aria-label="Kawasan">${areas}</nav></div>
-  </div><div class="legal">© ${new Date().getFullYear()} Zack Ahmad · Legacy Real Property Sdn Bhd · <a href="/">Laman utama</a> · <a href="/rumah-dijual/">Rumah dijual</a> · <a href="/terjual/">Rekod jualan</a> · <a href="/tentang/">Tentang Zack</a> · <a href="/ulasan/">Ulasan klien</a></div></footer>`;
+  </div><div class="legal">© ${new Date().getFullYear()} Zack Ahmad (Zakaria Ahmad) · Legacy Real Property Sdn Bhd · <a href="/">Laman utama</a> · <a href="/rumah-dijual/">Rumah dijual</a> · <a href="/terjual/">Rekod jualan</a> · <a href="/tentang/">Tentang Zack</a> · <a href="/ulasan/">Ulasan klien</a></div></footer>`;
 }
 
 function page({ title, desc, canonical, image, jsonld, body, noindex, script = "" }) {
@@ -504,11 +504,11 @@ ${gallery}
 <span class="eyebrow">${sold ? "Rekod jualan" : "Rumah dijual"} · ${esc([l.kawasan, l.negeri].filter(Boolean).join(", "))}</span>
 <h1 style="font-weight:800;font-size:clamp(28px,4vw,44px)">${sold ? "Terjual – " : ""}${esc(title)}</h1>
 ${sold ? `<span class="price" style="font-size:24px;color:var(--brass)">${esc(soldWhen(l))}</span>` : `<span class="price">${harga ? "RM " + harga : "Harga: hubungi Zack"}</span>`}
-<span class="meta">Diterbitkan <time datetime="${esc(l.created_at || "")}">${fmtDate(l.created_at)}</time> · Dikemas kini <time datetime="${esc(l.updated_at || "")}">${fmtDate(l.updated_at)}</time> · Oleh <a href="/">Zack Ahmad</a>, REN 36121</span>
+<span class="meta">Diterbitkan <time datetime="${esc(l.created_at || "")}">${fmtDate(l.created_at)}</time> · Dikemas kini <time datetime="${esc(l.updated_at || "")}">${fmtDate(l.updated_at)}</time> · Oleh <a href="/">Zack Ahmad (Zakaria Ahmad)</a>, REN 36121</span>
 </div>
 <section class="box"><h2>Ringkasan</h2><p>${esc(summary)}</p></section>
 ${facts ? `<div class="facts">${facts}</div>` : ""}
-${l.nota_zack && l.nota_zack.trim() ? `<section class="nota"><img src="/img/zack-ahmad.jpg" alt="Zack Ahmad" width="56" height="56"><div><h2>Nota Zack</h2><p>${esc(l.nota_zack.trim())}</p><span>Zack Ahmad · Perunding Hartanah Berdaftar REN 36121</span></div></section>` : ""}
+${l.nota_zack && l.nota_zack.trim() ? `<section class="nota"><img src="/img/zack-ahmad.jpg" alt="Zack Ahmad" width="56" height="56"><div><h2>Nota Zack</h2><p>${esc(l.nota_zack.trim())}</p><span>Zack Ahmad (Zakaria Ahmad) · Perunding Hartanah Berdaftar REN 36121</span></div></section>` : ""}
 ${l.penerangan ? `<section style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:22px">Penerangan</h2><p class="desc">${esc(l.penerangan.trim())}</p></section>` : ""}
 <section style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:22px">Butiran</h2><table><tbody>${rows}</tbody></table></section>
 ${lines(l.kemudahan).length ? `<section style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:22px">Lokasi &amp; kemudahan berdekatan</h2><ul class="near">${lines(l.kemudahan).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}
@@ -520,7 +520,7 @@ ${reviewsBlock}<section class="faq"><h2 style="font-size:22px">Soalan lazim tent
 </article>
 <aside class="agent" aria-label="Hubungi ejen">
 <div style="display:flex;align-items:center;gap:14px"><img src="/img/zack-ahmad.jpg" alt="Zack Ahmad" width="72" height="72">
-<div style="display:flex;flex-direction:column"><strong style="font:800 20px var(--head)">Zack Ahmad</strong><span style="font-size:13px;color:var(--muted-2)">Perunding Hartanah Berdaftar · REN 36121</span></div></div>
+<div style="display:flex;flex-direction:column"><strong style="font:800 20px var(--head)">Zack Ahmad (Zakaria Ahmad)</strong><span style="font-size:13px;color:var(--muted-2)">Perunding Hartanah Berdaftar · REN 36121</span></div></div>
 <p style="font-size:15px;color:var(--muted)">Hampir 10 tahun pengalaman · 300+ unit rumah terjual.</p>
 ${REVIEWS ? `<a href="${REVIEWS.profile_url}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:8px;color:var(--cream);text-decoration:none;font-size:14px"><b style="font:800 18px var(--head)">${REVIEWS.rating}</b><span style="color:var(--accent);letter-spacing:1px">★★★★★</span><span style="color:var(--muted-2)">${REVIEWS.count} ulasan Google</span></a>` : ""}
 <a class="btn btn-accent" href="${waLink(askText)}" target="_blank" rel="noopener">${sold ? "Cari rumah serupa" : "Tanya tentang rumah ini"}</a>
@@ -656,7 +656,7 @@ ${crumbHtml(crumbs).replace('class="crumb"', 'class="crumb" style="color:var(--m
 <p style="font-size:18px;line-height:1.7;color:var(--muted)">${esc(g.ringkasan)}</p>
 <div class="row-btns"><a class="btn btn-accent" href="${sellWa}" target="_blank" rel="noopener">${esc(g.cta_utama || "WhatsApp Zack")}</a><a class="btn btn-ghost" href="#senarai">Lihat rumah dijual</a></div>
 <div class="chips">${(g.sorotan || []).map((x) => `<span class="chip" style="background:transparent;color:var(--cream);border-color:var(--line)">${esc(x)}</span>`).join("")}</div>
-<span class="meta" style="color:var(--muted-2)">${updated ? `Dikemas kini <time datetime="${esc(g.dikemaskini)}">${updated}</time> · ` : ""}Oleh <a href="/" style="color:var(--muted-2)">Zack Ahmad</a>, REN 36121</span>
+<span class="meta" style="color:var(--muted-2)">${updated ? `Dikemas kini <time datetime="${esc(g.dikemaskini)}">${updated}</time> · ` : ""}Oleh <a href="/" style="color:var(--muted-2)">Zack Ahmad (Zakaria Ahmad)</a>, REN 36121</span>
 </div>
 <div class="g-photo"><img src="/img/zack-ahmad.jpg" alt="Zack Ahmad, perunding hartanah berdaftar ${esc(g.kawasan)}" width="360" height="450" fetchpriority="high"></div>
 </div></section>`;
@@ -696,7 +696,7 @@ ${g.pembeli ? `<div class="nota" style="margin-top:8px"><div><h2>Untuk pembeli</
 
   const harga = (g.harga || g.nota_zack) ? band(
     (g.harga ? `<div class="box"><h2 style="font-size:24px">Gambaran harga pasaran di ${esc(g.kawasan)}</h2><p>${esc(g.harga.teks)}</p>${g.harga.sumber_url ? `<span class="meta">Sumber: <a href="${esc(g.harga.sumber_url)}" rel="nofollow noopener" target="_blank">${esc(g.harga.sumber_nama)}</a></span>` : ""}</div>` : "") +
-    (g.nota_zack ? `<div class="nota"><img src="/img/zack-ahmad.jpg" alt="Zack Ahmad" width="56" height="56"><div><h2>Nota Zack tentang ${esc(g.kawasan)}</h2><p>${esc(g.nota_zack)}</p><span>Zack Ahmad · Perunding Hartanah Berdaftar REN 36121</span></div></div>` : ""), "tight") : "";
+    (g.nota_zack ? `<div class="nota"><img src="/img/zack-ahmad.jpg" alt="Zack Ahmad" width="56" height="56"><div><h2>Nota Zack tentang ${esc(g.kawasan)}</h2><p>${esc(g.nota_zack)}</p><span>Zack Ahmad (Zakaria Ahmad) · Perunding Hartanah Berdaftar REN 36121</span></div></div>` : ""), "tight") : "";
 
   const tg = g.tentang || { tajuk: `Tentang ${g.kawasan}`, perenggan: g.pengenalan || [] };
   const tentang = band(eb("Kawasan") + h2(esc(tg.tajuk)) + para(tg.perenggan) +
@@ -769,7 +769,7 @@ function mdToHtml(md) {
     if (lines.every((l) => /^\d+\.\s/.test(l))) return `<ol>${lines.map((l) => `<li>${mdInline(l.replace(/^\d+\.\s+/, ""))}</li>`).join("")}</ol>`;
     const text = lines.join(" ");
     const nota = text.match(/^Nota Zack:\s*/i);
-    if (nota) return `<div class="nota"><img src="/img/zack-ahmad.jpg" alt="Zack Ahmad" width="56" height="56" loading="lazy"><div><strong style="display:block;font:800 18px/1.3 var(--head);color:var(--accent);margin-bottom:6px">Nota Zack</strong><p>${mdInline(text.slice(nota[0].length))}</p><span>Zack Ahmad · Perunding Hartanah Berdaftar REN 36121</span></div></div>`;
+    if (nota) return `<div class="nota"><img src="/img/zack-ahmad.jpg" alt="Zack Ahmad" width="56" height="56" loading="lazy"><div><strong style="display:block;font:800 18px/1.3 var(--head);color:var(--accent);margin-bottom:6px">Nota Zack</strong><p>${mdInline(text.slice(nota[0].length))}</p><span>Zack Ahmad (Zakaria Ahmad) · Perunding Hartanah Berdaftar REN 36121</span></div></div>`;
     const box = text.match(/^(Tip|Penting):\s*/i);
     if (box) return `<p class="tip"><strong>${box[1][0].toUpperCase() + box[1].slice(1).toLowerCase()}:</strong> ${mdInline(text.slice(box[0].length))}</p>`;
     return `<p>${mdInline(text)}</p>`;
@@ -799,14 +799,14 @@ function articlePage(a) {
 ${crumbHtml([["Utama", "/"], ["Panduan", "/panduan/"], [a.kategori || "Artikel", p]])}
 <span class="eyebrow">Panduan ${esc((a.kategori || "").toLowerCase())}</span>
 <h1 class="art-h1">${esc(a.tajuk)}</h1>
-<div class="byline"><img src="/img/zack-ahmad.jpg" alt="Zack Ahmad" width="40" height="40"><span><a href="/"><strong>Zack Ahmad</strong></a> · Perunding Hartanah Berdaftar REN 36121<br><time datetime="${esc(a.tarikh)}">${fmtDate(a.tarikh)}</time>${a.kemaskini && a.kemaskini !== a.tarikh ? ` · Dikemas kini <time datetime="${esc(a.kemaskini)}">${fmtDate(a.kemaskini)}</time>` : ""} · ${readMins(a.body)} minit bacaan</span></div>
+<div class="byline"><img src="/img/zack-ahmad.jpg" alt="Zack Ahmad" width="40" height="40"><span><a href="/"><strong>Zack Ahmad (Zakaria Ahmad)</strong></a> · Perunding Hartanah Berdaftar REN 36121<br><time datetime="${esc(a.tarikh)}">${fmtDate(a.tarikh)}</time>${a.kemaskini && a.kemaskini !== a.tarikh ? ` · Dikemas kini <time datetime="${esc(a.kemaskini)}">${fmtDate(a.kemaskini)}</time>` : ""} · ${readMins(a.body)} minit bacaan</span></div>
 ${toc.length > 2 ? `<nav class="toc" aria-label="Kandungan"><strong>Kandungan</strong><ol>${toc.map(([t, id]) => `<li><a href="#${id}">${esc(t)}</a></li>`).join("")}</ol></nav>` : ""}
 <div class="prose">${html}</div>
 <div class="art-cta"><div><strong>Nak jual rumah dengan harga yang munasabah?</strong><span>Saya bantu kaji nilai bank dan harga pasaran, dan uruskan jualan sehingga serahan kunci.</span></div><a class="btn btn-accent" href="${askWa}" target="_blank" rel="noopener">WhatsApp Zack</a></div>
 </article>
 <aside class="art-side">
 <div class="agent" style="position:static;max-width:none"><img src="/img/zack-ahmad.jpg" alt="Zack Ahmad" width="64" height="64"><strong style="font:800 19px var(--head)">Tentang penulis</strong>
-<span style="font-size:14px;line-height:1.6;color:var(--muted)">Zack Ahmad, Perunding Hartanah Berdaftar REN 36121 di Legacy Real Property Sdn Bhd. Hampir 10 tahun pengalaman, 300+ unit rumah terjual.</span>
+<span style="font-size:14px;line-height:1.6;color:var(--muted)">Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar REN 36121 di Legacy Real Property Sdn Bhd. Hampir 10 tahun pengalaman, 300+ unit rumah terjual.</span>
 ${REVIEWS ? `<a href="${REVIEWS.profile_url}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-size:14px">${REVIEWS.rating} ★★★★★ · ${REVIEWS.count} ulasan Google</a>` : ""}</div>
 <div class="box" style="gap:8px;font-size:15px"><strong style="font:800 16px var(--head)">Baca juga</strong>
 ${guides.map((g) => `<a href="${areaPath(g.kawasan, g.negeri)}">Ejen hartanah ${esc(g.kawasan)} →</a>`).join("")}
@@ -830,11 +830,11 @@ function articlesIndex() {
 ${crumbHtml(crumbs)}
 <div style="display:flex;flex-direction:column;gap:12px;padding:12px 0 8px;max-width:760px">
 <h1 style="font-weight:800;font-size:clamp(30px,4vw,46px)">Panduan hartanah</h1>
-<p style="font-size:18px;color:var(--ink)">Tip dan panduan jual beli rumah oleh Zack Ahmad, Perunding Hartanah Berdaftar REN 36121.</p>
+<p style="font-size:18px;color:var(--ink)">Tip dan panduan jual beli rumah oleh Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar REN 36121.</p>
 </div>
 <div class="cards" style="margin-top:20px">${ARTICLES.map(articleCard).join("")}</div>
 </main>`;
-  return page({ title: "Panduan Hartanah – Tip Jual & Beli Rumah | Zack Ahmad, REN 36121", desc: "Tip dan panduan jual beli rumah oleh Zack Ahmad, Perunding Hartanah Berdaftar REN 36121.", canonical: "/panduan/", body,
+  return page({ title: "Panduan Hartanah – Tip Jual & Beli Rumah | Zack Ahmad, REN 36121", desc: "Tip dan panduan jual beli rumah oleh Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar REN 36121.", canonical: "/panduan/", body,
     jsonld: { "@context": "https://schema.org", "@graph": [crumbLd(crumbs), { "@type": "ItemList", itemListElement: ARTICLES.map((a, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + articlePath(a), name: a.tajuk })) }] } });
 }
 
@@ -900,7 +900,7 @@ function tentangPage(dijual, terjual) {
   const body = `${TENTANG_CSS}<main class="wrap tz">
 ${crumbHtml(crumbs)}
 <section class="tz-hero">
-<img src="/img/zack-ahmad.jpg" alt="Zack Ahmad, Perunding Hartanah Berdaftar REN 36121" width="260" height="260">
+<img src="/img/zack-ahmad.jpg" alt="Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar REN 36121" width="260" height="260">
 <div><span class="tz-eb">Perunding Hartanah Berdaftar · REN 36121</span>
 <h1>Zack Ahmad <span>(Zakaria Ahmad)</span></h1>
 <p class="tz-lead">Perunding Hartanah Berdaftar di bawah Legacy Real Property Sdn Bhd, dengan hampir 10 tahun pengalaman dan lebih 300 unit rumah terjual. Pejabat di Bandar Saujana Utama, Sungai Buloh, Selangor.</p>
@@ -934,7 +934,7 @@ ${panduan ? `<section class="tz-box"><h2>Panduan kawasan</h2><p>Fakta kawasan, a
     telephone: "+60196071970", email: "zakariaahmad@legacyrealty.my",
     identifier: { "@type": "PropertyValue", propertyID: "REN", value: "36121" },
     worksFor: { "@type": "Organization", name: "Legacy Real Property Sdn Bhd" },
-    knowsLanguage: ["ms", "en"], knowsAbout: ["Jual beli rumah", "Hartanah Lembah Klang", "Pinjaman perumahan"],
+    knowsLanguage: ["ms", "en"], knowsAbout: ["Jual beli rumah", "Hartanah Selangor", "Hartanah Kuala Lumpur", "Pinjaman perumahan"],
     sameAs: PROFIL.map(([, u]) => u),
   };
   return page({
@@ -966,7 +966,7 @@ ${revs.length ? `<div class="rv-g">${revs.map((r) => `<figure><i>${"★".repeat(
 </main>`;
   return page({
     title: "Ulasan Klien Zack Ahmad, Perunding Hartanah REN 36121",
-    desc: REVIEWS ? `${REVIEWS.rating} bintang daripada ${REVIEWS.count} ulasan Google untuk Zack Ahmad, Perunding Hartanah Berdaftar REN 36121.` : "Ulasan klien Zack Ahmad, Perunding Hartanah Berdaftar REN 36121.",
+    desc: REVIEWS ? `${REVIEWS.rating} bintang daripada ${REVIEWS.count} ulasan Google untuk Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar REN 36121.` : "Ulasan klien Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar REN 36121.",
     canonical: href, body, jsonld: { "@context": "https://schema.org", "@graph": [crumbLd(crumbs)] },
   });
 }
@@ -1094,14 +1094,14 @@ async function main() {
   }
 
   await write("rumah-dijual/index.html", listPage({
-    canonical: "/rumah-dijual/", title: "Rumah Untuk Dijual di Lembah Klang & Semenanjung | Zack Ahmad, REN 36121",
-    h1: "Rumah untuk dijual", intro: `Senarai terkini ${dijual.length} rumah untuk dijual oleh Zack Ahmad, Perunding Hartanah Berdaftar REN 36121, di Lembah Klang dan Semenanjung Malaysia.`,
+    canonical: "/rumah-dijual/", title: "Rumah Untuk Dijual di Selangor & Kuala Lumpur | Zack Ahmad (Zakaria Ahmad), REN 36121",
+    h1: "Rumah untuk dijual", intro: `Senarai terkini ${dijual.length} rumah untuk dijual oleh Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar REN 36121, di Selangor dan Kuala Lumpur.`,
     items: dijual, crumbs: [["Utama", "/"], ["Rumah Dijual", "/rumah-dijual/"]], extra: areaChips(dijual), cari: true,
     emptyText: `Senarai terkini sedang dikemas kini. <a href="${waLink("Salam Zack, boleh kongsi senarai rumah dijual terkini?")}">WhatsApp Zack untuk senarai terkini →</a>`,
   }));
   await write("terjual/index.html", listPage({
     canonical: "/terjual/", title: "Rekod Jualan – Rumah Terjual | Zack Ahmad, REN 36121",
-    h1: "Rekod jualan", intro: "Antara rumah yang telah dijual oleh Zack Ahmad, Perunding Hartanah Berdaftar REN 36121. Lebih 300 unit terjual dalam hampir 10 tahun.",
+    h1: "Rekod jualan", intro: "Antara rumah yang telah dijual oleh Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar REN 36121. Lebih 300 unit terjual dalam hampir 10 tahun.",
     items: terjual, crumbs: [["Utama", "/"], ["Rekod Jualan", "/terjual/"]],
     emptyText: "Rekod jualan akan dikemas kini.", noindex: terjual.length === 0,
   }));
@@ -1143,7 +1143,7 @@ async function main() {
     await write(path.join(href, "index.html"), listPage({
       canonical: href, title: `Rumah Untuk Dijual di ${a.kawasan}, ${a.negeri} | Zack Ahmad, REN 36121`,
       h1: `Rumah untuk dijual di ${a.kawasan}`,
-      intro: `Senarai rumah untuk dijual di ${a.kawasan}, ${a.negeri} oleh Zack Ahmad, Perunding Hartanah Berdaftar REN 36121 dengan hampir 10 tahun pengalaman.`,
+      intro: `Senarai rumah untuk dijual di ${a.kawasan}, ${a.negeri} oleh Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar REN 36121 dengan hampir 10 tahun pengalaman.`,
       items: d, crumbs: [["Utama", "/"], ["Rumah Dijual", "/rumah-dijual/"], [a.negeri, "/rumah-dijual/"], ...indukCrumb(a.kawasan, a.negeri), [a.kawasan, href]],
       extra: soldBlock, noindex: d.length === 0 && t.length === 0,
       emptyText: `Tiada listing aktif di ${esc(a.kawasan)} buat masa ini. <a href="${waLink(`Salam Zack, saya cari rumah di ${a.kawasan}.`)}">WhatsApp Zack, saya bantu carikan →</a>`,

@@ -7,7 +7,7 @@ W = "https://en.wikipedia.org/wiki/"
 LRT_SA = ["LRT Laluan Shah Alam beroperasi sepenuhnya – The Star", "https://www.thestar.com.my/news/nation/2026/06/23/shah-alam-lrt-line-to-be-fully-operational-next-monday"]
 
 def ring(k, extra):
-    return (f"Saya Zack Ahmad, Perunding Hartanah Berdaftar (REN 36121) yang membantu pemilik menjual rumah di {k} dan sekitar Lembah Klang. "
+    return (f"Saya Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar (REN 36121). Saya aktif dan fokus membantu pemilik hartanah/rumah di {k}. "
             f"{extra} Matlamat saya: rumah anda terjual cepat pada harga yang munasabah, dan pembeli rasa berbaloi. Menang-menang untuk kedua-dua pihak.")
 
 A = [
@@ -66,7 +66,7 @@ A = [
  dict(kawasan="Puchong", negeri="Selangor", daerah="Petaling",
   extra="Bandar Puteri, Bandar Kinrara, Puchong Jaya dan Puchong Perdana masing-masing ada pembeli sasaran berbeza, dan harga perlu ditetapkan ikut taman, bukan purata Puchong.",
   tentang=["Puchong terletak di Daerah Petaling bersempadan Kuala Lumpur, Subang Jaya, Seri Kembangan, Cyberjaya dan Putrajaya. Penduduknya 375,181 orang (Banci 2020), dan kebanyakan kawasannya ditadbir oleh Majlis Bandaraya Subang Jaya (MBSJ), dengan sebahagian di bawah DBKL, MP Sepang dan MP Kuala Langat.",
-           "Asalnya kawasan lombong bijih timah dan getah, Puchong kini antara kawasan perumahan terbesar di Lembah Klang. Sambungan LRT Laluan Sri Petaling dan Lebuhraya Damansara–Puchong (LDP) memudahkan perjalanan ke Kuala Lumpur, Petaling Jaya dan Putrajaya."],
+           "Asalnya kawasan lombong bijih timah dan getah, Puchong kini antara kawasan perumahan terbesar di Selangor. Sambungan LRT Laluan Sri Petaling dan Lebuhraya Damansara–Puchong (LDP) memudahkan perjalanan ke Kuala Lumpur, Petaling Jaya dan Putrajaya."],
   taman=["Bandar Puteri Puchong","Bandar Kinrara","Taman Kinrara","Bandar Puchong Jaya","Puchong Perdana","Puchong Prima","Puchong Utama","Bandar Bukit Puchong","Bandar Nusaputra","16 Sierra","Pulau Meranti","Taman Saujana Puchong"],
   pengangkutan=["LRT Laluan Sri Petaling: Alam Sutera, Kinrara BK5, IOI Puchong Jaya, Pusat Bandar Puchong, Taman Perindustrian Puchong, Bandar Puteri, Puchong Perdana, Puchong Prima, Putra Heights",
                 "MRT Laluan Putrajaya: stesen 16 Sierra",
@@ -195,7 +195,7 @@ A = [
  dict(kawasan="Puncak Alam", negeri="Selangor", daerah="Kuala Selangor",
   extra="Puncak Alam diminati pembeli rumah pertama, warga UiTM dan pelabur sewaan, dan saya bantu anda tapis pembeli yang benar-benar layak pinjaman.",
   tentang=["Bandar Puncak Alam ialah perbandaran seluas kira-kira 14,000 ekar dalam Daerah Kuala Selangor, kira-kira 20 km ke barat laut Shah Alam, di bawah Majlis Perbandaran Kuala Selangor. Pembangunannya diterajui Puncak Alam Housing Sdn Bhd bersama pemaju seperti IJM Land, EcoWorld dan LBS.",
-           "Kampus UiTM Puncak Alam (dibuka 2009) dan hospital universiti UiTM di sebelahnya menjadi tumpuan utama, mewujudkan permintaan sewaan daripada pelajar dan kakitangan. Akses LATAR, DASH dan WCE terus menambah baik perjalanan ke Lembah Klang."],
+           "Kampus UiTM Puncak Alam (dibuka 2009) dan hospital universiti UiTM di sebelahnya menjadi tumpuan utama, mewujudkan permintaan sewaan daripada pelajar dan kakitangan. Akses LATAR, DASH dan WCE terus menambah baik perjalanan ke Shah Alam dan Kuala Lumpur."],
   taman=["Bandar Puncak Alam","Alam Suria","Eco Grandeur","Shah Alam 2","Puncak Bestari","Alam Perdana","Alam Jaya"],
   pengangkutan=["Lebuh raya: LATAR, DASH, WCE dan Jalan Kuala Selangor (Laluan 54)",
                 "Stesen rel terdekat: KTM Kuang (kira-kira 12 km); stesen ECRL Puncak Alam sedang dibina",

@@ -34,7 +34,7 @@ Anda boleh meminta untuk melihat, membetulkan atau memadam maklumat peribadi yan
 
 ## Hubungi kami
 
-Zack Ahmad, Legacy Real Property Sdn Bhd
+Zack Ahmad (Zakaria Ahmad), Legacy Real Property Sdn Bhd
 E-mel: zakariaahmad@legacyrealty.my
 
 Dasar ini mungkin dikemas kini dari semasa ke semasa. Tarikh kemas kini terkini dinyatakan di atas.

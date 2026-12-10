@@ -4,7 +4,7 @@ ringkasan: Penafian berkenaan maklumat listing, anggaran bayaran dan artikel pan
 dikemaskini: 2026-12-01
 ---
 
-Maklumat di laman zackahmad.my disediakan oleh Zack Ahmad, Perunding Hartanah Berdaftar REN 36121, Legacy Real Property Sdn Bhd, untuk tujuan maklumat umum.
+Maklumat di laman zackahmad.my disediakan oleh Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar REN 36121, Legacy Real Property Sdn Bhd, untuk tujuan maklumat umum.
 
 ## Maklumat listing
 
