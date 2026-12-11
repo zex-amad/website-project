@@ -132,7 +132,7 @@ Deno.serve(async (req) => {
     const out = await res.json();
     if (!out.ok) {
       const d = String(out.description ?? res.status);
-      const sebab = /PREMIUM|premium/.test(d) ? " (akaun Zack perlu Telegram Premium)"
+      const sebab = /PREMIUM|premium/.test(d) ? " (Telegram minta Premium untuk tindakan ini)"
         : /BUSINESS_CONNECTION|not found|invalid/i.test(d) ? " (sambungan bot tidak sah – sambung semula di Telegram Business)"
         : /STORIES_TOO_MUCH/.test(d) ? " (had story aktif dicapai – tunggu story lama tamat)" : "";
       return json({ error: "Telegram: " + d + sebab }, 400);

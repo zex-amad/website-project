@@ -504,7 +504,7 @@ button{cursor:pointer}
           <button type="button" class="btn btn-line" id="tgs-semak" style="min-height:36px;padding:6px 14px;font-size:13px">Semak sambungan</button>
           <button type="button" class="btn btn-line" id="tgs-sambung-btn" hidden style="min-height:36px;padding:6px 14px;font-size:13px">Sambung webhook (sekali sahaja)</button>
         </div>
-        <span style="font-size:13px;font-weight:600;color:var(--ink-muted)">Cara manual (tanpa Premium)</span>
+        <span style="font-size:13px;font-weight:600;color:var(--ink-muted)">Cara manual</span>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
           <button type="button" class="btn btn-line" id="tgs-copy" style="min-height:36px;padding:6px 14px;font-size:13px">1. Salin kapsyen</button>
           <button type="button" class="btn btn-line" id="tgs-save" style="min-height:36px;padding:6px 14px;font-size:13px">2. Simpan gambar ke Foto</button>
@@ -512,13 +512,13 @@ button{cursor:pointer}
         </div>
         <small>Manual: (1) Salin kapsyen → (2) Simpan gambar (pilih <b>Save Image</b>) → buka Telegram › Chats › tekan ikon kamera / "Add story" → pilih gambar → tampal kapsyen → Post. Pil 🔗 tidak boleh ditekan dalam story manual – pautan dalam kapsyen (/tgst/lid…) masih berfungsi.</small>
         <details>
-          <summary style="font-size:13px;font-weight:600;cursor:pointer">Langkah sambungan auto (sekali sahaja, perlu Telegram Premium)</summary>
+          <summary style="font-size:13px;font-weight:600;cursor:pointer">Langkah sambungan auto (sekali sahaja)</summary>
           <ol style="font-size:13px;margin:8px 0 0;padding-left:20px;line-height:1.6">
             <li>Supabase › SQL Editor: jalankan <code>011_telegram_story.sql</code>.</li>
             <li>Supabase › Edge Functions: deploy <code>telegram-story</code> (Verify JWT dimatikan) dan deploy semula <code>telegram-masuk</code>.</li>
             <li>Tekan <b>Semak sambungan</b> di atas, kemudian <b>Sambung webhook</b> jika diminta.</li>
-            <li>Telegram › @BotFather › bot anda › Bot Settings › <b>Business Mode</b> › Turn on.</li>
-            <li>Telegram (akaun Premium Zack) › Tetapan › <b>Telegram Business</b> › <b>Chatbots</b> › taip nama bot › hidupkan kebenaran <b>Manage stories</b>.</li>
+            <li>Telegram › @BotFather › bot anda › Bot Settings › <b>Secretary Mode</b> (dulu Business Mode) › Turn on.</li>
+            <li>Telegram Zack › Tetapan › <b>Telegram Business</b> › <b>Chatbots</b> › taip nama bot › hidupkan kebenaran <b>Manage stories</b>.</li>
             <li>Tekan <b>Semak sambungan</b> sekali lagi – mesti tunjuk "Bot disambung ✓ · boleh post story".</li>
           </ol>
         </details>
@@ -1448,7 +1448,7 @@ button{cursor:pointer}
     }).catch(function (e) { if (e && e.name !== 'AbortError') toast('Gagal kongsi: ' + (e.message || e), true); });
   });
 
-  /* ---------- Telegram Story (auto melalui bot Telegram Business + Premium, atau manual) ---------- */
+  /* ---------- Telegram Story (auto melalui bot Telegram Business, atau manual) ---------- */
   // Gambar = kanvas WhatsApp Status + pil "🔗 Detail penuh" (kawasan pautan dalam story auto; kedudukan sama dengan KAWASAN_PAUTAN di telegram-story).
   var tgsFail = null, tgsEdited = {};
   function tgsBila(l) { if (l.telegram_story_pada) return l.telegram_story_pada; try { return localStorage.getItem('za_tgs_' + l.id); } catch (e) { return null; } }
@@ -1489,8 +1489,8 @@ button{cursor:pointer}
     if (!o) { el.textContent = ''; return; }
     var s = o.sambungan, t;
     if (!o.webhook_ok) t = '⚠️ Webhook belum terima sambungan business – tekan "Sambung webhook".';
-    else if (!o.business_mode) t = '⚠️ Business Mode bot ' + o.bot + ' belum dihidupkan di @BotFather.';
-    else if (!s) t = '⏳ Bot ' + o.bot + ' belum disambung di Telegram Business › Chatbots (perlu Premium).';
+    else if (!o.business_mode) t = '⚠️ Secretary Mode bot ' + o.bot + ' belum dihidupkan di @BotFather.';
+    else if (!s) t = '⏳ Bot ' + o.bot + ' belum disambung di Tetapan › Telegram Business › Chatbots.';
     else if (!s.aktif) t = '⚠️ Sambungan bot diputuskan oleh ' + (s.nama || 'akaun') + '.';
     else if (!s.boleh_story) t = '⚠️ Bot disambung tetapi kebenaran "Manage stories" belum dihidupkan.';
     else t = '✅ Bot disambung ✓ · boleh post story (' + (s.nama || 'akaun Zack') + ')';
