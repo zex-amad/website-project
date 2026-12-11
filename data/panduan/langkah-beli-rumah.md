@@ -38,7 +38,7 @@ Sebaik sahaja anda tahu bajet anda, tibalah masanya untuk mencari lokasi yang be
 
 Apabila anda pergi melawat rumah (site visit), jangan hanya melihat keadaan dalaman rumah sahaja. Ambil tahu tentang keadaan kejiranan, masalah parkir, sistem keselamatan taman, dan sama ada rumah tersebut pernah mengalami isu banjir terutamanya di kawasan rendah.
 
-Nota Zack: [[ZACK: Sepanjang pengalaman saya menguruskan ratusan transaksi hartanah, kesilapan paling kerap dilakukan oleh pembeli pertama adalah tidak memeriksa struktur asas rumah secara menyeluruh seperti kebocoran bumbung atau masalah paip sebelum menandatangani SPA.]]
+Nota Zack: Sepanjang pengalaman saya menguruskan ratusan transaksi hartanah, kesilapan paling kerap dilakukan oleh pembeli pertama adalah tidak memeriksa struktur asas rumah secara menyeluruh seperti kebocoran bumbung atau masalah paip sebelum menandatangani SPA. Terma jualan rumah subsale adalah “as-is-where-is basis” iaitu rumah dijual dalam keadaan seadanya seperti yang diiklankan dan dilihat semasa sesi “viewing”. Jadi, pembeli perlu ambil langkah yang lebih berhati-hati ketika membuat keputusan supaya tidak menjadi beban selama 30-35 tahun lamanya.
 
 ## 4. Membuat Tawaran Rasmi dan Bayar Earnest Deposit
 
