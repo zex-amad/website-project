@@ -306,7 +306,7 @@ table{border-collapse:collapse;font-size:15px;width:100%;max-width:560px}th,td{t
 .band-in{display:flex;flex-direction:column;gap:22px}
 .g-hero{display:flex;flex-wrap:wrap;gap:40px;align-items:center;padding-bottom:16px}.g-hero-text{flex:1.5 1 480px;min-width:0;display:flex;flex-direction:column;gap:16px}
 .g-h1{font-weight:800;font-size:clamp(32px,4.6vw,56px);line-height:1.08}
-.g-photo{flex:1 1 260px;max-width:360px;aspect-ratio:3/4;border-radius:24px;overflow:hidden;background:var(--navy)}.g-photo img{width:100%;height:100%;object-fit:cover;object-position:center}
+.g-photo{flex:1 1 260px;max-width:360px;margin:0 auto;aspect-ratio:3/4;border-radius:24px;overflow:hidden;background:var(--navy)}.g-photo img{width:100%;height:100%;object-fit:cover;object-position:center}
 .row-btns{display:flex;flex-wrap:wrap;gap:12px}
 .g-h2{font-weight:800;font-size:clamp(26px,3.4vw,40px);line-height:1.15}
 .g-p{font-size:17px;line-height:1.75;color:var(--ink);max-width:820px}
@@ -664,9 +664,11 @@ function guidePage(g, href, d, t, poster = "/img/zack-ahmad.jpg") {
   const sellWa = waLink(`Salam Zack, saya nak jual rumah di ${g.kawasan}. Boleh bantu kaji harga?`);
   const askWa = waLink(`Salam Zack, saya nak tahu harga munasabah untuk rumah saya di ${g.kawasan}. Taman: `);
 
-  const hero = `<section class="band dark"><div class="wrap g-hero">
-<div class="g-hero-text">
+  const hero = `<section class="band dark"><div class="wrap">
 ${crumbHtml(crumbs).replace('class="crumb"', 'class="crumb" style="color:var(--muted-2)"').replace(/<a /g, '<a style="color:var(--muted-2)" ')}
+<div class="g-hero">
+<div class="g-photo"><img src="${esc(poster)}" alt="Poster Zack Ahmad (Zakaria Ahmad), perunding hartanah berdaftar ${esc(g.kawasan)}, REN 36121, Legacy Real Property Sdn Bhd. Khidmat jual, beli dan sewa, semak nilai pasaran percuma, lebih 300 hartanah terjual. WhatsApp 019-607 1970" width="${POSTER_W}" height="${POSTER_H}" fetchpriority="high"></div>
+<div class="g-hero-text">
 <span class="eyebrow" style="color:var(--accent)">${esc(g.eyebrow || "Panduan kawasan")}</span>
 <h1 class="g-h1">${esc(g.h1 || `Rumah untuk dijual di ${g.kawasan}`)}</h1>
 <p style="font-size:18px;line-height:1.7;color:var(--muted)">${esc(g.ringkasan)}</p>
@@ -674,7 +676,7 @@ ${crumbHtml(crumbs).replace('class="crumb"', 'class="crumb" style="color:var(--m
 <div class="chips">${(g.sorotan || []).map((x) => `<span class="chip" style="background:transparent;color:var(--cream);border-color:var(--line)">${esc(x)}</span>`).join("")}</div>
 <span class="meta" style="color:var(--muted-2)">${updated ? `Dikemas kini <time datetime="${esc(g.dikemaskini)}">${updated}</time> · ` : ""}Oleh <a href="/" style="color:var(--muted-2)">Zack Ahmad (Zakaria Ahmad)</a>, REN 36121</span>
 </div>
-<div class="g-photo"><img src="${esc(poster)}" alt="Poster Zack Ahmad (Zakaria Ahmad), perunding hartanah berdaftar ${esc(g.kawasan)}, REN 36121, Legacy Real Property Sdn Bhd. Khidmat jual, beli dan sewa, semak nilai pasaran percuma, lebih 300 hartanah terjual. WhatsApp 019-607 1970" width="${POSTER_W}" height="${POSTER_H}" fetchpriority="high"></div>
+</div>
 </div></section>`;
 
   const m = g.matlamat;
