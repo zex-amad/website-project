@@ -123,6 +123,13 @@ button{cursor:pointer}
 .ch-badge{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--ch)}
 .ch-ic{width:24px;height:24px;border-radius:7px;background:var(--ch);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:0 0 auto}
 #siar-sum{background:#fff;border:1px solid #E4DED0}
+.chk.ch>.ch-head{cursor:pointer;user-select:none;-webkit-user-select:none;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;min-height:32px}
+.ch-head>.ch-badge{margin-right:auto}
+.ch-tog{display:inline-flex;align-items:center;gap:4px;font:600 12px/1 inherit;color:var(--ch);background:#fff;border:1px solid var(--ch);border-radius:999px;padding:6px 10px;min-height:30px;cursor:pointer}
+.ch-tog::after{content:'▾';font-size:12px;transition:transform .15s}
+.chk.ch.ch-tutup .ch-tog::after{transform:rotate(-90deg)}
+.chk.ch.ch-tutup>:not(.ch-head){display:none!important}
+.chk.ch.ch-tutup{padding-top:10px;padding-bottom:10px}
 .sc{display:inline-flex;align-items:center;gap:6px;font:600 13px/1 inherit;border-radius:999px;padding:6px 12px 6px 6px;min-height:36px;cursor:pointer;background:#fff;color:var(--ch);border:1.5px dashed var(--ch)}
 .sc .ch-ic{border-radius:999px;background:var(--ch-bg);color:var(--ch)}
 .sc.on{background:var(--ch);color:#fff;border:1.5px solid var(--ch)}.sc.on .ch-ic{background:#fff}
@@ -327,6 +334,10 @@ button{cursor:pointer}
           <span id="siar-count" style="font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px"></span>
         </div>
         <div id="siar-chips" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-line" id="ch-buka-semua" style="min-height:32px;padding:4px 12px;font-size:12px">Buka semua</button>
+          <button type="button" class="btn btn-line" id="ch-tutup-semua" style="min-height:32px;padding:4px 12px;font-size:12px">Tutup semua</button>
+        </div>
         <small>Tekan mana-mana saluran untuk terus ke kotaknya. Facebook: ✅ bila post Page dihantar (Reels &amp; Story ditunjuk dalam kotaknya).</small>
       </div>
 
@@ -975,7 +986,44 @@ button{cursor:pointer}
   }
   $('siar-chips').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-box]'); if (!b) return;
-    var box = $(b.getAttribute('data-box')); if (box && !box.hidden) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var box = $(b.getAttribute('data-box')); if (!box || box.hidden) return;
+    chSet(box, true);
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  /* ---------- Buka / tutup kotak saluran (kurangkan skrol) ---------- */
+  // Kepala setiap kotak (.ch-badge atau baris badge + status) jadi butang buka/tutup.
+  // Lalai: tertutup. Pilihan diingat dalam peranti ini (za_ch_buka).
+  var chBuka = {};
+  try { chBuka = JSON.parse(localStorage.getItem('za_ch_buka') || '{}') || {}; } catch (e) {}
+  function chSet(box, buka) {
+    box.classList.toggle('ch-tutup', !buka);
+    var t = box.querySelector('.ch-tog');
+    if (t) { t.firstChild.textContent = buka ? 'Tutup ' : 'Buka '; t.setAttribute('aria-expanded', buka ? 'true' : 'false'); }
+    chBuka[box.id] = !!buka;
+    try { localStorage.setItem('za_ch_buka', JSON.stringify(chBuka)); } catch (e) {}
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.chk.ch'), function (box) {
+    var head = box.firstElementChild; if (!head) return;
+    if (head.classList.contains('ch-badge')) { // Telegram channel / GBP: bungkus badge dalam baris kepala
+      var w = document.createElement('div'); box.insertBefore(w, head); w.appendChild(head); head = w;
+    }
+    head.classList.add('ch-head');
+    var t = document.createElement('button');
+    t.type = 'button'; t.className = 'ch-tog'; t.appendChild(document.createTextNode('Tutup '));
+    head.appendChild(t);
+    head.addEventListener('click', function (e) {
+      if (e.target.closest('a, input, select, textarea') ) return;
+      chSet(box, box.classList.contains('ch-tutup'));
+    });
+    chSet(box, chBuka[box.id] === true);
+  });
+  $('ch-buka-semua').addEventListener('click', function () {
+    Array.prototype.forEach.call(document.querySelectorAll('.chk.ch'), function (b) { chSet(b, true); });
+  });
+  $('ch-tutup-semua').addEventListener('click', function () {
+    Array.prototype.forEach.call(document.querySelectorAll('.chk.ch'), function (b) { chSet(b, false); });
+    $('siar-sum').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
   function renderGbp(l) {
