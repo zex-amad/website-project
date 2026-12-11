@@ -37,3 +37,11 @@ jobs:
           Q="select id, to_char(created_at at time zone 'Asia/Kuala_Lumpur','DD/MM HH24:MI:SS') dicipta, status, perlu_semak, jenis, taman, kawasan, harga, bilik, jsonb_array_length(coalesce(gambar,'[]'::jsonb)) gambar, length(coalesce(penerangan,'')) pjg_teks, telegram_mesej_id mesej, telegram_media_group album from listings where sumber = 'telegram' order by created_at desc limit 12"
           curl -sS -X POST "$API/database/query" -H "Authorization: Bearer $TOKEN" -H "content-type: application/json" \
             -d "$(jq -n --arg q "$Q" '{query:$q}')" | jq -r '.[]? | [.id,.dicipta,.status,.perlu_semak,.jenis,.taman,.kawasan,.harga,.bilik,("gambar="+(.gambar|tostring)),("teks="+(.pjg_teks|tostring)),("mesej="+(.mesej|tostring)),("album="+(.album|tostring))] | map(tostring) | join(" | ")' 2>&1 | sorok || true
+          echo
+          echo "== Storan listing-photos =="
+          Q2="select count(*) n, pg_size_pretty(sum((metadata->>'size')::bigint)) saiz, count(*) filter (where name like 'telegram/%') dari_telegram from storage.objects where bucket_id='listing-photos'"
+          curl -sS -X POST "$API/database/query" -H "Authorization: Bearer $TOKEN" -H "content-type: application/json" -d "$(jq -n --arg q "$Q2" '{query:$q}')" | jq -c '.' || true
+          Q3="select l.id, l.status, l.slug, jsonb_array_length(l.gambar) n, (select string_agg(regexp_replace(g->>'path','^.*/',''), ' | ') from (select g from jsonb_array_elements(l.gambar) g limit 3) x) contoh from listings l where l.status in ('dijual','terjual') order by l.id desc limit 8"
+          curl -sS -X POST "$API/database/query" -H "Authorization: Bearer $TOKEN" -H "content-type: application/json" -d "$(jq -n --arg q "$Q3" '{query:$q}')" | jq -r '.[]? | [.id,.status,.slug,.n,.contoh]|map(tostring)|join(" | ")' || true
+          Q4="select status, count(*), sum(jsonb_array_length(coalesce(gambar,'[]'::jsonb))) gambar from listings group by status"
+          curl -sS -X POST "$API/database/query" -H "Authorization: Bearer $TOKEN" -H "content-type: application/json" -d "$(jq -n --arg q "$Q4" '{query:$q}')" | jq -c '.' || true
