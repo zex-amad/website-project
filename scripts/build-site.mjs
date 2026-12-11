@@ -1061,7 +1061,8 @@ async function main() {
 
   for (const l of all) {
     await write(path.join(listingPath(l), "index.html"), listingPage(l, all));
-    urls.push({ loc: listingPath(l), lastmod: (l.updated_at || "").slice(0, 10), pri: l.status === "dijual" ? "0.8" : "0.5" });
+    urls.push({ loc: listingPath(l), lastmod: (l.updated_at || "").slice(0, 10), pri: l.status === "dijual" ? "0.8" : "0.5",
+      imgs: (Array.isArray(l.gambar) ? l.gambar : []).map((g) => g && g.url).filter(Boolean).slice(0, 20) });
   }
 
   // Pautan lama listing (tajuk ditukar -> slug berubah): jana halaman redirect ke pautan baru ikut ID.
@@ -1288,8 +1289,9 @@ async function main() {
 
   // sitemap.xml
   const today = new Date().toISOString().slice(0, 10);
-  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
-    .map((u) => `  <url><loc>${SITE}${u.loc}</loc><lastmod>${u.lastmod || today}</lastmod><priority>${u.pri}</priority></url>`).join("\n")}\n</urlset>\n`;
+  // Sitemap gambar: gambar listing disenaraikan bersama halamannya supaya Google Images menjumpainya
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls
+    .map((u) => `  <url><loc>${SITE}${u.loc}</loc><lastmod>${u.lastmod || today}</lastmod><priority>${u.pri}</priority>${(u.imgs || []).map((i) => `<image:image><image:loc>${esc(i)}</image:loc></image:image>`).join("")}</url>`).join("\n")}\n</urlset>\n`;
   await write("sitemap.xml", sitemap);
 
   console.log(`KAWASAN_TANPA_FAKTA: ${JSON.stringify(globalThis.__tanpaFakta || [])}`);
