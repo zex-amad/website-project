@@ -118,7 +118,7 @@ button{cursor:pointer}
 .ph-wrap input{font-size:11px;padding:4px 6px;border:1px solid var(--input);border-radius:6px;width:96px;min-height:28px}
 .chk{background:var(--cream);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:14px}
 /* Saluran siaran: warna berbeza supaya mudah dibezakan */
-.ch-tg{--ch:#229ED9;--ch-bg:#EAF6FC}.ch-gbp{--ch:#188038;--ch-bg:#E8F4EC}.ch-fb{--ch:#1877F2;--ch-bg:#EAF1FE}.ch-th{--ch:#111111;--ch-bg:#F0F0F0}
+.ch-tg{--ch:#229ED9;--ch-bg:#EAF6FC}.ch-gbp{--ch:#188038;--ch-bg:#E8F4EC}.ch-fb{--ch:#1877F2;--ch-bg:#EAF1FE}.ch-th{--ch:#111111;--ch-bg:#F0F0F0}.ch-wa{--ch:#1DA851;--ch-bg:#E9F8EF}
 .chk.ch{background:var(--ch-bg);border-left:5px solid var(--ch);scroll-margin-top:80px}
 .ch-badge{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--ch)}
 .ch-ic{width:24px;height:24px;border-radius:7px;background:var(--ch);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:0 0 auto}
@@ -441,6 +441,39 @@ button{cursor:pointer}
           <button type="button" class="btn btn-line" id="th-connect" style="min-height:36px;padding:6px 14px;font-size:13px">Sambung Threads</button>
         </div>
         <small>Gaya ringkas: satu ayat dengan kelebihan paling kuat (lokasi / harga / ciri unik), 📍 lokasi, pautan WhatsApp di balasan 2/2. Balasan hanya ada pautan WhatsApp (/thrds/lid…/wa). "Salin pautan listing" (/thrds/lid…) untuk dihantar sendiri kepada pembeli; kedua-duanya dikesan sebagai sumber Threads.</small>
+      </div>
+
+
+      <div class="chk ch ch-wa" id="wa-box" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="ch-badge"><span class="ch-ic" aria-hidden="true">✆</span>WhatsApp Status <span style="font-weight:400;color:var(--ink-muted)">· kongsi manual</span></span>
+          <span id="wa-st" style="font-size:12px;font-weight:600;color:#8A6420;background:#fff;border:1px solid #D9B26A;border-radius:999px;padding:3px 10px">Belum dikongsi</span>
+        </div>
+        <small>Gambar story 9:16 dijana dari listing ini. Tiada sambungan ke akaun WhatsApp (selamat, tiada risiko sekatan) – anda pilih "Status Saya" sendiri.</small>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start">
+          <div style="position:relative;width:162px;flex:none">
+            <canvas id="wa-canvas" width="1080" height="1920" style="width:162px;height:288px;border-radius:12px;border:1px solid #CFC7B5;background:#E9E4D8;display:block"></canvas>
+            <span id="wa-busy" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#3B4A66;background:rgba(246,243,236,.75);border-radius:12px" hidden>Menjana…</span>
+          </div>
+          <div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:8px">
+            <div id="wa-harga" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font-size:13px;font-weight:600">Harga:</span>
+              <button type="button" class="btn" data-h="penuh" style="min-height:34px;padding:4px 12px;font-size:13px;border:1px solid #CFC7B5">Penuh</button>
+              <button type="button" class="btn" data-h="sorok" style="min-height:34px;padding:4px 12px;font-size:13px;border:1px solid #CFC7B5">Sorok (4xxK)</button>
+              <button type="button" class="btn" data-h="ansuran" style="min-height:34px;padding:4px 12px;font-size:13px;border:1px solid #CFC7B5">Bulanan</button>
+            </div>
+            <span style="font-size:13px;font-weight:600">Gambar utama <span style="font-weight:400;color:var(--ink-muted)">(tekan untuk tukar)</span></span>
+            <div id="wa-gambar" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+          </div>
+        </div>
+        <small><strong>Kapsyen status</strong> (WhatsApp tidak bawa teks bersama gambar – salin dahulu, kemudian tampal di ruang kapsyen):</small>
+        <textarea id="wa-text" rows="7" style="width:100%;font:14px/1.45 inherit;padding:10px;border:1px solid #d8d2c4;border-radius:10px;background:#fff;resize:vertical"></textarea>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button type="button" class="btn btn-line" id="wa-copy" style="min-height:40px;padding:8px 16px;font-size:14px">1. Salin kapsyen</button>
+          <button type="button" class="btn" id="wa-share" style="min-height:40px;padding:8px 16px;font-size:14px;background:#1DA851;color:#fff;border:0">2. Kongsi ke WhatsApp Status</button>
+          <button type="button" class="btn btn-line" id="wa-save" style="min-height:40px;padding:8px 16px;font-size:14px">Simpan gambar</button>
+          <button type="button" class="btn btn-line" id="wa-regen" style="min-height:40px;padding:8px 16px;font-size:14px">↻ Jana semula</button>
+        </div>
+        <small>Langkah: (1) Salin kapsyen → (2) Kongsi → pilih <b>WhatsApp</b> → pilih <b>Status Saya</b> → tekan lama ruang kapsyen › Tampal → Hantar. Pautan dalam kapsyen (/wsts/lid…) dikesan sebagai sumber "WhatsApp Status" dalam Prestasi listing.</small>
       </div>
 
       <div class="actions">
@@ -814,6 +847,7 @@ button{cursor:pointer}
     renderGbp(l);
     renderFb(l);
     renderTh(l);
+    renderWa(l);
     renderSiar(l);
     renderPhotos(l);
   }
@@ -861,7 +895,8 @@ button{cursor:pointer}
     { k: 'tg', nama: 'Telegram', ic: '✈', box: 'tg-box', bila: function (l) { return l.telegram_dihantar_pada; } },
     { k: 'gbp', nama: 'Google', ic: 'G', box: 'gbp-box', bila: function (l) { return l.status === 'terjual' ? l.gbp_terjual_dihantar_pada : l.gbp_dihantar_pada; } },
     { k: 'fb', nama: 'Facebook', ic: 'f', box: 'fb-box', bila: function (l) { return l.fb_dihantar_pada; } },
-    { k: 'th', nama: 'Threads', ic: '@', box: 'th-box', bila: function (l) { return l.threads_dihantar_pada; } }
+    { k: 'th', nama: 'Threads', ic: '@', box: 'th-box', bila: function (l) { return l.threads_dihantar_pada; } },
+    { k: 'wa', nama: 'WA Status', ic: '✆', box: 'wa-box', bila: function (l) { return waBila(l); } }
   ];
   function tarikhPendek(x) { return new Date(x).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short' }); }
   function siarDots(l) {
@@ -1155,6 +1190,196 @@ button{cursor:pointer}
     var out = r.data || {};
     if (r.error || out.error) { toast('Ujian gagal: ' + (await fnError(r, out)), true); return; }
     toast('Ujian berjaya ✓ Disambung ke Page "' + out.page.name + '". Tiada apa diterbitkan.');
+  });
+
+  /* ---------- WhatsApp Status (kongsi manual melalui share sheet iPad – tiada API tidak rasmi, tiada risiko sekatan) ---------- */
+  // Gambar story 1080×1920 dilukis di <canvas> dari gambar listing; kapsyen ada pautan /wsts/lid… (sumber "wa_status").
+  var waHarga = {}, waEdited = {}, waUtama = {}, waFail = null, waToken = 0, waImgCache = {};
+  function waUrl(l) { return shortUrl(l, 'wsts'); }
+  function waBila(l) { try { return localStorage.getItem('za_wa_st_' + l.id); } catch (e) { return null; } }
+  function waTempat(l) { return [l.taman, kanonKawasan(l.kawasan)].filter(Boolean).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(', '); }
+  function waRumah(l) { var j = String(l.jenis || 'Rumah').trim(); return /^rumah/i.test(j) ? j : 'Rumah ' + j; }
+  function waHargaTeks(l) {
+    var h = Number(l.harga) || 0, gaya = waHarga[l.id] || 'penuh';
+    if (!h) return null;
+    var kk = h >= 1e6 ? (h / 1e6).toFixed(2).replace(/\.?0+$/, '') + ' juta' : Math.round(h / 1000) + 'K';
+    if (gaya === 'sorok') return { besar: 'RM' + (h >= 1e6 ? Math.floor(h / 1e6) + '.x juta' : String(Math.round(h / 1000)).charAt(0) + 'xxK'), kecil: 'WhatsApp untuk harga penuh' };
+    if (gaya === 'ansuran') {
+      var bulan = h * 0.9 * (0.042 / 12) / (1 - Math.pow(1 + 0.042 / 12, -420));
+      return { besar: '±RM' + Math.round(bulan).toLocaleString('en-MY') + '/bulan', kecil: 'Harga RM' + kk + ' · anggaran 90%, 35 thn, 4.2%' };
+    }
+    return { besar: 'RM' + kk, kecil: null };
+  }
+  function waText(l) {
+    var rumah = waRumah(l), tempat = waTempat(l), link = waUrl(l).replace(/^https:\/\//, '');
+    if (l.status === 'terjual') {
+      return ['✅ SOLD – ' + rumah + ' di ' + tempat, '', 'Alhamdulillah, satu lagi rumah selamat dijual.', '',
+        'Ada rumah nak jual area ' + (kanonKawasan(l.kawasan) || 'anda') + '? Reply status ni, saya bantu sampai serah kunci 🤝'].join('\n');
+    }
+    var has = function (v) { return v != null && String(v).trim() !== ''; };
+    var spek = [];
+    if (has(l.bilik)) spek.push(l.bilik + ' bilik');
+    if (has(l.bilik_air)) spek.push(l.bilik_air + ' bilik air');
+    if (has(l.keluasan_kps)) spek.push(Number(l.keluasan_kps).toLocaleString('en-MY') + ' kps');
+    var ciri = fbCiri(l).slice(0, 2), h = waHargaTeks(l);
+    var t = ['🏡 ' + rumah + ' di ' + tempat + ' untuk dijual'];
+    if (spek.length) t.push(spek.join(' · '));
+    ciri.forEach(function (c) { t.push('✔️ ' + c); });
+    if (h) t.push('💰 ' + h.besar + (h.kecil && (waHarga[l.id] === 'ansuran') ? ' (' + h.kecil.replace(/ · .*/, '') + ')' : ''));
+    t.push('', 'Gambar penuh & detail 👇', link, '', 'Reply status ni kalau nak tanya 😊');
+    return t.join('\n');
+  }
+  function waLoadImg(url) {
+    if (waImgCache[url]) return waImgCache[url];
+    var viaImg = function (src, cors) {
+      return new Promise(function (ok, no) {
+        var im = new Image(); if (cors) im.crossOrigin = 'anonymous';
+        im.onload = function () { ok(im); }; im.onerror = function () { no(new Error('gambar gagal dimuat')); }; im.src = src;
+      });
+    };
+    // fetch → blob (elak kanvas "tainted"); jika gagal, cuba <img crossorigin>.
+    var p = fetch(url, { mode: 'cors' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
+      .then(function (b) { return viaImg(URL.createObjectURL(b), false); })
+      .catch(function () { return viaImg(url, true); });
+    p.catch(function () { delete waImgCache[url]; });
+    waImgCache[url] = p;
+    return p;
+  }
+  function waCover(c, im, x, y, w, h) {
+    var iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, s = Math.max(w / iw, h / ih);
+    var sw = w / s, sh = h / s;
+    c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+    c.drawImage(im, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h); c.restore();
+  }
+  function waWrap(c, teks, maxW, maxBaris) {
+    var kata = String(teks).split(/\s+/), baris = [], cur = '';
+    kata.forEach(function (k) { var cuba = cur ? cur + ' ' + k : k; if (c.measureText(cuba).width <= maxW || !cur) cur = cuba; else { baris.push(cur); cur = k; } });
+    if (cur) baris.push(cur);
+    if (baris.length > maxBaris) { baris = baris.slice(0, maxBaris); var b = baris[maxBaris - 1]; while (c.measureText(b + '…').width > maxW && b.length > 1) b = b.slice(0, -1); baris[maxBaris - 1] = b.replace(/\s+$/, '') + '…'; }
+    return baris;
+  }
+  function waPill(c, x, y, teks, bg, fg, font) {
+    c.font = font; var w = c.measureText(teks).width + 56, h = 76;
+    c.fillStyle = bg; c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, 38); else c.rect(x, y, w, h); c.fill();
+    c.fillStyle = fg; c.textBaseline = 'middle'; c.fillText(teks, x + 28, y + h / 2 + 2); c.textBaseline = 'alphabetic';
+    return w;
+  }
+  async function waLukis(l) {
+    var token = ++waToken, cv = $('wa-canvas'), c = cv.getContext('2d'), W = 1080, H = 1920;
+    waFail = null; $('wa-busy').hidden = false; $('wa-busy').textContent = 'Menjana…';
+    try { await Promise.all(['800 64px Manrope', '700 40px Manrope', '600 36px Inter', '500 30px Inter'].map(function (f) { return document.fonts ? document.fonts.load(f) : null; })); } catch (e) {}
+    var semua = fbGambarSemua(l), utama = semua.indexOf(waUtama[l.id]) >= 0 ? waUtama[l.id] : semua[0];
+    var urut = utama ? [utama].concat(semua.filter(function (u) { return u !== utama; })).slice(0, 3) : [];
+    var imgs = await Promise.all(urut.map(function (u) { return waLoadImg(u).catch(function () { return null; }); }));
+    var avatar = await waLoadImg('/img/zack-ahmad.jpg').catch(function () { return null; });
+    if (token !== waToken) return;
+    var gagal = urut.length && !imgs[0];
+    var thumbs = imgs.slice(1).filter(Boolean).length === 2;
+    var H1 = thumbs ? 1120 : 1400, P = thumbs ? H1 + 268 : H1;
+    c.fillStyle = '#13203A'; c.fillRect(0, 0, W, H);
+    if (imgs[0]) waCover(c, imgs[0], 0, 0, W, H1); else { c.fillStyle = '#2A3956'; c.fillRect(0, 0, W, H1); }
+    if (thumbs) { c.fillStyle = '#13203A'; c.fillRect(0, H1, W, 268); waCover(c, imgs[1], 0, H1 + 8, 536, 260); waCover(c, imgs[2], 544, H1 + 8, 536, 260); }
+    // gradien atas (ruang bar status WhatsApp) & bawah (tajuk)
+    var g1 = c.createLinearGradient(0, 0, 0, 300); g1.addColorStop(0, 'rgba(0,0,0,.45)'); g1.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g1; c.fillRect(0, 0, W, 300);
+    var g2 = c.createLinearGradient(0, H1 - 520, 0, H1); g2.addColorStop(0, 'rgba(19,32,58,0)'); g2.addColorStop(.55, 'rgba(19,32,58,.78)'); g2.addColorStop(1, 'rgba(19,32,58,.96)');
+    c.fillStyle = g2; c.fillRect(0, H1 - 520, W, 520);
+    var terjual = l.status === 'terjual';
+    waPill(c, 56, 190, terjual ? '✓ TERJUAL' : 'DIJUAL', terjual ? '#1F8A4C' : '#D9B26A', terjual ? '#fff' : '#13203A', '800 38px Manrope');
+    // tajuk + lokasi (dari bawah ke atas)
+    c.font = '800 66px Manrope'; var tajuk = waWrap(c, waRumah(l) + (l.taman ? ' ' + l.taman : ''), W - 112, 2);
+    c.font = '600 38px Inter'; var lokasi = waWrap(c, '📍 ' + [kanonKawasan(l.kawasan), l.negeri].filter(Boolean).join(', '), W - 112, 1)[0];
+    var y = H1 - 56; c.fillStyle = '#D9B26A'; c.fillText(lokasi, 56, y);
+    y -= 64; c.font = '800 66px Manrope'; c.fillStyle = '#fff';
+    for (var i = tajuk.length - 1; i >= 0; i--) { c.fillText(tajuk[i], 56, y); y -= 78; }
+    // panel bawah: spesifikasi, harga, identiti Zack
+    var has = function (v) { return v != null && String(v).trim() !== ''; };
+    var spek = [];
+    if (has(l.bilik)) spek.push(l.bilik + ' bilik'); if (has(l.bilik_air)) spek.push(l.bilik_air + ' bilik air');
+    if (has(l.keluasan_kps)) spek.push(Number(l.keluasan_kps).toLocaleString('en-MY') + ' kps');
+    if (/freehold|bebas/i.test(l.pegangan || '')) spek.push('Freehold'); else if (/leasehold|pajak/i.test(l.pegangan || '')) spek.push('Leasehold');
+    var py = P + 70;
+    if (spek.length) { c.font = '600 36px Inter'; c.fillStyle = '#E7EAF1'; c.fillText(waWrap(c, spek.join('  ·  '), W - 112, 1)[0], 56, py); py += 30; }
+    var h = terjual ? { besar: 'Alhamdulillah, SOLD', kecil: null } : waHargaTeks(l);
+    if (h) {
+      py += 96; c.font = '800 ' + (h.besar.length > 14 ? 82 : 104) + 'px Manrope'; c.fillStyle = '#D9B26A'; c.fillText(h.besar, 56, py);
+      if (h.kecil) { py += 50; c.font = '500 30px Inter'; c.fillStyle = '#B9C2D3'; c.fillText(h.kecil, 56, py); }
+    }
+    var fy = H - 196;
+    c.strokeStyle = 'rgba(217,178,106,.35)'; c.lineWidth = 2; c.beginPath(); c.moveTo(56, fy - 34); c.lineTo(W - 56, fy - 34); c.stroke();
+    var tx = 56;
+    if (avatar) { c.save(); c.beginPath(); c.arc(56 + 52, fy + 52, 52, 0, Math.PI * 2); c.clip(); waCover(c, avatar, 56, fy, 104, 104); c.restore(); tx = 56 + 104 + 28; }
+    c.font = '700 40px Manrope'; c.fillStyle = '#F6F3EC'; c.fillText('Zack Ahmad · REN 36121', tx, fy + 46);
+    c.font = '500 30px Inter'; c.fillStyle = '#B9C2D3'; c.fillText('300+ unit terjual · zackahmad.my', tx, fy + 92);
+    try {
+      var blob = await new Promise(function (ok, no) { cv.toBlob(function (b) { b ? ok(b) : no(new Error('kosong')); }, 'image/jpeg', 0.9); });
+      if (token !== waToken) return;
+      waFail = new File([blob], 'status-' + slugify(waRumah(l) + ' ' + (l.taman || '') + ' ' + l.id) + '.jpg', { type: 'image/jpeg' });
+      $('wa-busy').hidden = !gagal;
+      if (gagal) $('wa-busy').textContent = 'Gambar listing gagal dimuat';
+    } catch (e) {
+      $('wa-busy').hidden = false; $('wa-busy').textContent = 'Tidak dapat jana (gambar disekat CORS)';
+    }
+  }
+  function waHargaChips(l) {
+    var g = waHarga[l.id] || 'penuh', ada = Number(l.harga) > 0 && l.status !== 'terjual';
+    $('wa-harga').hidden = !ada;
+    $('wa-harga').querySelectorAll('button').forEach(function (b) {
+      var on = b.getAttribute('data-h') === g;
+      b.style.background = on ? '#1DA851' : '#fff'; b.style.color = on ? '#fff' : '#13203A'; b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function waGambarChips(l) {
+    var semua = fbGambarSemua(l), utama = semua.indexOf(waUtama[l.id]) >= 0 ? waUtama[l.id] : semua[0];
+    $('wa-gambar').innerHTML = semua.slice(0, 12).map(function (u) {
+      var on = u === utama;
+      return '<button type="button" data-u="' + esc(u) + '" aria-pressed="' + on + '" style="padding:0;border:' + (on ? '3px solid #1DA851' : '1px solid #CFC7B5') + ';border-radius:8px;overflow:hidden;width:52px;height:52px;background:#E9E4D8">' +
+        '<img src="' + esc(u) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></button>';
+    }).join('') || '<small>Tiada gambar – story akan guna latar biru sahaja.</small>';
+  }
+  function renderWa(l) {
+    setTimeout(function () { renderSiar(l); }, 0);
+    var ok = l.status === 'dijual' || l.status === 'terjual';
+    $('wa-box').hidden = !ok;
+    if (!ok) return;
+    waHargaChips(l); waGambarChips(l);
+    if (!waEdited[l.id]) $('wa-text').value = waText(l);
+    var t = waBila(l);
+    $('wa-st').textContent = t ? 'Dikongsi ' + new Date(t).toLocaleString('ms-MY', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'Belum dikongsi';
+    $('wa-st').style.color = t ? '#1F6B3A' : '#8A6420';
+    waLukis(l);
+  }
+  $('wa-text').addEventListener('input', function () { var l = sel(); if (l) waEdited[l.id] = true; });
+  $('wa-harga').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-h]'), l = sel(); if (!b || !l) return;
+    waHarga[l.id] = b.getAttribute('data-h'); waHargaChips(l);
+    if (!waEdited[l.id]) $('wa-text').value = waText(l);
+    waLukis(l);
+  });
+  $('wa-gambar').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-u]'), l = sel(); if (!b || !l) return;
+    waUtama[l.id] = b.getAttribute('data-u'); waGambarChips(l); waLukis(l);
+  });
+  $('wa-regen').addEventListener('click', function () { var l = sel(); if (!l) return; waEdited[l.id] = false; $('wa-text').value = waText(l); waLukis(l); });
+  $('wa-copy').addEventListener('click', function () { copyText($('wa-text').value, 'Kapsyen'); });
+  function waMuatTurun(f) {
+    var a = document.createElement('a'), u = URL.createObjectURL(f);
+    a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+  }
+  $('wa-save').addEventListener('click', function () { if (!waFail) return toast('Gambar belum siap dijana. Cuba lagi sebentar.', true); waMuatTurun(waFail); });
+  $('wa-share').addEventListener('click', function () {
+    var l = sel(); if (!l) return;
+    if (!waFail) return toast('Gambar belum siap dijana. Tunggu sebentar dan tekan sekali lagi.', true);
+    // Tiada "await" sebelum navigator.share – Safari perlukan sentuhan pengguna yang masih aktif.
+    var data = { files: [waFail] };
+    if (!(navigator.canShare && navigator.canShare(data))) {
+      waMuatTurun(waFail);
+      return toast('Peranti ini tidak menyokong kongsi gambar terus. Gambar dimuat turun – buka WhatsApp › Status › pilih gambar ini.', true);
+    }
+    navigator.share(data).then(function () {
+      try { localStorage.setItem('za_wa_st_' + l.id, new Date().toISOString()); } catch (e) {}
+      renderWa(l); toast('Dikongsi ✓ Jangan lupa tampal kapsyen di WhatsApp sebelum hantar.');
+    }).catch(function (e) { if (e && e.name !== 'AbortError') toast('Gagal kongsi: ' + (e.message || e), true); });
   });
 
   /* ---------- Threads (gaya Zack: hook + kelebihan unik + 📍 lokasi + harga; pautan di balasan 2/2) ---------- */
@@ -1519,7 +1744,7 @@ button{cursor:pointer}
   function pct(a, b) { return b ? Math.round(a / b * 1000) / 10 : 0; }
   function dur(sec) { sec = Math.round(Number(sec) || 0); return sec >= 60 ? Math.floor(sec / 60) + 'm ' + (sec % 60) + 's' : sec + 's'; }
   function tile(v, label, sub) { return '<div class="perf-t"><b>' + v + '</b><span>' + label + '</span>' + (sub || '') + '</div>'; }
-  var SUMBER_NAMA = { gbp: 'Google Business', google: 'Google', carian_lain: 'Bing/lain', telegram: 'Telegram', whatsapp: 'WhatsApp', facebook: 'Facebook/IG', threads: 'Threads', tiktok: 'TikTok', ai: 'ChatGPT/AI', dalaman: 'Dalam laman', terus: 'Terus', lain: 'Lain-lain' };
+  var SUMBER_NAMA = { gbp: 'Google Business', google: 'Google', carian_lain: 'Bing/lain', telegram: 'Telegram', whatsapp: 'WhatsApp', facebook: 'Facebook/IG', threads: 'Threads', wa_status: 'WhatsApp Status', tiktok: 'TikTok', ai: 'ChatGPT/AI', dalaman: 'Dalam laman', terus: 'Terus', lain: 'Lain-lain' };
   function kelengkapan(l) {
     var g = Array.isArray(l.gambar) ? l.gambar : [], tanpaKap = g.filter(function (x) { return !(x && x.kapsyen && String(x.kapsyen).trim()); }).length;
     var kw = state.kw[slugify(l.kawasan || '')];
