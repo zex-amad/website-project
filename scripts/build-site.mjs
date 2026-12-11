@@ -122,6 +122,22 @@ async function write(rel, content) {
   await fs.writeFile(file, content);
 }
 
+// Poster Zack untuk halaman kawasan / taman: satu fail induk (data/poster/, tidak diterbitkan terus),
+// disalin semasa bina sebagai /img/perunding-hartanah-{slug}.jpg. Halaman baharu dapat poster sendiri secara automatik.
+// Untuk tukar poster: ganti data/poster/perunding-hartanah.jpg sahaja.
+const POSTER_INDUK = path.join(ROOT, "data", "poster", "perunding-hartanah.jpg");
+const POSTER_W = 864, POSTER_H = 1152;
+const posterSiap = new Set();
+async function posterUntuk(nama) {
+  const rel = `img/perunding-hartanah-${slugify(nama)}.jpg`;
+  if (!posterSiap.has(rel)) {
+    await fs.mkdir(path.join(OUT, "img"), { recursive: true });
+    await fs.copyFile(POSTER_INDUK, path.join(OUT, rel));
+    posterSiap.add(rel);
+  }
+  return "/" + rel;
+}
+
 async function copyDir(src, dst) {
   await fs.mkdir(dst, { recursive: true });
   for (const entry of await fs.readdir(src, { withFileTypes: true })) {
@@ -290,7 +306,7 @@ table{border-collapse:collapse;font-size:15px;width:100%;max-width:560px}th,td{t
 .band-in{display:flex;flex-direction:column;gap:22px}
 .g-hero{display:flex;flex-wrap:wrap;gap:40px;align-items:center;padding-bottom:16px}.g-hero-text{flex:1.5 1 480px;min-width:0;display:flex;flex-direction:column;gap:16px}
 .g-h1{font-weight:800;font-size:clamp(32px,4.6vw,56px);line-height:1.08}
-.g-photo{flex:1 1 260px;max-width:360px;aspect-ratio:4/5;border-radius:24px;overflow:hidden;background:#fff}.g-photo img{width:100%;height:100%;object-fit:cover;object-position:center top}
+.g-photo{flex:1 1 260px;max-width:360px;aspect-ratio:3/4;border-radius:24px;overflow:hidden;background:var(--navy)}.g-photo img{width:100%;height:100%;object-fit:cover;object-position:center}
 .row-btns{display:flex;flex-wrap:wrap;gap:12px}
 .g-h2{font-weight:800;font-size:clamp(26px,3.4vw,40px);line-height:1.15}
 .g-p{font-size:17px;line-height:1.75;color:var(--ink);max-width:820px}
@@ -637,7 +653,7 @@ function areaChips(dijual) {
 }
 
 /* ---------------- area guide page ---------------- */
-function guidePage(g, href, d, t) {
+function guidePage(g, href, d, t, poster = "/img/zack-ahmad.jpg") {
   const crumbs = [["Utama", "/"], ["Rumah Dijual", "/rumah-dijual/"], [g.negeri, "/rumah-dijual/"], ...indukCrumb(g.kawasan, g.negeri), [g.kawasan, href]];
   const ul = (xs) => `<ul class="near">${(xs || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
   const band = (inner, cls = "") => `<section class="band ${cls}"><div class="wrap band-in">${inner}</div></section>`;
@@ -658,7 +674,7 @@ ${crumbHtml(crumbs).replace('class="crumb"', 'class="crumb" style="color:var(--m
 <div class="chips">${(g.sorotan || []).map((x) => `<span class="chip" style="background:transparent;color:var(--cream);border-color:var(--line)">${esc(x)}</span>`).join("")}</div>
 <span class="meta" style="color:var(--muted-2)">${updated ? `Dikemas kini <time datetime="${esc(g.dikemaskini)}">${updated}</time> · ` : ""}Oleh <a href="/" style="color:var(--muted-2)">Zack Ahmad (Zakaria Ahmad)</a>, REN 36121</span>
 </div>
-<div class="g-photo"><img src="/img/zack-ahmad.jpg" alt="Zack Ahmad, perunding hartanah berdaftar ${esc(g.kawasan)}" width="360" height="450" fetchpriority="high"></div>
+<div class="g-photo"><img src="${esc(poster)}" alt="Poster Zack Ahmad (Zakaria Ahmad), perunding hartanah berdaftar ${esc(g.kawasan)}, REN 36121, Legacy Real Property Sdn Bhd. Khidmat jual, beli dan sewa, semak nilai pasaran percuma, lebih 300 hartanah terjual. WhatsApp 019-607 1970" width="${POSTER_W}" height="${POSTER_H}" fetchpriority="high"></div>
 </div></section>`;
 
   const m = g.matlamat;
@@ -722,7 +738,7 @@ ${g.pembeli ? `<div class="nota" style="margin-top:8px"><div><h2>Untuk pembeli</
     ...(g.faq && g.faq.length ? [{ "@type": "FAQPage", mainEntity: g.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] : []),
   ] };
   const desc = g.ringkasan.length > 158 ? g.ringkasan.slice(0, 155).replace(/\s+\S*$/, "") + "…" : g.ringkasan;
-  return page({ title: g.tajuk_seo || `Rumah Untuk Dijual di ${g.kawasan} | Zack Ahmad`, desc, canonical: href, jsonld, body });
+  return page({ title: g.tajuk_seo || `Rumah Untuk Dijual di ${g.kawasan} | Zack Ahmad`, desc, canonical: href, image: SITE + poster, jsonld, body });
 }
 
 /* ---------------- articles (panduan) ---------------- */
@@ -1134,7 +1150,7 @@ async function main() {
       if (kw.dikemaskini && String(kw.dikemaskini).slice(0, 10) > String(guide.dikemaskini || "")) guide.dikemaskini = String(kw.dikemaskini).slice(0, 10);
     }
     if (guide) {
-      await write(path.join(href, "index.html"), guidePage(guide, href, d, t));
+      await write(path.join(href, "index.html"), guidePage(guide, href, d, t, await posterUntuk(guide.kawasan)));
       urls.push({ loc: href, lastmod: guide.dikemaskini, pri: "0.8" });
       changed.areas.add(href);
       continue;
