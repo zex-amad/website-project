@@ -461,8 +461,12 @@ button{cursor:pointer}
               <button type="button" class="btn" data-h="sorok" style="min-height:34px;padding:4px 12px;font-size:13px;border:1px solid #CFC7B5">Sorok (4xxK)</button>
               <button type="button" class="btn" data-h="ansuran" style="min-height:34px;padding:4px 12px;font-size:13px;border:1px solid #CFC7B5">Bulanan</button>
             </div>
-            <span style="font-size:13px;font-weight:600">Gambar utama <span style="font-weight:400;color:var(--ink-muted)">(tekan untuk tukar)</span></span>
+            <span style="font-size:13px;font-weight:600">Gambar story <span style="font-weight:400;color:var(--ink-muted)">(maksimum 5 · <span id="wa-kira">0</span> dipilih)</span></span>
             <div id="wa-gambar" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn btn-line" id="wa-gambar-5" style="min-height:32px;padding:4px 10px;font-size:12px">5 gambar pertama</button>
+            </div>
+            <small>1 = gambar besar, 2–5 = gambar kecil di bawahnya. Tekan gambar bernombor untuk buang, tekan gambar lain untuk tambah.</small>
           </div>
         </div>
         <small><strong>Kapsyen status</strong> (WhatsApp tidak bawa teks bersama gambar – salin dahulu, kemudian tampal di ruang kapsyen):</small>
@@ -1194,7 +1198,7 @@ button{cursor:pointer}
 
   /* ---------- WhatsApp Status (kongsi manual melalui share sheet iPad – tiada API tidak rasmi, tiada risiko sekatan) ---------- */
   // Gambar story 1080×1920 dilukis di <canvas> dari gambar listing; kapsyen ada pautan /wsts/lid… (sumber "wa_status").
-  var waHarga = {}, waEdited = {}, waUtama = {}, waFail = null, waToken = 0, waImgCache = {};
+  var waHarga = {}, waEdited = {}, waPilih = {}, waFail = null, waToken = 0, waImgCache = {};
   function waUrl(l) { return shortUrl(l, 'wsts'); }
   function waBila(l) { try { return localStorage.getItem('za_wa_st_' + l.id); } catch (e) { return null; } }
   function waTempat(l) { return [l.taman, kanonKawasan(l.kawasan)].filter(Boolean).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(', '); }
@@ -1268,17 +1272,20 @@ button{cursor:pointer}
     var token = ++waToken, cv = $('wa-canvas'), c = cv.getContext('2d'), W = 1080, H = 1920;
     waFail = null; $('wa-busy').hidden = false; $('wa-busy').textContent = 'Menjana…';
     try { await Promise.all(['800 64px Manrope', '700 40px Manrope', '600 36px Inter', '500 30px Inter'].map(function (f) { return document.fonts ? document.fonts.load(f) : null; })); } catch (e) {}
-    var semua = fbGambarSemua(l), utama = semua.indexOf(waUtama[l.id]) >= 0 ? waUtama[l.id] : semua[0];
-    var urut = utama ? [utama].concat(semua.filter(function (u) { return u !== utama; })).slice(0, 3) : [];
+    var urut = waGambarPilih(l);
     var imgs = await Promise.all(urut.map(function (u) { return waLoadImg(u).catch(function () { return null; }); }));
     var avatar = await waLoadImg('/img/zack-ahmad.jpg').catch(function () { return null; });
     if (token !== waToken) return;
     var gagal = urut.length && !imgs[0];
-    var thumbs = imgs.slice(1).filter(Boolean).length === 2;
+    var kecil = imgs.slice(1).filter(Boolean), thumbs = kecil.length >= 2;
     var H1 = thumbs ? 1120 : 1400, P = thumbs ? H1 + 268 : H1;
     c.fillStyle = '#13203A'; c.fillRect(0, 0, W, H);
     if (imgs[0]) waCover(c, imgs[0], 0, 0, W, H1); else { c.fillStyle = '#2A3956'; c.fillRect(0, 0, W, H1); }
-    if (thumbs) { c.fillStyle = '#13203A'; c.fillRect(0, H1, W, 268); waCover(c, imgs[1], 0, H1 + 8, 536, 260); waCover(c, imgs[2], 544, H1 + 8, 536, 260); }
+    if (thumbs) {
+      c.fillStyle = '#13203A'; c.fillRect(0, H1, W, 268);
+      var tw = (W - 8 * (kecil.length - 1)) / kecil.length;
+      kecil.forEach(function (im, i) { waCover(c, im, Math.round(i * (tw + 8)), H1 + 8, Math.round(tw), 260); });
+    }
     // gradien atas (ruang bar status WhatsApp) & bawah (tajuk)
     var g1 = c.createLinearGradient(0, 0, 0, 300); g1.addColorStop(0, 'rgba(0,0,0,.45)'); g1.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g1; c.fillRect(0, 0, W, 300);
     var g2 = c.createLinearGradient(0, H1 - 520, 0, H1); g2.addColorStop(0, 'rgba(19,32,58,0)'); g2.addColorStop(.55, 'rgba(19,32,58,.78)'); g2.addColorStop(1, 'rgba(19,32,58,.96)');
@@ -1328,12 +1335,19 @@ button{cursor:pointer}
       b.style.background = on ? '#1DA851' : '#fff'; b.style.color = on ? '#fff' : '#13203A'; b.setAttribute('aria-pressed', String(on));
     });
   }
+  // Sehingga 5 gambar (1 besar + 4 kecil), ikut susunan pilihan; lalai = 5 gambar pertama listing.
+  function waGambarPilih(l) {
+    var semua = fbGambarSemua(l), p = waPilih[l.id];
+    return Array.isArray(p) ? p.filter(function (u) { return semua.indexOf(u) >= 0; }).slice(0, 5) : semua.slice(0, 5);
+  }
   function waGambarChips(l) {
-    var semua = fbGambarSemua(l), utama = semua.indexOf(waUtama[l.id]) >= 0 ? waUtama[l.id] : semua[0];
-    $('wa-gambar').innerHTML = semua.slice(0, 12).map(function (u) {
-      var on = u === utama;
-      return '<button type="button" data-u="' + esc(u) + '" aria-pressed="' + on + '" style="padding:0;border:' + (on ? '3px solid #1DA851' : '1px solid #CFC7B5') + ';border-radius:8px;overflow:hidden;width:52px;height:52px;background:#E9E4D8">' +
-        '<img src="' + esc(u) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></button>';
+    var semua = fbGambarSemua(l), pilih = waGambarPilih(l);
+    $('wa-kira').textContent = pilih.length;
+    $('wa-gambar').innerHTML = semua.slice(0, 20).map(function (u) {
+      var n = pilih.indexOf(u) + 1;
+      return '<button type="button" data-u="' + esc(u) + '" aria-pressed="' + (n > 0) + '" style="position:relative;padding:0;border:' + (n ? '3px solid #1DA851' : '1px solid #CFC7B5') + ';border-radius:8px;overflow:hidden;width:52px;height:52px;background:#E9E4D8' + (n ? '' : ';opacity:.6') + '">' +
+        '<img src="' + esc(u) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">' +
+        (n ? '<span style="position:absolute;top:2px;left:2px;min-width:18px;height:18px;border-radius:9px;background:#1DA851;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">' + n + '</span>' : '') + '</button>';
     }).join('') || '<small>Tiada gambar – story akan guna latar biru sahaja.</small>';
   }
   function renderWa(l) {
@@ -1357,8 +1371,13 @@ button{cursor:pointer}
   });
   $('wa-gambar').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-u]'), l = sel(); if (!b || !l) return;
-    waUtama[l.id] = b.getAttribute('data-u'); waGambarChips(l); waLukis(l);
+    var u = b.getAttribute('data-u'), p = waGambarPilih(l).slice(), i = p.indexOf(u);
+    if (i >= 0) { if (p.length === 1) return toast('Sekurang-kurangnya 1 gambar diperlukan.', true); p.splice(i, 1); }
+    else if (p.length >= 5) return toast('Maksimum 5 gambar. Tekan gambar bernombor untuk buang dahulu.', true);
+    else p.push(u);
+    waPilih[l.id] = p; waGambarChips(l); waLukis(l);
   });
+  $('wa-gambar-5').addEventListener('click', function () { var l = sel(); if (!l) return; delete waPilih[l.id]; waGambarChips(l); waLukis(l); });
   $('wa-regen').addEventListener('click', function () { var l = sel(); if (!l) return; waEdited[l.id] = false; $('wa-text').value = waText(l); waLukis(l); });
   $('wa-copy').addEventListener('click', function () { copyText($('wa-text').value, 'Kapsyen'); });
   function waMuatTurun(f) {
