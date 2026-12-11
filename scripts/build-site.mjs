@@ -38,7 +38,7 @@ const listingPath = (l) => `/hartanah/${slugFor(l)}/`;
 const areaPath = (kawasan, negeri) => `/rumah-dijual/${slugify(negeri || "Selangor")}/${slugify(kawasan)}/`;
 // Saluran pautan pendek: /<kod>/lid<id>/ (laman listing + UTM) dan /<kod>/lid<id>/wa/ (WhatsApp terus, dikesan).
 // Tambah saluran baru di sini dengan corak yang sama, contoh: tktk: ["tiktok", "TikTok"].
-const SALURAN = { thrds: ["threads", "Threads"], fcbk: ["facebook", "Facebook"], ggl: ["gbp", "Google"], wsts: ["wa_status", "WhatsApp Status"] };
+const SALURAN = { thrds: ["threads", "Threads"], fcbk: ["facebook", "Facebook"], ggl: ["gbp", "Google"], wsts: ["wa_status", "WhatsApp Status"], tgst: ["tg_story", "Telegram Story"] };
 // Skrip kecil: rekod klik WhatsApp (tanpa cookie; ID pelawat rawak sama seperti tracker listing), kemudian buka WhatsApp.
 // id/src/wa boleh jadi nilai tetap (rentetan JSON) atau ungkapan JS (untuk halaman 404).
 const waTrack = (id, src, wa, js = false) => {

@@ -118,7 +118,7 @@ button{cursor:pointer}
 .ph-wrap input{font-size:11px;padding:4px 6px;border:1px solid var(--input);border-radius:6px;width:96px;min-height:28px}
 .chk{background:var(--cream);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:14px}
 /* Saluran siaran: warna berbeza supaya mudah dibezakan */
-.ch-tg{--ch:#229ED9;--ch-bg:#EAF6FC}.ch-gbp{--ch:#188038;--ch-bg:#E8F4EC}.ch-fb{--ch:#1877F2;--ch-bg:#EAF1FE}.ch-th{--ch:#111111;--ch-bg:#F0F0F0}.ch-wa{--ch:#1DA851;--ch-bg:#E9F8EF}
+.ch-tg{--ch:#229ED9;--ch-bg:#EAF6FC}.ch-gbp{--ch:#188038;--ch-bg:#E8F4EC}.ch-fb{--ch:#1877F2;--ch-bg:#EAF1FE}.ch-th{--ch:#111111;--ch-bg:#F0F0F0}.ch-wa{--ch:#1DA851;--ch-bg:#E9F8EF}.ch-tgs{--ch:#229ED9;--ch-bg:#EAF6FC}
 .chk.ch{background:var(--ch-bg);border-left:5px solid var(--ch);scroll-margin-top:80px}
 .ch-badge{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--ch)}
 .ch-ic{width:24px;height:24px;border-radius:7px;background:var(--ch);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:0 0 auto}
@@ -478,6 +478,50 @@ button{cursor:pointer}
           <button type="button" class="btn btn-line" id="wa-regen" style="min-height:40px;padding:8px 16px;font-size:14px">↻ Jana semula</button>
         </div>
         <small>Langkah: (1) Salin kapsyen → (2) Kongsi → pilih <b>WhatsApp</b> → pilih <b>Status Saya</b> → tekan lama ruang kapsyen › Tampal → Hantar. Pautan dalam kapsyen (/wsts/lid…) dikesan sebagai sumber "WhatsApp Status" dalam Prestasi listing.</small>
+      </div>
+
+      <div class="chk ch ch-tgs" id="tgs-box" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="ch-badge"><span class="ch-ic" aria-hidden="true">✈</span>Telegram Story</span>
+          <span id="tgs-st" style="font-size:12px;font-weight:600;color:#8A6420;background:#fff;border:1px solid #D9B26A;border-radius:999px;padding:3px 10px">Belum dihantar</span>
+        </div>
+        <small>Guna gambar yang sama seperti WhatsApp Status (tukar gambar &amp; harga di kotak WhatsApp Status di atas), dengan pil "🔗 Detail penuh" yang boleh ditekan dalam story.</small>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start">
+          <canvas id="tgs-canvas" width="1080" height="1920" style="width:108px;height:192px;border-radius:10px;border:1px solid #CFC7B5;background:#E9E4D8;display:block;flex:none"></canvas>
+          <div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:8px">
+            <label style="font-size:13px;font-weight:600">Tempoh story
+              <select id="tgs-tempoh" style="margin-left:6px;font-size:14px;padding:6px 8px;border:1px solid #CFC7B5;border-radius:8px;background:#fff">
+                <option value="6">6 jam</option><option value="12">12 jam</option><option value="24" selected>24 jam</option><option value="48">48 jam</option>
+              </select>
+            </label>
+            <small id="tgs-sambung" style="font-weight:600"></small>
+          </div>
+        </div>
+        <small><strong>Kapsyen story</strong></small>
+        <textarea id="tgs-text" rows="6" style="width:100%;font:14px/1.45 inherit;padding:10px;border:1px solid #d8d2c4;border-radius:10px;background:#fff;resize:vertical"></textarea>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button type="button" class="btn" id="tgs-post" style="min-height:40px;padding:8px 16px;font-size:14px;background:#229ED9;color:#fff;border:0">Hantar ke Telegram Story (auto)</button>
+          <button type="button" class="btn btn-line" id="tgs-semak" style="min-height:36px;padding:6px 14px;font-size:13px">Semak sambungan</button>
+          <button type="button" class="btn btn-line" id="tgs-sambung-btn" hidden style="min-height:36px;padding:6px 14px;font-size:13px">Sambung webhook (sekali sahaja)</button>
+        </div>
+        <span style="font-size:13px;font-weight:600;color:var(--ink-muted)">Cara manual (tanpa Premium)</span>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button type="button" class="btn btn-line" id="tgs-copy" style="min-height:36px;padding:6px 14px;font-size:13px">1. Salin kapsyen</button>
+          <button type="button" class="btn btn-line" id="tgs-save" style="min-height:36px;padding:6px 14px;font-size:13px">2. Simpan gambar ke Foto</button>
+          <button type="button" class="btn btn-line" id="tgs-done" style="min-height:36px;padding:6px 14px;font-size:13px">3. Tandakan sudah post</button>
+        </div>
+        <small>Manual: (1) Salin kapsyen → (2) Simpan gambar (pilih <b>Save Image</b>) → buka Telegram › Chats › tekan ikon kamera / "Add story" → pilih gambar → tampal kapsyen → Post. Pil 🔗 tidak boleh ditekan dalam story manual – pautan dalam kapsyen (/tgst/lid…) masih berfungsi.</small>
+        <details>
+          <summary style="font-size:13px;font-weight:600;cursor:pointer">Langkah sambungan auto (sekali sahaja, perlu Telegram Premium)</summary>
+          <ol style="font-size:13px;margin:8px 0 0;padding-left:20px;line-height:1.6">
+            <li>Supabase › SQL Editor: jalankan <code>011_telegram_story.sql</code>.</li>
+            <li>Supabase › Edge Functions: deploy <code>telegram-story</code> (Verify JWT dimatikan) dan deploy semula <code>telegram-masuk</code>.</li>
+            <li>Tekan <b>Semak sambungan</b> di atas, kemudian <b>Sambung webhook</b> jika diminta.</li>
+            <li>Telegram › @BotFather › bot anda › Bot Settings › <b>Business Mode</b> › Turn on.</li>
+            <li>Telegram (akaun Premium Zack) › Tetapan › <b>Telegram Business</b> › <b>Chatbots</b> › taip nama bot › hidupkan kebenaran <b>Manage stories</b>.</li>
+            <li>Tekan <b>Semak sambungan</b> sekali lagi – mesti tunjuk "Bot disambung ✓ · boleh post story".</li>
+          </ol>
+        </details>
       </div>
 
       <div class="actions">
@@ -852,6 +896,7 @@ button{cursor:pointer}
     renderFb(l);
     renderTh(l);
     renderWa(l);
+    renderTgs(l);
     renderSiar(l);
     renderPhotos(l);
   }
@@ -900,7 +945,8 @@ button{cursor:pointer}
     { k: 'gbp', nama: 'Google', ic: 'G', box: 'gbp-box', bila: function (l) { return l.status === 'terjual' ? l.gbp_terjual_dihantar_pada : l.gbp_dihantar_pada; } },
     { k: 'fb', nama: 'Facebook', ic: 'f', box: 'fb-box', bila: function (l) { return l.fb_dihantar_pada; } },
     { k: 'th', nama: 'Threads', ic: '@', box: 'th-box', bila: function (l) { return l.threads_dihantar_pada; } },
-    { k: 'wa', nama: 'WA Status', ic: '✆', box: 'wa-box', bila: function (l) { return waBila(l); } }
+    { k: 'wa', nama: 'WA Status', ic: '✆', box: 'wa-box', bila: function (l) { return waBila(l); } },
+    { k: 'tgs', nama: 'TG Story', ic: '✈', box: 'tgs-box', bila: function (l) { return tgsBila(l); } }
   ];
   function tarikhPendek(x) { return new Date(x).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short' }); }
   function siarDots(l) {
@@ -1270,7 +1316,7 @@ button{cursor:pointer}
   }
   async function waLukis(l) {
     var token = ++waToken, cv = $('wa-canvas'), c = cv.getContext('2d'), W = 1080, H = 1920;
-    waFail = null; $('wa-busy').hidden = false; $('wa-busy').textContent = 'Menjana…';
+    waFail = null; tgsFail = null; $('wa-busy').hidden = false; $('wa-busy').textContent = 'Menjana…';
     try { await Promise.all(['800 64px Manrope', '700 40px Manrope', '600 36px Inter', '500 30px Inter'].map(function (f) { return document.fonts ? document.fonts.load(f) : null; })); } catch (e) {}
     var urut = waGambarPilih(l);
     var imgs = await Promise.all(urut.map(function (u) { return waLoadImg(u).catch(function () { return null; }); }));
@@ -1322,6 +1368,7 @@ button{cursor:pointer}
       if (token !== waToken) return;
       waFail = new File([blob], 'status-' + slugify(waRumah(l) + ' ' + (l.taman || '') + ' ' + l.id) + '.jpg', { type: 'image/jpeg' });
       $('wa-busy').hidden = !gagal;
+      tgsSusun();
       if (gagal) $('wa-busy').textContent = 'Gambar listing gagal dimuat';
     } catch (e) {
       $('wa-busy').hidden = false; $('wa-busy').textContent = 'Tidak dapat jana (gambar disekat CORS)';
@@ -1399,6 +1446,117 @@ button{cursor:pointer}
       try { localStorage.setItem('za_wa_st_' + l.id, new Date().toISOString()); } catch (e) {}
       renderWa(l); toast('Dikongsi ✓ Jangan lupa tampal kapsyen di WhatsApp sebelum hantar.');
     }).catch(function (e) { if (e && e.name !== 'AbortError') toast('Gagal kongsi: ' + (e.message || e), true); });
+  });
+
+  /* ---------- Telegram Story (auto melalui bot Telegram Business + Premium, atau manual) ---------- */
+  // Gambar = kanvas WhatsApp Status + pil "🔗 Detail penuh" (kawasan pautan dalam story auto; kedudukan sama dengan KAWASAN_PAUTAN di telegram-story).
+  var tgsFail = null, tgsEdited = {};
+  function tgsBila(l) { if (l.telegram_story_pada) return l.telegram_story_pada; try { return localStorage.getItem('za_tgs_' + l.id); } catch (e) { return null; } }
+  function tgsText(l) {
+    var rumah = waRumah(l), tempat = waTempat(l), link = shortUrl(l, 'tgst').replace(/^https:\/\//, '');
+    if (l.status === 'terjual') {
+      return ['✅ SOLD – ' + rumah + ' di ' + tempat, 'Alhamdulillah, satu lagi rumah selamat dijual.', '',
+        'Ada rumah nak jual area ' + (kanonKawasan(l.kawasan) || 'anda') + '? Balas story ni 🤝'].join('\n');
+    }
+    var h = waHargaTeks(l), spek = [];
+    if (l.bilik != null && l.bilik !== '') spek.push(l.bilik + ' bilik');
+    if (l.bilik_air != null && l.bilik_air !== '') spek.push(l.bilik_air + ' bilik air');
+    if (l.keluasan_kps != null && l.keluasan_kps !== '') spek.push(Number(l.keluasan_kps).toLocaleString('en-MY') + ' kps');
+    var t = ['🏡 ' + rumah + ' di ' + tempat];
+    if (spek.length) t.push(spek.join(' · '));
+    if (h) t.push('💰 ' + h.besar);
+    t.push('', 'Tekan 🔗 atau buka: ' + link, 'Balas story ni kalau nak tanya 😊');
+    return t.join('\n');
+  }
+  function tgsSusun() {
+    var l = sel(), src = $('wa-canvas'), cv = $('tgs-canvas'), c = cv.getContext('2d');
+    tgsFail = null;
+    if (!l || !waFail) return;
+    c.drawImage(src, 0, 0);
+    // pil pautan: x 600–1024, y 180–256 (pusat 75.19%, 11.35%)
+    c.save(); c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 16;
+    c.fillStyle = '#229ED9'; c.beginPath(); if (c.roundRect) c.roundRect(600, 180, 424, 76, 38); else c.rect(600, 180, 424, 76); c.fill(); c.restore();
+    c.font = '800 36px Manrope'; c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('🔗 Detail penuh', 812, 220); c.textAlign = 'start'; c.textBaseline = 'alphabetic';
+    var idSusun = l.id;
+    cv.toBlob(function (b) {
+      if (!b || !sel() || sel().id !== idSusun) return;
+      tgsFail = new File([b], 'telegram-story-' + idSusun + '.jpg', { type: 'image/jpeg' });
+    }, 'image/jpeg', 0.9);
+  }
+  function tgsSambungTeks(o) {
+    var el = $('tgs-sambung');
+    if (!o) { el.textContent = ''; return; }
+    var s = o.sambungan, t;
+    if (!o.webhook_ok) t = '⚠️ Webhook belum terima sambungan business – tekan "Sambung webhook".';
+    else if (!o.business_mode) t = '⚠️ Business Mode bot ' + o.bot + ' belum dihidupkan di @BotFather.';
+    else if (!s) t = '⏳ Bot ' + o.bot + ' belum disambung di Telegram Business › Chatbots (perlu Premium).';
+    else if (!s.aktif) t = '⚠️ Sambungan bot diputuskan oleh ' + (s.nama || 'akaun') + '.';
+    else if (!s.boleh_story) t = '⚠️ Bot disambung tetapi kebenaran "Manage stories" belum dihidupkan.';
+    else t = '✅ Bot disambung ✓ · boleh post story (' + (s.nama || 'akaun Zack') + ')';
+    el.textContent = t; el.style.color = /^✅/.test(t) ? '#1F6B3A' : '#8A6420';
+    $('tgs-sambung-btn').hidden = !!o.webhook_ok;
+  }
+  async function tgsStatus(sambung) {
+    var r = await db.functions.invoke('telegram-story', { body: sambung ? { sambung: true } : { status: true } });
+    var out = r.data || {};
+    if (r.error || out.error) {
+      var why = await fnError(r, out);
+      if (/Failed to send|non-2xx|404/i.test(why)) why += ' (Function "telegram-story" belum di-deploy?)';
+      $('tgs-sambung').textContent = '⚠️ ' + why; $('tgs-sambung').style.color = '#A3261B';
+      return null;
+    }
+    if (out.webhook_dikemaskini) toast('Webhook dikemas kini ✓ Sekarang sambung bot di Telegram Business › Chatbots.');
+    tgsSambungTeks(out);
+    return out;
+  }
+  function renderTgs(l) {
+    setTimeout(function () { renderSiar(l); }, 0);
+    var ok = l.status === 'dijual' || l.status === 'terjual';
+    $('tgs-box').hidden = !ok;
+    if (!ok) return;
+    if (!tgsEdited[l.id]) $('tgs-text').value = tgsText(l);
+    var t = tgsBila(l);
+    $('tgs-st').textContent = t ? (l.telegram_story_pada ? 'Story auto ' : 'Story manual ') + new Date(t).toLocaleString('ms-MY', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'Belum dihantar';
+    $('tgs-st').style.color = t ? '#1F6B3A' : '#8A6420';
+    $('tgs-post').disabled = !('telegram_story_pada' in l);
+    $('tgs-post').title = 'telegram_story_pada' in l ? '' : 'Jalankan 011_telegram_story.sql dahulu';
+  }
+  $('tgs-text').addEventListener('input', function () { var l = sel(); if (l) tgsEdited[l.id] = true; });
+  $('tgs-semak').addEventListener('click', function () { tgsStatus(false); });
+  $('tgs-sambung-btn').addEventListener('click', function () { tgsStatus(true); });
+  $('tgs-copy').addEventListener('click', function () { copyText($('tgs-text').value, 'Kapsyen'); });
+  $('tgs-save').addEventListener('click', function () {
+    if (!tgsFail) return toast('Gambar belum siap dijana. Cuba lagi sebentar.', true);
+    var data = { files: [tgsFail] };
+    if (navigator.canShare && navigator.canShare(data)) {
+      navigator.share(data).catch(function (e) { if (e && e.name !== 'AbortError') toast('Gagal: ' + (e.message || e), true); });
+    } else waMuatTurun(tgsFail);
+  });
+  $('tgs-done').addEventListener('click', function () {
+    var l = sel(); if (!l) return;
+    try { localStorage.setItem('za_tgs_' + l.id, new Date().toISOString()); } catch (e) {}
+    renderTgs(l); toast('Ditanda: Telegram Story dipost ✓');
+  });
+  $('tgs-post').addEventListener('click', async function () {
+    var l = sel(); if (!l) return;
+    if (!tgsFail) return toast('Gambar belum siap dijana. Tunggu sebentar dan tekan sekali lagi.', true);
+    var b = $('tgs-post'); b.disabled = true; var asal = b.textContent; b.textContent = 'Menghantar…';
+    try {
+      var b64 = await new Promise(function (ok, no) { var fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.onerror = no; fr.readAsDataURL(tgsFail); });
+      var r = await db.functions.invoke('telegram-story', { body: { id: l.id, gambar_b64: b64, caption: $('tgs-text').value, tempoh_jam: Number($('tgs-tempoh').value) } });
+      var out = r.data || {};
+      if (r.error || out.error) {
+        var why = await fnError(r, out);
+        if (/Failed to send|non-2xx|404/i.test(why) && !out.error) why += ' (Function "telegram-story" belum di-deploy?)';
+        toast('Telegram Story gagal: ' + why, true);
+        if (out.not_connected || /disambung|Premium/i.test(why)) $('tgs-box').querySelector('details').open = true;
+        return;
+      }
+      l.telegram_story_pada = out.telegram_story_pada;
+      renderTgs(l); toast('Telegram Story dihantar ✓ (' + out.tempoh_jam + ' jam)' + (out.warning ? ' – ' + out.warning : ''));
+    } catch (e) { toast('Telegram Story gagal: ' + (e.message || e), true); }
+    finally { b.disabled = !('telegram_story_pada' in l); b.textContent = asal; }
   });
 
   /* ---------- Threads (gaya Zack: hook + kelebihan unik + 📍 lokasi + harga; pautan di balasan 2/2) ---------- */
@@ -1763,7 +1921,7 @@ button{cursor:pointer}
   function pct(a, b) { return b ? Math.round(a / b * 1000) / 10 : 0; }
   function dur(sec) { sec = Math.round(Number(sec) || 0); return sec >= 60 ? Math.floor(sec / 60) + 'm ' + (sec % 60) + 's' : sec + 's'; }
   function tile(v, label, sub) { return '<div class="perf-t"><b>' + v + '</b><span>' + label + '</span>' + (sub || '') + '</div>'; }
-  var SUMBER_NAMA = { gbp: 'Google Business', google: 'Google', carian_lain: 'Bing/lain', telegram: 'Telegram', whatsapp: 'WhatsApp', facebook: 'Facebook/IG', threads: 'Threads', wa_status: 'WhatsApp Status', tiktok: 'TikTok', ai: 'ChatGPT/AI', dalaman: 'Dalam laman', terus: 'Terus', lain: 'Lain-lain' };
+  var SUMBER_NAMA = { gbp: 'Google Business', google: 'Google', carian_lain: 'Bing/lain', telegram: 'Telegram', whatsapp: 'WhatsApp', facebook: 'Facebook/IG', threads: 'Threads', wa_status: 'WhatsApp Status', tg_story: 'Telegram Story', tiktok: 'TikTok', ai: 'ChatGPT/AI', dalaman: 'Dalam laman', terus: 'Terus', lain: 'Lain-lain' };
   function kelengkapan(l) {
     var g = Array.isArray(l.gambar) ? l.gambar : [], tanpaKap = g.filter(function (x) { return !(x && x.kapsyen && String(x.kapsyen).trim()); }).length;
     var kw = state.kw[slugify(l.kawasan || '')];

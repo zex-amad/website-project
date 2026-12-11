@@ -1103,6 +1103,26 @@ if (typeof Deno !== "undefined") {
       return new Response("forbidden", { status: 403 });
     }
     const u = await req.json().catch(() => ({}));
+    // Telegram Business: Zack sambung/putus/ubah bot di Tetapan › Telegram Business › Chatbots
+    // -> simpan business_connection_id untuk Edge Function telegram-story (migrasi 011).
+    if (u.business_connection) {
+      const c = u.business_connection;
+      try {
+        await sb("telegram_business?on_conflict=id", {
+          method: "POST",
+          headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify({
+            id: c.id, user_id: c.user?.id ?? null,
+            user_nama: [c.user?.first_name, c.user?.last_name].filter(Boolean).join(" ") || null,
+            boleh_story: !!c.rights?.can_manage_stories, aktif: c.is_enabled !== false, dikemaskini: new Date().toISOString(),
+          }),
+        });
+        console.log(`business_connection ${c.is_enabled !== false ? "disambung" : "diputuskan"} (story: ${!!c.rights?.can_manage_stories})`);
+      } catch (e) {
+        console.error("business_connection gagal disimpan:", e);
+      }
+      return new Response("ok");
+    }
     // Channel: channel_post. Group: message (sumber boleh channel ATAU group).
     const post = u.channel_post ?? u.edited_channel_post ?? u.message ?? u.edited_message;
     if (!post || post.from?.is_bot) return new Response("ok");
