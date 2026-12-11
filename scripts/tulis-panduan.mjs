@@ -123,7 +123,7 @@ const SCHEMA = {
 function buildPrompt(topic, ctx, links, feedback) {
   return `Tulis SATU artikel panduan dalam Bahasa Melayu untuk laman zackahmad.my.
 
-PENULIS: Zack Ahmad, Perunding Hartanah Berdaftar (REN 36121), Legacy Real Property Sdn Bhd. Hampir 10 tahun pengalaman, 300+ unit terjual sekitar Lembah Klang dan Semenanjung. Tulis dalam suara orang pertama ("saya") yang mesra, jelas dan profesional, untuk pemilik dan pembeli rumah biasa.
+PENULIS: Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar (REN 36121), Legacy Real Property Sdn Bhd. Hampir 10 tahun pengalaman, 300+ unit terjual. Fokus di Sungai Buloh, Subang, Puncak Alam, Rawang, Gombak, Selayang, Kepong, Meru, Kapar, Shah Alam, Klang, Damansara, Petaling Jaya. JANGAN guna frasa "Lembah Klang" atau "Semenanjung Malaysia"; sebut nama kawasan spesifik. Tulis dalam suara orang pertama ("saya") yang mesra, jelas dan profesional, untuk pemilik dan pembeli rumah biasa.
 
 TOPIK: ${topic.tajuk_cadangan}
 KATA KUNCI UTAMA: ${topic.kata_kunci_utama}

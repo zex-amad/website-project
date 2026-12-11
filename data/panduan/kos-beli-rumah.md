@@ -9,7 +9,7 @@ kata_kunci: kos untuk beli rumah, kos beli rumah, duti setem beli rumah, kos gua
 sumber_draf: ai (disemak Zack sebelum terbit)
 ---
 
-Ramai pembeli rumah pertama hanya fokus pada harga jualan sesebuah hartanah tanpa mengambil kira perbelanjaan tunai tambahan yang wajib disediakan. Pengalaman saya selama hampir 10 tahun sebagai perunding hartanah berdaftar di bawah Legacy Real Property Sdn Bhd, dengan lebih 300 unit terjual di sekitar Lembah Klang dan Semenanjung, menunjukkan bahawa kegagalan menyediakan wang tunai yang cukup adalah punca utama proses pembelian tergendala. Setakat 2026, memahami anggaran kos untuk beli rumah adalah kunci utama sebelum anda mula mencari unit idaman. Di sini saya kongsikan pecahan kos sebenar yang perlu anda tahu.
+Ramai pembeli rumah pertama hanya fokus pada harga jualan sesebuah hartanah tanpa mengambil kira perbelanjaan tunai tambahan yang wajib disediakan. Pengalaman saya selama hampir 10 tahun sebagai perunding hartanah berdaftar di bawah Legacy Real Property Sdn Bhd, dengan lebih 300 unit terjual di kawasan seperti Sungai Buloh, Shah Alam, Klang dan Petaling Jaya, menunjukkan bahawa kegagalan menyediakan wang tunai yang cukup adalah punca utama proses pembelian tergendala. Setakat 2026, memahami anggaran kos untuk beli rumah adalah kunci utama sebelum anda mula mencari unit idaman. Di sini saya kongsikan pecahan kos sebenar yang perlu anda tahu.
 
 ## 1. Wang Pendahuluan atau Deposit (10%)
 
@@ -76,4 +76,4 @@ Bergantung pada pakej bank tertentu, sesetengah institusi kewangan membenarkan k
 ### Adakah saya perlukan ejen hartanah untuk beli rumah subsale?
 Ya, menggunakan khidmat perunding hartanah berdaftar memudahkan urusan rundingan harga, semakan pinjaman awal, serta rujukan peguam dan penilai yang sah.
 
-Jika anda sedang merancang untuk membeli rumah dan mempunyai sebarang persoalan lanjut mengenai anggaran bajet serta proses pembelian hartanah di Semenanjung Malaysia, jangan hésitasi untuk terus hubungi saya melalui WhatsApp untuk mendapatkan panduan peribadi yang mesra dan telus.
+Jika anda sedang merancang untuk membeli rumah dan mempunyai sebarang persoalan lanjut mengenai anggaran bajet serta proses pembelian hartanah, jangan teragak-agak untuk terus hubungi saya melalui WhatsApp untuk mendapatkan panduan peribadi yang mesra dan telus.

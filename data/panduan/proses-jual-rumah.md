@@ -11,7 +11,7 @@ sumber_draf: ai (disemak Zack sebelum terbit)
 
 Menjual hartanah subsale (rumah terpakai) boleh menjadi satu pengalaman yang mengelirukan jika anda tidak mengetahui turutan undang-undang dan transaksi kewangan yang terlibat. Ramai pemilik rumah beranggapan urusan jual beli hartanah tamat sebaik sahaja pembeli menyatakan persetujuan lisan. Hakikatnya, perjalanan dari peringkat pengiklanan sehingga wang jualan dimasukkan ke akaun anda memerlukan beberapa fasa penting yang berperingkat.
 
-Sepanjang pengalaman saya mengendalikan urusan hartanah di Lembah Klang dan kawasan sekitar, ketidaktahuan tentang fasa transaksi sering menyebabkan kelewatan yang tidak diingini. Artikel ini membimbing anda memahami proses jual rumah subsale langkah demi langkah secara teratur.
+Sepanjang pengalaman saya mengendalikan urusan hartanah di Sungai Buloh, Shah Alam, Klang, Petaling Jaya dan kawasan sekitar, ketidaktahuan tentang fasa transaksi sering menyebabkan kelewatan yang tidak diingini. Artikel ini membimbing anda memahami proses jual rumah subsale langkah demi langkah secara teratur.
 
 ## 1. Semakan Awal, Dokumen Hartanah, dan Penilaian Harga Pasaran
 
@@ -118,4 +118,4 @@ Ya, penjual tertakluk kepada Cukai Keuntungan Harta Tanah (CKHT) di bawah Lembag
 ### Adakah penjual dan pembeli boleh berkongsi peguam yang sama?
 Dari segi etika undang-undang di Malaysia, satu peguam tidak boleh mewakili kedua-dua pihak (penjual dan pembeli) dalam transaksi yang sama bagi mengelakkan percanggahan kepentingan (*conflict of interest*). Penjual dinasihatkan melantik peguam sendiri untuk mewakili kepentingan hak pemilikan mereka sepenuhnya.
 
-Jika anda merancang untuk menjual hartanah di kawasan Lembah Klang atau memerlukan nasihat lanjut mengenai penetapan harga pasaran dan pengurusan dokumen jualan rumah anda, hubungi saya melalui WhatsApp untuk semakan awal tanpa sebarang komitmen.
+Jika anda merancang untuk menjual hartanah di Sungai Buloh, Shah Alam, Klang, Petaling Jaya atau kawasan berhampiran, atau memerlukan nasihat lanjut mengenai penetapan harga pasaran dan pengurusan dokumen jualan rumah anda, hubungi saya melalui WhatsApp untuk semakan awal tanpa sebarang komitmen.

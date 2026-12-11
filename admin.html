@@ -852,7 +852,7 @@ button{cursor:pointer}
         plus.length ? '' : null].concat(plus.map(function (x) { return '✔️ ' + x; }))
         .concat(['', '👉 Tekan "Ketahui lebih lanjut" untuk gambar penuh & butiran.', bulan ? '*Pembiayaan 90%, 35 tahun, 4.2%. Tertakluk kelulusan bank.' : '']);
     }
-    t.push('', 'Zack Ahmad · Perunding Hartanah Berdaftar REN 36121 · 300+ unit terjual');
+    t.push('', 'Zack Ahmad (Zakaria Ahmad) · Perunding Hartanah Berdaftar REN 36121 · 300+ unit terjual');
     return t.filter(function (x) { return x !== null; })
       .filter(function (x, i, a) { return !(x === '' && (i === 0 || a[i - 1] === '')); }).join('\n').trim().slice(0, 1500);
   }

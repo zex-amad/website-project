@@ -97,4 +97,4 @@ Tidak semestinya. Penilai bank biasanya hanya mengambil kira pengubahsuaian keka
 
 ---
 
-Jika anda merancang untuk melepaskan hartanah di sekitar Shah Alam, Klang, Petaling Jaya atau kawasan Lembah Klang yang lain dan mahukan semakan harga pasaran rumah secara terperinci, jangan ragu-ragu untuk menghubungi saya melalui WhatsApp. Saya sedia membantu menyemak data transaksi terkini dan merangka strategi harga terbaik untuk rumah anda.
+Jika anda merancang untuk melepaskan hartanah di sekitar Shah Alam, Klang, Petaling Jaya, Sungai Buloh atau kawasan berhampiran dan mahukan semakan harga pasaran rumah secara terperinci, jangan ragu-ragu untuk menghubungi saya melalui WhatsApp. Saya sedia membantu menyemak data transaksi terkini dan merangka strategi harga terbaik untuk rumah anda.
