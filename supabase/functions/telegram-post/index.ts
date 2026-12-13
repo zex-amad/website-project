@@ -47,30 +47,31 @@ function rm(n: unknown) {
   return n === null || n === undefined || n === "" ? null : Number(n).toLocaleString("en-MY");
 }
 
-function caption(l: Record<string, any>) {
-  const title = `${l.jenis} di ${l.taman}, ${l.kawasan}`;
-  const specs = [
-    l.bilik != null ? `${l.bilik} bilik` : "",
-    l.bilik_air != null ? `${l.bilik_air} bilik air` : "",
-    l.keluasan_kps != null ? `${rm(l.keluasan_kps)} kps` : "",
-  ].filter(Boolean).join(" · ");
-  const wa = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Salam Zack, saya berminat dengan ${title} (ID #${l.id}).`)}`;
-  let desc = String(l.penerangan ?? "").trim();
-  if (desc.length > 350) desc = desc.slice(0, 347) + "…";
-
-  const lines = [
-    `🏠 <b>DIJUAL: ${esc(title)}</b>`,
-    "",
-    rm(l.harga) ? `💰 <b>RM ${rm(l.harga)}</b>` : "",
-    specs ? `🛏 ${esc(specs)}` : "",
-    l.pegangan ? `📄 ${esc(l.pegangan)}` : "",
-    `📍 ${esc([l.kawasan, l.negeri].filter(Boolean).join(", "))}`,
-    desc ? `\n${esc(desc)}` : "",
-    "",
-    `📲 <a href="${wa}">WhatsApp Zack</a> · 🌐 <a href="${SITE}/#hartanah-${l.id}">zackahmad.my</a>`,
-    `<i>Zack Ahmad · Perunding Hartanah Berdaftar REN 36121 · Legacy Real Property Sdn Bhd</i>`,
-  ];
-  return lines.filter((x) => x !== "").join("\n").slice(0, 1024);
+// Mesej 1 (teks): penerangan penuh sahaja + footer 3 baris. Tiada pautan (keputusan Zack, 13 Dis 2026).
+// Mesej teks Telegram had 4,096 aksara -> penerangan panjang dipecah kepada beberapa mesej.
+const FOOTER = "Zack Ahmad\nREN36121\nLegacy Real Property Sdn Bhd";
+function mesejTeks(l: Record<string, any>): string[] {
+  let desc = String(l.penerangan ?? "").replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim();
+  if (!desc) {
+    // tiada penerangan: guna butiran asas supaya mesej tidak kosong
+    const specs = [
+      l.bilik != null ? `${l.bilik} bilik` : "", l.bilik_air != null ? `${l.bilik_air} bilik air` : "",
+      l.keluasan_kps != null ? `${rm(l.keluasan_kps)} kps` : "", l.pegangan || "",
+    ].filter(Boolean).join(" · ");
+    desc = [`${l.jenis} di ${l.taman}, ${l.kawasan}`, rm(l.harga) ? `RM ${rm(l.harga)}` : "", specs].filter(Boolean).join("\n");
+  }
+  const HAD = 4096 - FOOTER.length - 40;
+  const bahagian: string[] = [];
+  let baki = esc(desc);
+  while (baki.length > HAD) {
+    let potong = baki.lastIndexOf("\n", HAD);
+    if (potong < HAD * 0.5) potong = baki.lastIndexOf(" ", HAD);
+    if (potong < HAD * 0.5) potong = HAD;
+    bahagian.push(baki.slice(0, potong).trim());
+    baki = baki.slice(potong).trim();
+  }
+  bahagian.push(`${baki}\n\n${FOOTER}`);
+  return bahagian;
 }
 
 function chatInfo(c: Record<string, any> | undefined) {
@@ -148,18 +149,22 @@ Deno.serve(async (req) => {
     if (l.telegram_dihantar_pada && !force) return json({ skipped: "Listing ini sudah dihantar sebelum ini." });
 
     // 3. Hantar ke channel
-    const text = caption(l);
-    const photos: string[] = (l.gambar ?? []).map((g: { url: string }) => g.url).filter(Boolean).slice(0, 10);
+    // Mesej 1: teks penerangan penuh (tanpa pautan). Mesej 2: gambar tanpa kapsyen.
     let res;
-    if (photos.length >= 2) {
-      res = await tg(token, "sendMediaGroup", {
-        chat_id: chat,
-        media: photos.map((p, i) => (i === 0 ? { type: "photo", media: p, caption: text, parse_mode: "HTML" } : { type: "photo", media: p })),
-      });
-    } else if (photos.length === 1) {
-      res = await tg(token, "sendPhoto", { chat_id: chat, photo: photos[0], caption: text, parse_mode: "HTML" });
-    } else {
-      res = await tg(token, "sendMessage", { chat_id: chat, text, parse_mode: "HTML", disable_web_page_preview: true });
+    for (const text of mesejTeks(l)) {
+      res = await tg(token, "sendMessage", { chat_id: chat, text, parse_mode: "HTML", link_preview_options: { is_disabled: true } });
+    }
+    const photos: string[] = (l.gambar ?? []).map((g: { url: string }) => g.url).filter(Boolean).slice(0, 10);
+    let amaranGambar = "";
+    try {
+      if (photos.length >= 2) {
+        await tg(token, "sendMediaGroup", { chat_id: chat, media: photos.map((p) => ({ type: "photo", media: p })) });
+      } else if (photos.length === 1) {
+        await tg(token, "sendPhoto", { chat_id: chat, photo: photos[0] });
+      }
+    } catch (e) {
+      // teks sudah dihantar: tandakan dihantar supaya tidak berulang, tetapi beri amaran
+      amaranGambar = "Teks dihantar, tetapi gambar gagal: " + (e instanceof Error ? e.message : String(e));
     }
 
     // 4. Tandakan sudah dihantar
@@ -167,7 +172,7 @@ Deno.serve(async (req) => {
     const { error: upErr } = await db.from("listings").update({ telegram_dihantar_pada: sentAt }).eq("id", id);
     if (upErr) return json({ ok: true, telegram_dihantar_pada: sentAt, warning: "Dihantar, tetapi gagal tanda: " + upErr.message });
     const first = Array.isArray(res.result) ? res.result[0] : res.result;
-    return json({ ok: true, telegram_dihantar_pada: sentAt, sent_to: chatInfo(first?.chat) });
+    return json({ ok: true, telegram_dihantar_pada: sentAt, sent_to: chatInfo(first?.chat), ...(amaranGambar ? { warning: amaranGambar } : {}) });
   } catch (e) {
     return json({ error: e instanceof Error ? e.message : String(e) }, 500);
   }
