@@ -687,15 +687,17 @@ button{cursor:pointer}
   /* ---------- list ---------- */
   function render() {
     var all = state.listings;
-    var count = function (k) { return k === 'semua' ? all.length : all.filter(function (l) { return l.status === k; }).length; };
-    $('tabs').innerHTML = [['semua', 'Semua'], ['dijual', 'Dijual'], ['terjual', 'Terjual'], ['draf', 'Draf']].map(function (t) {
+    // "Listing sendiri" = bukan co-broke (tiada butiran ejen lain dalam listing_ejen_lain)
+    var ikut = function (l, k) { return k === 'semua' || (k === 'sendiri' ? !state.ejen[l.id] : l.status === k); };
+    var count = function (k) { return all.filter(function (l) { return ikut(l, k); }).length; };
+    $('tabs').innerHTML = [['semua', 'Semua'], ['dijual', 'Dijual'], ['terjual', 'Terjual'], ['draf', 'Draf'], ['sendiri', 'Listing sendiri']].map(function (t) {
       return '<button type="button" role="tab" class="tab" data-f="' + t[0] + '" aria-selected="' + (state.filter === t[0]) + '">' + t[1] + ' · ' + count(t[0]) + '</button>';
     }).join('');
     fillOptions('f-jenis', all.map(function (l) { return l.jenis; }), 'Semua jenis', state.jenis);
     fillOptions('f-kawasan', all.map(function (l) { return kanonKawasan(l.kawasan); }), 'Semua kawasan', state.kawasan);
     var q = state.q.trim().toLowerCase();
     var vis = all.filter(function (l) {
-      if (state.filter !== 'semua' && l.status !== state.filter) return false;
+      if (!ikut(l, state.filter)) return false;
       if (state.jenis && l.jenis !== state.jenis) return false;
       if (state.kawasan && kanonKawasan(l.kawasan || '') !== state.kawasan) return false;
       if (!q) return true;
