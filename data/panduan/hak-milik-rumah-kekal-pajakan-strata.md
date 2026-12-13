@@ -59,7 +59,7 @@ Sekiranya anda membeli rumah yang masih di bawah geran induk:
 - Sesetengah bank tidak membiayai hartanah subsale yang masih di bawah geran induk sekiranya usia projek sudah melebihi 10 tahun, melainkan terdapat pengecualian tertentu.
 - Sekiranya pemaju sudah muflis (*liquidated*), urusan perlu dibuat bersama pelikuidasi (*liquidator*), yang biasanya melibatkan kos dan masa tambahan.
 
-Nota Zack: [[ZACK: Apakah cabaran atau kesilapan paling kerap yang dihadapi klien Zack di Shah Alam, Subang, atau Petaling Jaya berkaitan urusan consent rumah leasehold atau geran induk yang belum dipindahkan ke strata?]]
+Nota Zack: Antara perkara yang sering berlaku kepada pemilik rumah (dan biasa kepada pemilik rumah pangsapuri/flat kos rendah yang lama) adalah geran strata masih belum dikeluarkan atas nama pemilik. Kebanyakannya terjadi disebabkan para pemilik sering melengahkan urusan mendapatkan strata atas faktor kos-kos yang perlu dikeluarkan. Mereka biasanya akan mula memikirkan perkara ini bila mereka mahu mula menjual unit rumah mereka telah berusia lebih 10-20 tahun. Ini akan menyukarkan penjualan seawal dari tempoh pembeli ingin mendapatkan pinjaman perumahan.
 
 ## 4. Jadual Perbandingan Status Hak Milik Hartanah
 
