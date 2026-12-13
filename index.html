@@ -314,10 +314,13 @@ p{margin:0}
 .pc{margin-top:40px;display:flex;flex-direction:column;gap:16px}
 .pc-h{font:700 22px var(--head, Manrope, sans-serif)}
 .pc-g{display:flex;flex-wrap:wrap;gap:14px}
+.pc-g::after{content:"";flex:10 1 0}
 .pc-item{flex:var(--r) 1 calc(var(--r) * 260px);height:260px;border-radius:16px;overflow:hidden;background:#E9E4D8;display:block}
 .pc-item img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block;transition:transform .3s}
 .pc-item:hover img{transform:scale(1.03)}
 @media (max-width:640px){.pc-g{gap:10px}.pc-item{height:150px;flex-basis:calc(var(--r) * 150px)}}
+.pc-item{position:relative}.pc-cap{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 12px;background:linear-gradient(transparent,rgba(19,32,58,.88));color:#F6F3EC;font-size:14px;font-weight:600;line-height:1.35}
+@media (max-width:640px){.pc-cap{font-size:12px;padding:22px 10px 8px}}
 </style>
 </head>
 <body>
@@ -458,9 +461,9 @@ p{margin:0}
         <a class="pc-item" href="img/pencapaian/zack-ahmad-pencapaian-1.jpg" target="_blank" rel="noopener" style="--r:1.775"><img src="img/pencapaian/zack-ahmad-pencapaian-1.jpg" alt="Zack Ahmad bersama rakan sepasukan menerima hadiah penghargaan" width="1200" height="676" loading="lazy" decoding="async"></a>
         <a class="pc-item" href="img/pencapaian/zack-ahmad-pencapaian-2.jpg" target="_blank" rel="noopener" style="--r:0.473"><img src="img/pencapaian/zack-ahmad-pencapaian-2.jpg" alt="Zack Ahmad menerima Certificate of Performance" width="568" height="1200" loading="lazy" decoding="async"></a>
         <a class="pc-item" href="img/pencapaian/zack-ahmad-pencapaian-3.jpg" target="_blank" rel="noopener" style="--r:1.774"><img src="img/pencapaian/zack-ahmad-pencapaian-3.jpg" alt="Zack Ahmad menerima sijil penghargaan" width="960" height="541" loading="lazy" decoding="async"></a>
-        <a class="pc-item" href="img/pencapaian/zack-ahmad-pencapaian-4.jpg" target="_blank" rel="noopener" style="--r:1.333"><img src="img/pencapaian/zack-ahmad-pencapaian-4.jpg" alt="Zack Ahmad bersama pasukan The Achievers Clan, Top Team Producer Oktober 2022" width="1200" height="900" loading="lazy" decoding="async"></a>
-        <a class="pc-item" href="img/pencapaian/zack-ahmad-pencapaian-6.jpg" target="_blank" rel="noopener" style="--r:1.333"><img src="img/pencapaian/zack-ahmad-pencapaian-6.jpg" alt="Zack Ahmad (Muhammad Zakaria) menerima anugerah Top Sales Producer Julai 2020, Azmi &amp; Co" width="1200" height="900" loading="lazy" decoding="async"></a>
-        <a class="pc-item" href="img/pencapaian/zack-ahmad-pencapaian-7.jpg" target="_blank" rel="noopener" style="--r:1.000"><img src="img/pencapaian/zack-ahmad-pencapaian-7.jpg" alt="Top Producer of the Year 2020, #1 Muhammad Zakaria bin Ahmad, REN 36121, Azmi &amp; Co Sdn Bhd" width="1200" height="1200" loading="lazy" decoding="async"></a>
+        <a class="pc-item" href="img/pencapaian/zack-ahmad-top-team-producer-oktober-2022-azmi-co.jpg" target="_blank" rel="noopener" style="--r:1.333"><img src="img/pencapaian/zack-ahmad-top-team-producer-oktober-2022-azmi-co.jpg" alt="Zack Ahmad bersama pasukan The Achievers Clan, anugerah Top Team Producer Oktober 2022, Azmi &amp; Co Sdn Bhd" width="1200" height="900" loading="lazy" decoding="async"><span class="pc-cap">Top Team Producer, Oktober 2022 (The Achievers Clan), Azmi &amp; Co</span></a>
+        <a class="pc-item" href="img/pencapaian/zack-ahmad-top-sales-producer-julai-2020-azmi-co.jpg" target="_blank" rel="noopener" style="--r:1.333"><img src="img/pencapaian/zack-ahmad-top-sales-producer-julai-2020-azmi-co.jpg" alt="Zack Ahmad (Muhammad Zakaria) menerima anugerah Top Sales Producer Julai 2020, Azmi &amp; Co Sdn Bhd" width="1200" height="900" loading="lazy" decoding="async"><span class="pc-cap">Top Sales Producer, Julai 2020, Azmi &amp; Co</span></a>
+        <a class="pc-item" href="img/pencapaian/zack-ahmad-top-producer-of-the-year-2020-azmi-co.jpg" target="_blank" rel="noopener" style="--r:1.000"><img src="img/pencapaian/zack-ahmad-top-producer-of-the-year-2020-azmi-co.jpg" alt="Top Producer of the Year 2020, #1 Muhammad Zakaria bin Ahmad, REN 36121, Azmi &amp; Co Sdn Bhd" width="1200" height="1200" loading="lazy" decoding="async"><span class="pc-cap">Top Producer of the Year 2020 (#1), Azmi &amp; Co</span></a>
         <a class="pc-item" href="img/pencapaian/zack-ahmad-pencapaian-5.jpg" target="_blank" rel="noopener" style="--r:0.750"><img src="img/pencapaian/zack-ahmad-pencapaian-5.jpg" alt="Zack Ahmad menerima Certificate of Appreciation" width="810" height="1080" loading="lazy" decoding="async"></a>
       </div>
     </div>
