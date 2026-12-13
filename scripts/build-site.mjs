@@ -1054,7 +1054,10 @@ async function main() {
   await fs.rm(OUT, { recursive: true, force: true });
   await copyDir(ROOT, OUT);
 
-  const urls = [{ loc: "/", pri: "1.0" }, { loc: "/rumah-dijual/", pri: "0.9" }, { loc: "/terjual/", pri: "0.6" }];
+  // Gambar laman utama (poster, galeri pencapaian, dll.) untuk sitemap gambar: diambil terus dari index.html
+  const imgUtama = await fs.readFile(path.join(ROOT, "index.html"), "utf8").then((h) =>
+    [...new Set([...h.matchAll(/<img[^>]+src="(?:\/)?(img\/[^"?#]+\.(?:jpe?g|png|webp))/gi)].map((m) => `${SITE}/${m[1]}`))]).catch(() => []);
+  const urls = [{ loc: "/", pri: "1.0", imgs: imgUtama }, { loc: "/rumah-dijual/", pri: "0.9" }, { loc: "/terjual/", pri: "0.6" }];
   // IndexNow: listing yang berubah dalam 3 jam lepas (bina setiap jam), atau semua URL bila INDEXNOW_ALL=1
   const recent = Date.now() - 3 * 60 * 60 * 1000;
   const changed = { listings: all.filter((l) => new Date(l.updated_at || 0).getTime() > recent), areas: new Set() };
@@ -1188,7 +1191,7 @@ async function main() {
   await write("alias.json", JSON.stringify({ kawasan: ALIAS.kawasan, taman: ALIAS.taman }));
 
   // Tentang Zack, Ulasan klien (+ /ulasan/tulis/ untuk kod QR)
-  await write("tentang/index.html", tentangPage(dijual, terjual)); urls.push({ loc: "/tentang/", pri: "0.7" });
+  await write("tentang/index.html", tentangPage(dijual, terjual)); urls.push({ loc: "/tentang/", pri: "0.7", imgs: [`${SITE}/img/zack-ahmad.jpg`] });
   await write("ulasan/index.html", ulasanPage()); urls.push({ loc: "/ulasan/", pri: "0.6" });
   await write("ulasan/tulis/index.html", ulasanTulisPage());
 
