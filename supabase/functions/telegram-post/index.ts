@@ -47,10 +47,13 @@ function rm(n: unknown) {
   return n === null || n === undefined || n === "" ? null : Number(n).toLocaleString("en-MY");
 }
 
-// Mesej 1 (teks): penerangan penuh sahaja + footer 3 baris. Tiada pautan (keputusan Zack, 13 Dis 2026).
+// Mesej 1 (teks): penerangan penuh + pautan WhatsApp + footer 4 baris. Tiada pautan ke zackahmad.my (keputusan Zack, 13 Dis 2026).
 // Mesej teks Telegram had 4,096 aksara -> penerangan panjang dipecah kepada beberapa mesej.
-const FOOTER = "Zack Ahmad\nREN36121\nLegacy Real Property Sdn Bhd";
+const FOOTER = "Zack Ahmad\n0196071970\nREN36121\nLegacy Real Property Sdn Bhd";
 function mesejTeks(l: Record<string, any>): string[] {
+  const tajuk = `${l.jenis} di ${l.taman}, ${l.kawasan}`;
+  const wa = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Salam Zack, saya berminat dengan ${tajuk} (ID #${l.id}).`)}`;
+  const hujung = `📲 <a href="${wa}">WhatsApp Zack</a>\n\n${FOOTER}`;
   let desc = String(l.penerangan ?? "").replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim();
   if (!desc) {
     // tiada penerangan: guna butiran asas supaya mesej tidak kosong
@@ -60,7 +63,7 @@ function mesejTeks(l: Record<string, any>): string[] {
     ].filter(Boolean).join(" · ");
     desc = [`${l.jenis} di ${l.taman}, ${l.kawasan}`, rm(l.harga) ? `RM ${rm(l.harga)}` : "", specs].filter(Boolean).join("\n");
   }
-  const HAD = 4096 - FOOTER.length - 40;
+  const HAD = 4096 - `📲 WhatsApp Zack\n\n${FOOTER}`.length - 40; // had dikira pada teks yang dipapar (tanpa tag HTML)
   const bahagian: string[] = [];
   let baki = esc(desc);
   while (baki.length > HAD) {
@@ -70,7 +73,7 @@ function mesejTeks(l: Record<string, any>): string[] {
     bahagian.push(baki.slice(0, potong).trim());
     baki = baki.slice(potong).trim();
   }
-  bahagian.push(`${baki}\n\n${FOOTER}`);
+  bahagian.push(`${baki}\n\n${hujung}`);
   return bahagian;
 }
 
