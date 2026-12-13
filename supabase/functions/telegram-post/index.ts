@@ -52,7 +52,7 @@ function rm(n: unknown) {
 const FOOTER = "Zack Ahmad\n0196071970\nREN36121\nLegacy Real Property Sdn Bhd";
 function mesejTeks(l: Record<string, any>): string[] {
   const tajuk = `${l.jenis} di ${l.taman}, ${l.kawasan}`;
-  const wa = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Salam Zack, saya berminat dengan ${tajuk} (ID #${l.id}).`)}`;
+  const wa = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Salam Zack, saya berminat nak CoA unit ${tajuk} (ID #${l.id}).`)}`;
   const hujung = `📲 <a href="${wa}">WhatsApp Zack</a>\n\n${FOOTER}`;
   let desc = String(l.penerangan ?? "").replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim();
   if (!desc) {
