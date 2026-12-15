@@ -304,8 +304,8 @@ table{border-collapse:collapse;font-size:15px;width:100%;max-width:560px}th,td{t
 .cap{position:absolute;left:16px;bottom:16px;background:rgba(19,32,58,.82);color:#fff;font-size:13px;padding:6px 12px;border-radius:999px}
 .band{padding:64px 0}.band.tight{padding:0 0 64px}.band.dark{background:var(--navy);color:var(--cream)}.band.white{background:#fff}
 .band-in{display:flex;flex-direction:column;gap:22px}
-.vj{display:flex;flex-direction:column;gap:16px;padding:8px 0 24px}.vj-h{font:800 clamp(22px,2.6vw,30px)/1.25 var(--head);color:var(--cream)}
-.vj-v{max-width:860px;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#000}.vj-v iframe{width:100%;height:100%;border:0;display:block}
+.vj{display:flex;flex-direction:column;gap:12px}.vj-h{font:800 clamp(20px,2.2vw,24px)/1.3 var(--head);color:var(--cream)}
+.vj-v{width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000}.vj-v iframe{width:100%;height:100%;border:0;display:block}
 .tz-yt{position:relative;display:block;width:100%;height:100%}.tz-yt img{width:100%;height:100%;object-fit:cover;display:block}.tz-yt span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .g-hero{display:flex;flex-wrap:wrap;gap:40px;align-items:center;padding-bottom:16px}.g-hero-text{flex:1.5 1 480px;min-width:0;display:flex;flex-direction:column;gap:16px}
 .g-h1{font-weight:800;font-size:clamp(32px,4.6vw,56px);line-height:1.08}
@@ -675,12 +675,12 @@ ${crumbHtml(crumbs).replace('class="crumb"', 'class="crumb" style="color:var(--m
 <span class="eyebrow" style="color:var(--accent)">${esc(g.eyebrow || "Panduan kawasan")}</span>
 <h1 class="g-h1">${esc(g.h1 || `Rumah untuk dijual di ${g.kawasan}`)}</h1>
 <p style="font-size:18px;line-height:1.7;color:var(--muted)">${esc(g.ringkasan)}</p>
+${videoJual(g.kawasan)}
 <div class="row-btns"><a class="btn btn-accent" href="${sellWa}" target="_blank" rel="noopener">${esc(g.cta_utama || "WhatsApp Zack")}</a><a class="btn btn-ghost" href="#senarai">Lihat rumah dijual</a></div>
 <div class="chips">${(g.sorotan || []).map((x) => `<span class="chip" style="background:transparent;color:var(--cream);border-color:var(--line)">${esc(x)}</span>`).join("")}</div>
 <span class="meta" style="color:var(--muted-2)">${updated ? `Dikemas kini <time datetime="${esc(g.dikemaskini)}">${updated}</time> · ` : ""}Oleh <a href="/" style="color:var(--muted-2)">Zack Ahmad (Zakaria Ahmad)</a>, REN 36121</span>
 </div>
 </div>
-${videoJual(g.kawasan)}
 </div></section>`;
 
   const m = g.matlamat;
