@@ -304,6 +304,9 @@ table{border-collapse:collapse;font-size:15px;width:100%;max-width:560px}th,td{t
 .cap{position:absolute;left:16px;bottom:16px;background:rgba(19,32,58,.82);color:#fff;font-size:13px;padding:6px 12px;border-radius:999px}
 .band{padding:64px 0}.band.tight{padding:0 0 64px}.band.dark{background:var(--navy);color:var(--cream)}.band.white{background:#fff}
 .band-in{display:flex;flex-direction:column;gap:22px}
+.vj{display:flex;flex-direction:column;gap:16px;padding:8px 0 24px}.vj-h{font:800 clamp(22px,2.6vw,30px)/1.25 var(--head);color:var(--cream)}
+.vj-v{max-width:860px;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#000}.vj-v iframe{width:100%;height:100%;border:0;display:block}
+.tz-yt{position:relative;display:block;width:100%;height:100%}.tz-yt img{width:100%;height:100%;object-fit:cover;display:block}.tz-yt span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .g-hero{display:flex;flex-wrap:wrap;gap:40px;align-items:center;padding-bottom:16px}.g-hero-text{flex:1.5 1 480px;min-width:0;display:flex;flex-direction:column;gap:16px}
 .g-h1{font-weight:800;font-size:clamp(32px,4.6vw,56px);line-height:1.08}
 .g-photo{flex:1 1 260px;max-width:360px;margin:0 auto;aspect-ratio:3/4;border-radius:24px;overflow:hidden;background:var(--navy)}.g-photo img{width:100%;height:100%;object-fit:cover;object-position:center}
@@ -677,6 +680,7 @@ ${crumbHtml(crumbs).replace('class="crumb"', 'class="crumb" style="color:var(--m
 <span class="meta" style="color:var(--muted-2)">${updated ? `Dikemas kini <time datetime="${esc(g.dikemaskini)}">${updated}</time> · ` : ""}Oleh <a href="/" style="color:var(--muted-2)">Zack Ahmad (Zakaria Ahmad)</a>, REN 36121</span>
 </div>
 </div>
+${videoJual(g.kawasan)}
 </div></section>`;
 
   const m = g.matlamat;
@@ -740,7 +744,7 @@ ${g.pembeli ? `<div class="nota" style="margin-top:8px"><div><h2>Untuk pembeli</
     ...(g.faq && g.faq.length ? [{ "@type": "FAQPage", mainEntity: g.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] : []),
   ] };
   const desc = g.ringkasan.length > 158 ? g.ringkasan.slice(0, 155).replace(/\s+\S*$/, "") + "…" : g.ringkasan;
-  return page({ title: g.tajuk_seo || `Rumah Untuk Dijual di ${g.kawasan} | Zack Ahmad`, desc, canonical: href, image: SITE + poster, jsonld, body });
+  return page({ title: g.tajuk_seo || `Rumah Untuk Dijual di ${g.kawasan} | Zack Ahmad`, desc, canonical: href, image: SITE + poster, jsonld, body, script: ytScript });
 }
 
 /* ---------------- articles (panduan) ---------------- */
@@ -867,6 +871,12 @@ const PROFIL = [
   ["Linktree", "https://linktr.ee/zackahmad", "linktr.ee/zackahmad"],
 ];
 const LPPEH_CARIAN = "https://search.lppeh.gov.my/";
+// Video untuk penjual di setiap halaman kawasan (dan halaman taman bila dibina): kapsyen ikut nama tempat
+const VIDEO_JUAL = "Ib-stW6cCcM";
+function videoJual(nama) {
+  const tajuk = `Anda nak jual rumah di ${nama}? Tonton di sini`;
+  return `<div class="vj"><h2 class="vj-h">${esc(tajuk)}</h2><div class="vj-v">${ytFacade(VIDEO_JUAL, tajuk)}</div></div>`;
+}
 const VIDEO_PENGENALAN = "tiUk4ae-2EA"; // YouTube: video pengenalan Zack (juga di index.html #video + VideoObject)
 const VIDEO_TAJUK = "Servis Jual Beli Hartanah bersama Zack Ahmad (REN 36121)";
 // Gambar kecil dahulu; iframe YouTube hanya dimuat bila ditekan
