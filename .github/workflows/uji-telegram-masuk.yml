@@ -1,0 +1,32 @@
+# Eval pembaca kapsyen telegram-masuk. Berjalan bila function, kes ujian atau skrip uji berubah.
+# Gagal hanya jika semakan yang dulu lulus (tests/telegram-masuk/asas.json) kini gagal = regresi.
+# Manual: Actions › "Uji telegram-masuk" › Run workflow.
+name: Uji telegram-masuk
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/telegram-masuk/**"
+      - "tests/telegram-masuk/**"
+      - "scripts/uji-telegram-masuk.mjs"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/functions/telegram-masuk/**"
+      - "tests/telegram-masuk/**"
+      - "scripts/uji-telegram-masuk.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Eval
+        run: node --experimental-strip-types --no-warnings scripts/uji-telegram-masuk.mjs
