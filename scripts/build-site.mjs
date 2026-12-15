@@ -311,12 +311,16 @@ table{border-collapse:collapse;font-size:15px;width:100%;max-width:560px}th,td{t
 .band{padding:64px 0}.band.tight{padding:0 0 64px}.band.dark{background:var(--navy);color:var(--cream)}.band.white{background:#fff}
 .band-in{display:flex;flex-direction:column;gap:22px}
 .pc{margin-top:8px;display:flex;flex-direction:column;gap:16px}.pc-h{font:700 22px var(--head)}
-.pc-g{display:flex;flex-wrap:wrap;gap:14px}.pc-g::after{content:"";flex:10 1 0}
-.pc-item{position:relative;flex:var(--r) 1 calc(var(--r) * 260px);height:260px;border-radius:16px;overflow:hidden;background:#E9E4D8;display:block}
+.pc-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.pc-nav{display:flex;gap:8px}
+.pc-nav button{width:40px;height:40px;border-radius:50%;border:1px solid #D9D2C3;background:#fff;color:#13203A;font:700 20px/1 var(--head);cursor:pointer;display:grid;place-items:center}.pc-nav button:disabled{opacity:.35;cursor:default}
+@media (hover:none),(pointer:coarse){.pc-nav{display:none}}
+.pc-g{display:flex;flex-wrap:nowrap;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-left:2px;padding:2px 2px 12px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#C9BFA8 transparent}
+.pc-g::-webkit-scrollbar{height:6px}.pc-g::-webkit-scrollbar-thumb{background:#C9BFA8;border-radius:3px}.pc-g:focus-visible{outline:2px solid #D9B26A;outline-offset:4px}
+.pc-item{position:relative;flex:0 0 auto;width:calc(var(--r) * 260px);height:260px;border-radius:16px;overflow:hidden;background:#E9E4D8;display:block;scroll-snap-align:start;min-width:190px}
 .pc-item img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block;transition:transform .3s}.pc-item:hover img{transform:scale(1.03)}
 .pc-cap{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 12px;background:linear-gradient(transparent,rgba(19,32,58,.88));color:#F6F3EC;font-size:14px;font-weight:600;line-height:1.35}
-.pc-ak{margin-top:20px}.pc-ak .pc-g{gap:10px}.pc-ak .pc-item{height:200px;flex-basis:calc(var(--r) * 200px);border-radius:14px}
-@media (max-width:640px){.pc-g{gap:10px}.pc-item{height:150px;flex-basis:calc(var(--r) * 150px)}.pc-cap{font-size:12px;padding:22px 10px 8px}.pc-ak .pc-item{height:120px;flex-basis:calc(var(--r) * 120px)}}
+.pc-ak{margin-top:20px}.pc-ak .pc-g{gap:10px}.pc-ak .pc-item{height:200px;width:calc(var(--r) * 200px);border-radius:14px}
+@media (max-width:640px){.pc-g{gap:10px}.pc-item{height:200px;width:calc(var(--r) * 200px);max-width:82vw;min-width:150px}.pc-cap{font-size:12px;padding:22px 10px 8px}.pc-ak .pc-item{height:160px;width:calc(var(--r) * 160px)}}
 .vj{display:flex;flex-direction:column;gap:12px}.vj-h{font:800 clamp(20px,2.2vw,24px)/1.3 var(--head);color:var(--cream)}
 .vj-v{width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000}.vj-v iframe{width:100%;height:100%;border:0;display:block}
 .tz-yt{position:relative;display:block;width:100%;height:100%}.tz-yt img{width:100%;height:100%;object-fit:cover;display:block}.tz-yt span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
@@ -776,7 +780,7 @@ ${g.pembeli ? `<div class="nota" style="margin-top:8px"><div><h2>Untuk pembeli</
     ? g.ringkasan.replace(/(Perunding Hartanah(?: Berdaftar)?)\s*\((REN \d+)\)/i, "$1 (Property Agent, $2)")
     : g.ringkasan.replace(/(Perunding Hartanah(?: Berdaftar)?)(?! \(Property Agent)/i, "$1 (Property Agent)");
   const desc = ringkasDesc.length > 158 ? ringkasDesc.slice(0, 155).replace(/\s+\S*$/, "") + "…" : ringkasDesc;
-  return page({ title: g.tajuk_seo || `Rumah Untuk Dijual di ${g.kawasan} | Zack Ahmad`, desc, canonical: href, image: SITE + poster, jsonld, body, script: ytScript });
+  return page({ title: g.tajuk_seo || `Rumah Untuk Dijual di ${g.kawasan} | Zack Ahmad`, desc, canonical: href, image: SITE + poster, jsonld, body, script: ytScript + (GALERI.pencapaian || GALERI.aktiviti ? galeriScript : "") });
 }
 
 /* ---------------- articles (panduan) ---------------- */
@@ -913,6 +917,18 @@ const VIDEO_PENGENALAN = "tiUk4ae-2EA"; // YouTube: video pengenalan Zack (juga 
 const VIDEO_TAJUK = "Servis Jual Beli Hartanah bersama Zack Ahmad (REN 36121)";
 // Gambar kecil dahulu; iframe YouTube hanya dimuat bila ditekan
 const ytFacade = (id, tajuk) => `<a class="tz-yt" href="https://youtu.be/${id}" data-yt="${id}" target="_blank" rel="noopener" aria-label="Main video: ${esc(tajuk)}"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="${esc(tajuk)}" loading="lazy" width="480" height="360"><span aria-hidden="true"><svg width="68" height="48" viewBox="0 0 68 48"><path d="M66.5 7.7A8.5 8.5 0 0 0 60.5 1.6C55.2.2 34 .2 34 .2s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6.1C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6.1C12.8 47.8 34 47.8 34 47.8s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6.1C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z" fill="#D9B26A"/><path d="M45 24 27 14v20z" fill="#13203A"/></svg></span></a>`;
+// Galeri pencapaian & aktiviti: skrol mendatar + butang ‹ › (sama seperti laman utama)
+const galeriScript = `<script>
+/* Galeri skrol mendatar: butang ‹ › (komputer) + label untuk pembaca skrin */
+(function(){document.querySelectorAll(".pc").forEach(function(pc){var g=pc.querySelector(".pc-g"),h=pc.querySelector(".pc-h");if(!g||!h||pc.querySelector(".pc-nav"))return;
+g.tabIndex=0;g.setAttribute("role","region");g.setAttribute("aria-label",h.textContent+" (leret untuk lihat lagi)");
+var top=document.createElement("div");top.className="pc-top";h.parentNode.insertBefore(top,h);top.appendChild(h);
+var nav=document.createElement("div");nav.className="pc-nav";nav.innerHTML='<button type="button" aria-label="Sebelum">‹</button><button type="button" aria-label="Seterusnya">›</button>';top.appendChild(nav);
+var b=nav.querySelectorAll("button");function langkah(d){g.scrollBy({left:d*Math.max(g.clientWidth*.8,240),behavior:"smooth"})}
+b[0].onclick=function(){langkah(-1)};b[1].onclick=function(){langkah(1)};
+function kemas(){b[0].disabled=g.scrollLeft<4;b[1].disabled=g.scrollLeft+g.clientWidth>=g.scrollWidth-4}
+g.addEventListener("scroll",kemas,{passive:true});addEventListener("resize",kemas);kemas();});})();
+</script>`;
 const ytScript = `<script>document.querySelectorAll("a.tz-yt[data-yt]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();var f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+a.dataset.yt+"?autoplay=1&rel=0";f.title=a.getAttribute("aria-label");f.allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share";f.allowFullscreen=true;a.replaceWith(f)})});</script>`;
 const ULASAN_TULIS = "/ulasan/tulis/"; // pautan tetap untuk kod QR; destinasi = reviews.json write_review_url
 
