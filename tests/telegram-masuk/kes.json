@@ -9,7 +9,7 @@
         "status": "dijual",
         "jenis": "Teres 2 Tingkat",
         "taman": "Seri Pristana",
-        "kawasan": "Sungai Buloh",
+        "kawasan": "Bandar Saujana Utama",
         "harga": 450000,
         "bilik": 4,
         "bilik_air": 3,
@@ -30,7 +30,8 @@
           "telefon": "012-345 6789",
           "ren": "REN 12345"
         }
-      }
+      },
+      "nota": "Seri Pristana terletak dalam Bandar Saujana Utama (keputusan ejaan Zack 10 Dis 2026; listing #143), jadi kawasan = Bandar Saujana Utama walaupun 📍 sebut Sungai Buloh."
     },
     {
       "id": "kondo-inggeris-cobroke",

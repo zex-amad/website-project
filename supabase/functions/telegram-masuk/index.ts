@@ -56,18 +56,19 @@ const NEGERI = [
 ];
 
 const JENIS: [RegExp, string][] = [
+  [/residential\s*land|building\s*land|bungalow\s*land|vacant\s*land|\btanah\s*lot|\blot\s*banglo/i, "Tanah"],
   [/semi[\s-]?d|berkembar/i, "Semi-D"],
   [/banglo|bungalow/i, "Banglo"],
   [/town\s?house/i, "Townhouse"],
   [/kondo|condo/i, "Kondominium"],
   [/service[d]?\s*(apartment|residence)|servis/i, "Servis Apartment"],
   [/pangsapuri/i, "Pangsapuri"],
-  [/apartment|apartmen/i, "Apartment"],
+  [/apartment|apartmen|\bresidensi\b/i, "Apartment"],
   [/flat|pangsa/i, "Flat"],
   [/\bcluster|kluster/i, "Cluster"],
-  [/(3|tiga)\s*tingkat|triple\s*stor/i, "Teres 3 Tingkat"],
-  [/(2|dua)\s*tingkat|double\s*stor|2\s*sty|2-?storey/i, "Teres 2 Tingkat"],
-  [/(1|satu|se)\s*tingkat|single\s*stor|1\s*sty|1-?storey/i, "Teres 1 Tingkat"],
+  [/(3|tiga)\s*tingkat|triple[\s-]*stor|three[\s-]*stor|(?<![\d.])3[\s-]*(sty|stor)/i, "Teres 3 Tingkat"],
+  [/(2|dua)\s*tingkat|double[\s-]*stor|two[\s-]*stor|(?<![\d.])2[\s-]*(sty|stor)/i, "Teres 2 Tingkat"],
+  [/(1|satu|se)\s*tingkat|single[\s-]*stor|one[\s-]*stor|(?<![\d.])1[\s-]*(sty|stor)/i, "Teres 1 Tingkat"],
   [/teres|terrace/i, "Teres"],
   [/tanah|land\b|lot\s*banglo/i, "Tanah"],
   [/kedai|shop\s?lot|shophouse/i, "Kedai"],
@@ -80,7 +81,22 @@ function nombor(s: string): number {
   return Number(s.replace(/[,\s]/g, ""));
 }
 
-function cariHarga(t: string): number | null {
+const POLA_HARGA_RM = /rm\s*([\d.,]+)\s*(juta|mil|million|m|k|ribu)?\b/gi;
+const HARGA_TURUN = /turun|price\s*(drop|go(es)?\s*down)|go(es)?\s*down|\bnow\b|harga\s*baru|➡|→|\(new\)/i;
+function cariHarga(asal: string): number | null {
+  const t = asal.replace(/(\d),\s+(\d{3})\b/g, "$1,$2"); // "RM325, 000" -> "RM325,000"
+  if (HARGA_TURUN.test(t)) {
+    // Harga diturunkan ("RM520K -> RM500K -> NOW RM460k"): ambil harga terendah yang disebut
+    const semua: number[] = [];
+    for (const m of t.matchAll(POLA_HARGA_RM)) {
+      let n = nombor(m[1].replace(/[.,]$/, ""));
+      const u = (m[2] || "").toLowerCase();
+      if (["juta", "mil", "million", "m"].includes(u)) n *= 1_000_000; else if (["k", "ribu"].includes(u)) n *= 1_000;
+      if (n >= 10_000 && n < 100_000_000) semua.push(Math.round(n));
+    }
+    for (const m of t.matchAll(/(?:now|turun|➡️?|→)\s*(?:rm\s*)?([\d.,]+)\s*k\b/gi)) { const n = nombor(m[1]) * 1000; if (n >= 10_000) semua.push(n); }
+    if (semua.length) return Math.min(...semua);
+  }
   // "RM 450,000", "RM450k", "RM 1.2 juta", "Harga: 450,000", "450K"
   const pola = [
     /rm\s*([\d.,]+)\s*(juta|mil|million|m)\b/i,
@@ -113,17 +129,22 @@ function cariBilik(t: string): { bilik: number | null; bilik_air: number | null 
   if (ba) bilik_air = +ba[1];
   const bt = t.match(/(\d)\s*(bilik(?!\s*air)|bedroom|bed\b|rooms?\b)/i);
   if (bt) bilik = +bt[1];
+  // Berlabel: "Bedrooms : 6", "Beds: 4", "Bathroom : 3" – paling jelas, diutamakan
+  const lb = t.match(/(?:bilik\s*tidur|bedrooms?|beds?)\s*[:：]\s*(\d{1,2})\b/i);
+  if (lb) bilik = +lb[1];
+  const lba = t.match(/(?:bilik\s*air|bathrooms?|baths?|toilets?|tandas)\s*[:：]\s*(\d{1,2})\b/i);
+  if (lba) bilik_air = +lba[1];
   return { bilik, bilik_air };
 }
 
 function cariLuas(t: string): { kps: number | null; tanah: string | null } {
   const barisTanah = t.split("\n").filter((b) => /tanah|land|\blot\b|plot/i.test(b));
-  const tanah = barisTanah.map((b) => b.match(/(\d{2,3})\s*'?\s*(?:ft|kaki)?\s*[x×]\s*(\d{2,3})/i)).find(Boolean)
-    ?? t.match(/(?:tanah|land|lot)[^\d\n]{0,15}(\d+)\s*'?\s*[x×]\s*(\d+)/i);
+  const tanah = barisTanah.map((b) => b.match(/(\d{2,3})\s*['’′]?\s*(?:ft|kaki)?\s*[x×]\s*['’′]?\s*(\d{2,3})/i)).find(Boolean)
+    ?? t.match(/(?:tanah|land|lot)[^\d\n]{0,15}(\d+)\s*['’′]?\s*[x×]\s*['’′]?\s*(\d+)/i);
   const tanahUmum = !tanah ? t.match(/(?:^|[\s•\-*])(\d{2})\s*'?\s*[x×]\s*(\d{2,3})\s*'?\s*(?:ft|kaki|sq\.?\s*ft|sf|sqft)?\b/i) : null;
   const tanahKps = !tanah && !tanahUmum ? barisTanah.map((b) => b.match(/([\d][\d,]{2,})\s*(?:kps|sf|sqft|sq\.?\s?ft|kaki\s*persegi)/i)).find(Boolean) : null;
   // Keluasan binaan: utamakan baris "Built up"; abaikan baris keluasan TANAH (Land area / tanah / lot)
-  const KPS = /([\d][\d,]{2,})\s*(kps|sf|sqft|sq\.?\s?ft|kaki\s*persegi)/i;
+  const KPS = /([\d][\d,]{2,})\s*\+*\s*(kps|sf|sqft|sq\.?\s?ft|kaki\s*persegi)/i;
   const barisT = t.split("\n");
   const bu = barisT.find((b) => /built[\s-]?up|\bbu\b|binaan|floor\s*area|keluasan\s*rumah/i.test(b) && KPS.test(b));
   const lain = barisT.find((b) => KPS.test(b) && !/land|tanah|\blot\b|plot/i.test(b));
@@ -135,9 +156,117 @@ function cariLuas(t: string): { kps: number | null; tanah: string | null } {
   };
 }
 
-function cariLabel(t: string, label: RegExp): string | null {
+function cariLabel(t: string, label: RegExp, barisSeterusnya = false): string | null {
   const m = t.match(new RegExp(`(?:^|\\n)\\s*[^\\w\\n]*\\s*(?:${label.source})\\s*[:：\\-–]\\s*(.+)`, "i"));
-  return m ? m[1].trim().replace(/[*_]+/g, "").slice(0, 80) : null;
+  if (m) return m[1].trim().replace(/[*_]+/g, "").slice(0, 80);
+  if (!barisSeterusnya) return null;
+  // "LOCATION:\nSungai Buloh Country Resort, Saujana Utama" -> nilai pada baris seterusnya
+  const n = t.match(new RegExp(`(?:^|\\n)\\s*[^\\w\\n]*\\s*(?:${label.source})\\s*[:：]?\\s*\\n\\s*([^\\n]+)`, "i"));
+  return n ? n[1].trim().replace(/[*_•\-]+/g, " ").trim().slice(0, 80) : null;
+}
+
+// ---------- Tempat: kawasan & taman yang dikenali ----------
+// Kawasan laman (data/kawasan + data/alias.json). [ejaan dalam teks, nama rasmi]. Ejaan lebih panjang didahulukan.
+const KAWASAN_DIKENAL: [string, string][] = ([
+  ["Bandar Saujana Utama", "Bandar Saujana Utama"], ["Bdr Saujana Utama", "Bandar Saujana Utama"], ["Saujana Utama", "Bandar Saujana Utama"],
+  ["Bandar Puncak Alam", "Puncak Alam"], ["Puncak Alam", "Puncak Alam"],
+  ["Bandar Tasik Puteri", "Bandar Tasik Puteri"], ["Bdr Tasik Puteri", "Bandar Tasik Puteri"], ["Tasik Puteri", "Bandar Tasik Puteri"],
+  ["Meru, Klang", "Meru, Klang"], ["Meru Klang", "Meru, Klang"], ["Meru, Kelang", "Meru, Klang"],
+  ["Sungai Buloh", "Sungai Buloh"], ["Sg. Buloh", "Sungai Buloh"], ["Sg Buloh", "Sungai Buloh"],
+  ["Bukit Rahman Putra", "Bukit Rahman Putra"], ["Jalan Kebun Bharu", "Jalan Kebun Bharu"], ["Damansara Damai", "Damansara Damai"],
+  ["Kota Damansara", "Kota Damansara"], ["Subang Bestari", "Subang Bestari"], ["Subang Jaya", "Subang Jaya"], ["Seri Kembangan", "Seri Kembangan"],
+  ["Petaling Jaya", "Petaling Jaya"], ["Wangsa Melawati", "Wangsa Melawati"], ["Wangsa Maju", "Wangsa Maju"], ["Kuala Selangor", "Kuala Selangor"],
+  ["Salak Tinggi", "Salak Tinggi"], ["Setia Alam", "Setia Alam"], ["Shah Alam", "Shah Alam"], ["Batu Caves", "Batu Caves"],
+  ["Bestari Jaya", "Bestari Jaya"], ["Olak Lempit", "Olak Lempit, Banting"], ["Cyberjaya", "Cyberjaya"], ["Putrajaya", "Putrajaya"],
+  ["Ampang", "Ampang"], ["Bangi", "Bangi"], ["Cheras", "Cheras"], ["Dengkil", "Dengkil"], ["Gombak", "Gombak"], ["Kajang", "Kajang"],
+  ["Kepong", "Kepong"], ["Kundang", "Kundang"], ["Mantin", "Mantin"], ["Puchong", "Puchong"], ["Rawang", "Rawang"], ["Selayang", "Selayang"],
+  ["Semenyih", "Semenyih"], ["Sentul", "Sentul"], ["Serendah", "Serendah"], ["Setapak", "Setapak"], ["Banting", "Banting"], ["Klang", "Klang"],
+] as [string, string][]).sort((a, b) => b[0].length - a[0].length);
+
+// Taman/projek yang dikenali di mana-mana dalam teks -> [pola, nama rasmi (data/alias.json), kawasan]
+const TAMAN_DIKENAL: [RegExp, string, string][] = [
+  [/sungai\s*buloh\s*country\s*resort|\bsg\.?\s*buloh\s*country\s*resort|\bSBCR\b/i, "Sungai Buloh Country Resort (SBCR)", "Bandar Saujana Utama"],
+  [/\bs(?:e)?ri\s*pristana\b/i, "Seri Pristana", "Bandar Saujana Utama"],
+];
+
+const lariRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const reKawasan = (v: string) => new RegExp(`(?<![\\p{L}\\p{N}])${lariRe(v).replace(/\s+/g, "\\s+")}(?![\\p{L}\\p{N}])${v === "Klang" ? "(?!\\s*valley)" : ""}`, "iu");
+
+// Baris yang HURUF BESAR sepenuhnya -> Huruf Awal, supaya pengesan nama (Taman X, kawasan) berfungsi
+function hurufAwal(t: string): string {
+  return t.split("\n").map((b) => {
+    const huruf = b.replace(/[^\p{L}]/gu, "");
+    if (huruf.length < 4 || huruf !== huruf.toUpperCase()) return b;
+    return b.toLowerCase().replace(/(^|[^\p{L}'’])(\p{L})/gu, (_, a, c) => a + c.toUpperCase());
+  }).join("\n");
+}
+
+function kanonKawasan(s: string | null): string | null {
+  if (!s) return null;
+  const x = s.trim().replace(/[.]+$/, "");
+  return KAWASAN_DIKENAL.find(([v]) => v.toLowerCase() === x.toLowerCase())?.[1] ?? x;
+}
+
+// Kawasan dikenali dalam teks. tepat=true: teks mesti SAMA dengan satu ejaan (untuk bahagian lokasi "a, b, c").
+function kawasanDalam(s: string, tepat = false): string | null {
+  if (!s) return null;
+  let x = s;
+  for (const [re] of TAMAN_DIKENAL) x = x.replace(new RegExp(re.source, "gi"), " | ");
+  if (tepat) {
+    const y = x.trim().replace(/[.]+$/, "").toLowerCase();
+    return KAWASAN_DIKENAL.find(([v]) => v.toLowerCase() === y)?.[1] ?? null;
+  }
+  let terbaik: { i: number; n: string } | null = null;
+  for (const [v, n] of KAWASAN_DIKENAL) {
+    for (const m of x.matchAll(new RegExp(reKawasan(v).source, "giu"))) {
+      const sebelum = x.slice(Math.max(0, m.index! - 25), m.index!);
+      // "Taman Selayang Mulia" (nama taman) dan "Majlis Perbandaran Selayang" (PBT) bukan lokasi hartanah
+      if (new RegExp(`\\b${NAMA_TAMAN}\\s+$`, "i").test(sebelum) && !/^(bandar|bdr)\b/i.test(v)) continue;
+      if (/(perbandaran|bandaraya|daerah|\bmp|\bmb)\s+$/i.test(sebelum)) continue;
+      if (terbaik === null || m.index! < terbaik.i) terbaik = { i: m.index!, n };
+      break;
+    }
+  }
+  return terbaik?.n ?? null;
+}
+
+// "Taman Seri Alam Saujana" (dari "...Taman Seri Alam Saujana Utama") -> "Taman Seri Alam":
+// potong nama taman di tempat nama kawasan bermula jika kawasan itu melepasi hujung padanan.
+function potongKawasan(taman: string, baki: string): string {
+  let hasil = taman;
+  for (const [v] of KAWASAN_DIKENAL) {
+    const m = baki.match(reKawasan(v));
+    if (!m || m.index! <= 0 || m.index! >= taman.length) continue;
+    if (m.index! + m[0].length >= taman.length) {
+      const calon = taman.slice(0, m.index!).trim().replace(/[,\s]+$/, "");
+      if (calon.split(/\s+/).length >= 2 && calon.length < hasil.length) hasil = calon;
+    }
+  }
+  return hasil;
+}
+
+// Baris pengumuman / harga / pengepala yang bukan tajuk listing
+const BARIS_BISING = /new\s*listing|^\W*(wts|for\s*sale|dijual|untuk\s*dijual)\W*(\(.*\))?\W*$|below\s*market|price\s*(go(es)?\s*)?down|price\s*drop|asking\s*price|harga|^\W*rm\s*\d|^[=\-_*~.➖\s]+$|^\W*(details?|butiran|property\s*details?)\W*$/i;
+function barisAwal(t: string, n = 4): string {
+  return t.split("\n").map((b) => b.trim()).filter((b) => b.replace(/[^\p{L}]/gu, "").length >= 3 && !BARIS_BISING.test(b)).slice(0, n).join("\n");
+}
+
+// Baris yang jelas BUKAN nama tempat (untuk elak "Malay Reserve" / "Freehold" dibaca sebagai kawasan)
+const BUKAN_TEMPAT = /malay\s*reserve|rizab|bumi|\blot\b|freehold|leasehold|pajakan|pegangan|harga|\brm\s*\d|bilik|rooms?\b|bed|bath|sqft|kps|renovat|furnish|perabot|facing|menghadap/i;
+
+// Nama projek dari tajuk, cth "BIG LAND | 1.5 Storey Bungalow, Anggerik Garden, Saujana Utama" -> "Anggerik Garden"
+const ISI_TAJUK = /\b(?:for\s*sale|wts|untuk\s*dijual|dijual|termurah(?:\s*dalam\s*pasaran)?|murah|below\s*market|new\s*listing|hot\s*deal|big\s*land|near(?:by)?\s+\p{L}+|berhampiran\s+\p{L}+|(?:\d(?:\.\d)?|single|double|triple|one|two|three|satu|dua|tiga)[\s-]*(?:and\s*half\s*)?(?:stor(?:e)?y(?:s)?|tingkat)|setingkat|terrace(?:\s*house)?|teres|house|rumah|bungalows?|banglo|semi[\s-]*d|cluster|town\s*house|apartment|apartmen|pangsapuri|flat|kondo(?:minium)?|condo(?:minium)?|service[d]?\s*(?:apartment|residence)|residential(?:\s*land)?|building\s*land|land|tanah|corner\s*lot|end\s*lot|intermediate|lot|renovated|renovate|reno|extend(?:ed)?|fully|furnished|unit|with\s*\d+\s*rooms?|\d+\s*rooms?|freehold|leasehold|[\d,]+\s*(?:sqft|sq\.?\s*ft|sf|kps)|sale|for|the\s*best)\b/giu;
+function tamanDariTajuk(t: string): string | null {
+  for (const baris of barisAwal(t).split("\n")) {
+    let s = baris.replace(/[^\p{L}\p{N}\s,|@()&'’.\-–]/gu, " ");
+    for (const [v] of KAWASAN_DIKENAL) s = s.replace(new RegExp(reKawasan(v).source, "giu"), " | ");
+    for (const n of NEGERI) s = s.replace(new RegExp(`\\b${n}\\b`, "gi"), " | ");
+    s = s.replace(ISI_TAJUK, " | ").replace(/&/g, " | ");
+    const cebisan = s.split(/[|,@()\-–]+/).map((x) => x.replace(/\s+/g, " ").replace(/^[.\s]+|[.\s]+$/g, "").trim());
+    const pilih = cebisan.find((x) => x.length >= 3 && /^[\p{Lu}\d]/u.test(x) && x.split(" ").length <= 5 && /\p{L}{3,}/u.test(x));
+    if (pilih) return pilih;
+  }
+  return null;
 }
 
 export function bacaKapsyen(t: string): Hasil {
@@ -151,33 +280,59 @@ export function bacaKapsyen(t: string): Hasil {
   if (!negeri && /\bKL\b/.test(t)) negeri = "Kuala Lumpur";
   if (!negeri && /\bN\.?\s?9\b|\bNS\b/i.test(t)) negeri = "Negeri Sembilan";
 
-  let taman = cariLabel(t, /taman|projek|nama\s*projek|project/);
-  let kawasan = cariLabel(t, /kawasan|location|area/);
-  const lokasi = cariLabel(t, /lokasi|alamat/) ?? t.match(/📍\s*(.+)/)?.[1]?.trim() ?? null;
+  // Teks untuk mengesan tempat: baris HURUF BESAR ditukar ke Huruf Awal ("TAMAN SUNWAY" -> "Taman Sunway").
+  const tt = hurufAwal(t);
+  let taman = cariLabel(tt, /taman|projek|nama\s*projek|project/);
+  let kawasan = kanonKawasan(cariLabel(tt, /kawasan|area/));
+  // Taman/projek yang dikenali (cth SBCR, Seri Pristana) – di mana-mana dalam teks; ada kawasan tetapnya.
+  const dikenal = TAMAN_DIKENAL.find(([re]) => re.test(t));
+  let kawasanTaman: string | null = null;
+  if (dikenal) { if (!taman) taman = dikenal[1]; kawasanTaman = dikenal[2]; }
+  // Lokasi: label (nilai pada baris sama atau baris seterusnya) dan semua baris 📍 – pilih yang paling terperinci
+  const calonLokasi = [cariLabel(tt, /lokasi|alamat|location/, true), ...[...tt.matchAll(/📍\s*(.+)/g)].map((m) => m[1].trim())].filter(Boolean) as string[];
+  const lokasi = calonLokasi.sort((a, b) => b.split(/[,|]/).length - a.split(/[,|]/).length)[0] ?? null;
   if (lokasi) {
     // "Taman Mawar, Salak Tinggi, Selangor" -> taman, kawasan (negeri dibuang)
-    const bahagian = lokasi.split(/[,|]/).map((s) => s.trim()).filter((s) => s && !NEGERI.some((n) => n.toLowerCase() === s.toLowerCase()));
-    const iTaman = bahagian.findIndex((s) => PREFIKS_TAMAN.test(s));
+    const bahagian = lokasi.split(/[,|]/).map((s) => s.trim().replace(/[.]+$/, "")).filter((s) => s && !NEGERI.some((n) => n.toLowerCase() === s.toLowerCase()));
+    const iKawasan = bahagian.findIndex((s) => !!kawasanDalam(s, true));
+    const iTaman = bahagian.findIndex((s, i) => i !== iKawasan && PREFIKS_TAMAN.test(s) && !kawasanDalam(s, true));
     if (!taman && iTaman >= 0) taman = bahagian[iTaman];
+    if (!kawasan && iKawasan >= 0) kawasan = kawasanDalam(bahagian[iKawasan], true);
+    // "Country Homes, Rawang" -> taman = bahagian pertama yang bukan kawasan
+    if (!taman && iKawasan > 0 && !/^(jalan|jln|lorong|persiaran)\b/i.test(bahagian[0])) taman = bahagian[0];
     if (!kawasan) kawasan = bahagian.find((_, i) => i !== iTaman) ?? (bahagian.length ? null : lokasi);
   }
-  if (!taman) taman = t.match(new RegExp(`\\b${NAMA_TAMAN}[ \\t]+[A-Z][a-z'][\\w']*(?:[ \\t]+(?:[A-Z][a-z'][\\w']*|\\d+\\b)){0,3}`))?.[0] ?? null;
+  if (!taman) {
+    // "Taman X" / "Residensi X" – langkau padanan yang sebenarnya nama kawasan ("Bandar Puncak Alam", "Saujana Utama")
+    for (const m of tt.matchAll(new RegExp(`\\b${NAMA_TAMAN}[ \\t]+[A-Z][a-z'][\\w']*(?:[ \\t]+(?:[A-Z][a-z'][\\w']*|\\d+\\b)){0,3}`, "g"))) {
+      const calon = potongKawasan(m[0], tt.slice(m.index!));
+      if (kawasanDalam(calon, true) || kawasanDalam(calon) === kanonKawasan(calon)) continue;
+      if (KAWASAN_DIKENAL.some(([v]) => calon.toLowerCase().startsWith(v.toLowerCase()))) continue;
+      taman = calon; break;
+    }
+  }
+  // Kawasan dari tajuk / baris awal (nama kawasan yang dikenali), kemudian seluruh teks
+  if (!kawasan) kawasan = kawasanDalam(barisAwal(tt)) ?? null;
   if (taman && !kawasan) {
     // "Taman Amansari\nBukit Rahman Putra\nSg. Buloh" -> kawasan = baris selepas taman
-    const baris = t.split("\n").map((b) => b.trim());
+    const baris = tt.split("\n").map((b) => b.trim());
     const i = baris.findIndex((b) => b.startsWith(taman!));
     const seterusnya = i >= 0 ? baris[i + 1] : "";
-    if (seterusnya && /^[\p{L}][\p{L} .'-]{2,30}$/u.test(seterusnya) && !NEGERI.some((n) => n.toLowerCase() === seterusnya.toLowerCase())) kawasan = seterusnya;
+    if (seterusnya && /^[\p{L}][\p{L} .'-]{2,30}$/u.test(seterusnya) && !NEGERI.some((n) => n.toLowerCase() === seterusnya.toLowerCase()) && !BUKAN_TEMPAT.test(seterusnya)) kawasan = seterusnya.replace(/[.]+$/, "");
   }
   if (taman && !kawasan) {
     // "Bandar Tasik Puteri, Rawang" -> kawasan "Rawang"
-    const m = t.match(new RegExp(`${taman.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*,\\s*([A-Z][\\w' ]{2,30})`));
-    if (m && !NEGERI.some((n) => n.toLowerCase() === m[1].trim().toLowerCase())) kawasan = m[1].trim();
+    const m = tt.match(new RegExp(`${taman.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*,\\s*([A-Z][\\w' ]{2,30})`));
+    if (m && !NEGERI.some((n) => n.toLowerCase() === m[1].trim().toLowerCase()) && !BUKAN_TEMPAT.test(m[1])) kawasan = m[1].trim();
   }
+  if (!kawasan) kawasan = kawasanDalam(tt.replace(/(?:SK|SMK|SJK|SRA|KTM|LRT|MRT|stesen|station|hospital|uitm|masjid|surau)\s+[\p{L} ()]*/giu, " ")) ?? null;
+  // Taman dikenali menentukan kawasan (cth SBCR -> Bandar Saujana Utama walaupun 📍 sebut Sungai Buloh)
+  if (kawasanTaman) kawasan = kawasanTaman;
   if (taman && kawasan && taman.toLowerCase() === kawasan.toLowerCase()) kawasan = null;
+  if (!taman) taman = tamanDariTajuk(tt);
   if (!taman) {
     // "For Sale: Condominium Seasons Garden Residences" -> "Seasons Garden Residences"
-    let baris = (t.split("\n").find((l) => l.trim()) || "")
+    let baris = (tt.split("\n").find((l) => l.trim()) || "")
       .replace(/[^\p{L}\p{N}\s&'.,-]/gu, " ")
       .replace(/\b(for\s*sale|dijual|untuk\s*dijual|sold|terjual|hot\s*deal|murah|new|baru)\b\s*:?/gi, " ");
     for (const [p] of JENIS) baris = baris.replace(new RegExp(`(?:${p.source})\\w*`, "gi"), " ");
@@ -187,7 +342,6 @@ export function bacaKapsyen(t: string): Hasil {
     const k = lain.map((x) => x.replace(/^(seksyen|presint|jalan|jln)\s*\d*\s*/i, "").trim()).find((x) => x.length >= 3 && !NEGERI.some((n) => n.toLowerCase() === x.toLowerCase()));
     if (!kawasan && k) kawasan = k;
   }
-
   let pegangan: string | null = null;
   if (/freehold|pegangan\s*bebas|hak\s*milik\s*kekal/i.test(t)) pegangan = "Pegangan bebas";
   else if (/leasehold|pajakan/i.test(t)) pegangan = "Pajakan";
@@ -200,20 +354,22 @@ export function bacaKapsyen(t: string): Hasil {
 
   let perabot: string | null = null;
   if (/fully\s*furnish|perabot\s*penuh|berperabot\s*penuh/i.test(t)) perabot = "Berperabot penuh";
-  else if (/partial(ly)?\s*furnish|separa\s*perabot|semi[\s-]*furnish/i.test(t)) perabot = "Separa perabot";
+  else if (/partial(ly)?\s*furnish|partly\s*furnish|separa\s*perabot|semi[\s-]*furnish/i.test(t)) perabot = "Separa perabot";
   else if (/unfurnish|tanpa\s*perabot|tiada\s*perabot/i.test(t)) perabot = "Tiada perabot";
 
   let keadaan: string | null = null;
-  if (/fully\s*renovat|ubah\s*suai\s*penuh|full\s*reno/i.test(t)) keadaan = "Diubah suai penuh";
+  if (/fully\s*(extended\s*(&|and)\s*)?renovat|ubah\s*suai\s*penuh|full\s*reno/i.test(t)) keadaan = "Diubah suai penuh";
   else if (/renovat|ubah\s*suai|extended|extend/i.test(t)) keadaan = "Diubah suai sebahagian";
   else if (/basic\s*unit|asal|original\s*condition/i.test(t)) keadaan = "Asal";
   else if (/brand\s*new|baru\b|new\s*unit/i.test(t)) keadaan = "Baru";
 
-  const arahM = t.match(/(?:facing|menghadap|face)\s*[:\-]?\s*([^\n,.]{3,40})/i)?.[1]?.trim();
+  // "Not facing other house" / "tak menghadap rumah lain" BUKAN arah
+  const arahM = [...t.matchAll(/(not\s+|tak\s+|tidak\s+)?(?:facing|menghadap|face)\s*[:\-]?\s*([^\n,.]{3,40})/gi)].find((m) => !m[1])?.[2]?.trim()
+    ?? t.match(/arah(?:\s*hadapan)?(?:\s*rumah)?\s*[:：]\s*([^\n,.]{3,30})/i)?.[1]?.trim();
   const arahBersih = arahM?.replace(/[^\p{L}\p{N}\s-]/gu, "").trim();
-  const ARAH: [RegExp, string][] = [[/^open|lapang/i, "kawasan lapang"], [/playground|taman\s*permainan/i, "taman permainan"], [/field|padang/i, "padang"], [/main\s*road|jalan\s*besar|jalan\s*utama/i, "jalan utama"], [/lake|tasik/i, "tasik"], [/north|utara/i, "utara"], [/south|selatan/i, "selatan"], [/east|timur/i, "timur"], [/west|barat/i, "barat"]];
+  const ARAH: [RegExp, string][] = [[/^open|lapang/i, "kawasan lapang"], [/playground|taman\s*permainan/i, "taman permainan"], [/field|padang/i, "padang"], [/main\s*road|jalan\s*besar|jalan\s*utama/i, "jalan utama"], [/lake|tasik/i, "tasik"], [/north\s*-?\s*west|barat\s*laut/i, "barat laut"], [/north\s*-?\s*east|timur\s*laut/i, "timur laut"], [/south\s*-?\s*east|tenggara/i, "tenggara"], [/south\s*-?\s*west|barat\s*daya/i, "barat daya"], [/north|utara/i, "utara"], [/south|selatan/i, "selatan"], [/east|timur/i, "timur"], [/west|barat/i, "barat"]];
   const arah = arahBersih ? `Menghadap ${ARAH.find(([re]) => re.test(arahBersih))?.[1] ?? arahBersih}` : null;
-  const yuran = t.match(/(?:maintenance|yuran|service\s*charge|maint\.?)[^\d\n]{0,25}([\d,]+(?:\.\d+)?)/i);
+  const yuran = t.match(/(?:maintenance|yuran|service\s*charge|maint\.?|security\s*fee|guard(?:ed)?\s*fee)[^\d\n]{0,25}([\d,]+(?:\.\d+)?)/i);
 
   // Senarai di bawah tajuk AMENITIES / FACILITIES / ACCESS / KEMUDAHAN / LOKASI
   const kemudahan: string[] = [];
@@ -356,6 +512,13 @@ async function panggilAIAsal(arahan: string): Promise<any | null> {
   return null;
 }
 
+// "11,990 kaki" / "11990 sqft" (keluasan, bukan ukuran) -> "11,990 kps"
+export function unitTanah(v: any): any {
+  if (typeof v !== "string") return v;
+  const m = v.trim().match(/^([\d][\d,.]*)\s*(kaki(?:\s*persegi)?|sq\.?\s*ft|sqft|sf|kps)$/i);
+  return m ? `${nombor(m[1]).toLocaleString("en-US")} kps` : v;
+}
+
 async function bacaDenganAI(t: string, asas: Hasil): Promise<Hasil> {
   const { pilihan } = await pilihanSedia();
   const sahkan = (h: Hasil): Hasil => {
@@ -364,7 +527,7 @@ async function bacaDenganAI(t: string, asas: Hasil): Promise<Hasil> {
   };
   if (!t.trim() || (!env("ANTHROPIC_API_KEY") && !env("GEMINI_API_KEY"))) return sahkan(asas);
   const senarai = (k: string) => (pilihan[k]?.length ? pilihan[k].map((x) => `"${x}"`).join(" | ") : "teks bebas");
-  const arahan = `Anda pembantu ejen hartanah Malaysia. Teks di bawah ialah listing yang diforward dari Telegram (mungkin Bahasa Inggeris, Melayu atau campuran). Tugas: 1. "penerangan_bm": terjemah SELURUH teks ke Bahasa Melayu standard yang ringkas dan profesional. Kekalkan susunan, baris, senarai bertitik (-) dan nama khas (nama taman, projek, jalan, LRT/MRT, AEON, lebuh raya). Jangan tambah maklumat baharu. Jangan masukkan nama ejen, telefon, REN atau agensi. 2. Ekstrak butiran. Guna null jika TIADA dalam teks. JANGAN teka. - jenis: ${senarai("jenis")} - taman: nama taman/projek SAHAJA (cth "Seasons Garden Residences"); kawasan: bandar/kawasan (cth "Wangsa Maju"); negeri - harga (nombor RM), bilik, bilik_air, keluasan_kps (nombor kaki persegi binaan) - keluasan_tanah: teks dengan format "22 × 75 kaki" - pegangan: ${senarai("pegangan")} - status_lot (status bumiputera lot, BUKAN lot tepi/tengah): ${senarai("status_lot")} - arah: arah hadapan rumah, cth "Menghadap timur" atau "Menghadap taman" - keadaan: ${senarai("keadaan")} - perabot: ${senarai("perabot")} - yuran_penyelenggaraan: nombor RM sebulan - kemudahan: senarai (array) lokasi & kemudahan berhampiran dalam BM, satu item setiap baris, cth "AEON Rawang", "Lebuh Raya PLUS", "SK Bandar Tasik Puteri" - ringkasan: 2–3 ayat BM: rumah apa, di mana, harga, sesuai untuk siapa — HANYA berdasarkan fakta dalam teks - status: "dijual" atau "terjual" Jawab JSON sahaja dengan kunci: penerangan_bm, jenis, taman, kawasan, negeri, harga, bilik, bilik_air, keluasan_kps, keluasan_tanah, pegangan, status_lot, arah, keadaan, perabot, yuran_penyelenggaraan, kemudahan, ringkasan, status. Teks: ${t}`;
+  const arahan = `Anda pembantu ejen hartanah Malaysia. Teks di bawah ialah listing yang diforward dari Telegram (mungkin Bahasa Inggeris, Melayu atau campuran). Tugas: 1. "penerangan_bm": terjemah SELURUH teks ke Bahasa Melayu standard yang ringkas dan profesional. Kekalkan susunan, baris, senarai bertitik (-) dan nama khas (nama taman, projek, jalan, LRT/MRT, AEON, lebuh raya). Jangan tambah maklumat baharu. Jangan masukkan nama ejen, telefon, REN atau agensi. 2. Ekstrak butiran. Guna null jika TIADA dalam teks. JANGAN teka. - jenis: ${senarai("jenis")} - taman: nama taman/projek SAHAJA (cth "Seasons Garden Residences"); kawasan: bandar/kawasan (cth "Wangsa Maju"); negeri - harga (nombor RM), bilik, bilik_air, keluasan_kps (nombor kaki persegi binaan) - keluasan_tanah: jika ukuran diberi guna format "22 × 75 kaki"; jika hanya keluasan diberi guna format "11,990 kps" (BUKAN "kaki") - pegangan: ${senarai("pegangan")} - status_lot (status bumiputera lot, BUKAN lot tepi/tengah): ${senarai("status_lot")} - arah: arah hadapan rumah, cth "Menghadap timur" atau "Menghadap taman" - keadaan: ${senarai("keadaan")} - perabot: ${senarai("perabot")} - yuran_penyelenggaraan: nombor RM sebulan - kemudahan: senarai (array) lokasi & kemudahan berhampiran dalam BM, satu item setiap baris, cth "AEON Rawang", "Lebuh Raya PLUS", "SK Bandar Tasik Puteri" - ringkasan: 2–3 ayat BM: rumah apa, di mana, harga, sesuai untuk siapa — HANYA berdasarkan fakta dalam teks - status: "dijual" atau "terjual" Jawab JSON sahaja dengan kunci: penerangan_bm, jenis, taman, kawasan, negeri, harga, bilik, bilik_air, keluasan_kps, keluasan_tanah, pegangan, status_lot, arah, keadaan, perabot, yuran_penyelenggaraan, kemudahan, ringkasan, status. Teks: ${t}`;
   const g = await panggilAI(arahan);
   if (g) {
     const hasil: any = { ...asas };
@@ -378,6 +541,7 @@ async function bacaDenganAI(t: string, asas: Hasil): Promise<Hasil> {
       if (typeof hasil[k] === "string") hasil[k] = Number(hasil[k].replace(/[^\d.]/g, "")) || null;
     }
     hasil.status = g.status === "terjual" || asas.status === "terjual" ? "terjual" : "dijual";
+    hasil.keluasan_tanah = unitTanah(hasil.keluasan_tanah);
     return sahkan(hasil as Hasil);
   }
   return sahkan(asas); // AI gagal -> guna hasil regex (tanpa terjemahan)
@@ -518,6 +682,8 @@ function barisKotor(b: string): boolean {
 function barisNama(b: string): boolean {
   const t = b.trim();
   if (!t || MILIK_ZACK.test(t)) return false;
+  // Baris ciri hartanah pendek ("Freehold | Bumi Lot", "Rumah bawah") bukan tandatangan ejen
+  if (/freehold|leasehold|bumi|\blot\b|bilik|rumah|tandas|sqft|kps|facing|menghadap|reno|furnish|perabot|pegangan|pajakan|tingkat|storey|reserve|title|geran/i.test(t)) return false;
   if (/^[-•*·▪️✅➡️👉]/u.test(t) || /[:：]/.test(t) || /\d/.test(t) || /^[=\-_*~.]+$/.test(t)) return false;
   return t.split(/\s+/).length <= 5 && t.length <= 40;
 }
@@ -601,7 +767,7 @@ export function butiranEjen(post: any, dibuang: string[]) {
   if (!nama) nama = dibuang.find((b) => barisNama(b) && !BUKAN_NAMA.test(b)) ?? null;
   if (!nama) {
     // "Call Ahmad 012-..." / "PIC: Ahmad" -> ambil perkataan selepas kata kunci
-    const m = dibuang.join("\n").match(/(?:[Cc]all|CALL|[Ww]hats\s*[Aa]pp|[Ww][Aa]\b|[Hh]ubungi|HUBUNGI|PIC|[Pp]ic|[Ee]jen|[Aa]gent)\s*[:\-/]?\s*(?:\/\s*[Ww]hats\s*[Aa]pp\s*:?\s*)?([A-Z][A-Za-z@'.]+(?:\s+[A-Z][A-Za-z@'.]+){0,3})/);
+    const m = dibuang.join("\n").match(/(?:[Cc]all|CALL|[Cc]ontact|CONTACT|[Ww]hats\s*[Aa]pp|[Ww][Aa]\b|[Hh]ubungi|HUBUNGI|PIC|[Pp]ic|[Ee]jen|[Aa]gent)\s*[:\-/]?\s*(?:\/\s*[Ww]hats\s*[Aa]pp\s*:?\s*)?([A-Z][A-Za-z@'.]+(?:\s+[A-Z][A-Za-z@'.]+){0,3})/);
     if (m && !BUKAN_NAMA.test(m[1])) nama = m[1];
   }
   if (!nama && o?.author_signature) nama = o.author_signature;
