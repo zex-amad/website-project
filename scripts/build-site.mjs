@@ -17,7 +17,7 @@ const SITE = "https://zackahmad.my";
 const SB_URL = "https://ukblmuvaymkoszpcsxie.supabase.co";
 const SB_KEY = "sb_publishable_cHiug_yiGs3kPzNvSrOyWg_UwbKMICU"; // kunci awam (dilindungi RLS)
 const WA = "60196071970";
-const EXCLUDE = new Set([".git", ".github", "scripts", "supabase", "data", "_site", "node_modules", "README.md", "sitemap.xml", "indexnow-urls.json"]);
+const EXCLUDE = new Set([".git", ".github", "scripts", "tests", "supabase", "data", "_site", "node_modules", "README.md", "sitemap.xml", "indexnow-urls.json"]);
 
 // Kawasan tetap di laman utama (mesti sama dengan senarai AREAS dalam index.html)
 const AREAS = [

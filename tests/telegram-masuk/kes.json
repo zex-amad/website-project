@@ -1,0 +1,107 @@
+{
+  "_nota": "Kes ujian telegram-masuk. REPO AWAM: semua nama ejen, nombor telefon, REN dan nama agensi MESTI palsu (cth 012-345 6789, REN 12345, 'Ejen Contoh'). 'sumber': 'sintetik' = ditulis ikut format biasa; 'sebenar' = post sebenar yang sudah dianonimkan. 'jangka' = jawapan betul (ikut nilai yang Zack terbitkan). Medan yang tiada dalam 'jangka' tidak disemak.",
+  "kes": [
+    {
+      "id": "emoji-teres-2-tingkat",
+      "sumber": "sintetik",
+      "teks": "🏠 FOR SALE Teres 2 Tingkat\n📍 Taman Seri Pristana, Sungai Buloh\n💰 RM 450,000 (nego)\n🛏 4 bilik 3 bilik air\n📐 Built up 1,650 sqft, Land 22x70\nFreehold | Bumi Lot\nContact Ali 012-345 6789 REN 12345 ABC Realty",
+      "jangka": {
+        "status": "dijual", "jenis": "Teres 2 Tingkat", "taman": "Taman Seri Pristana", "kawasan": "Sungai Buloh",
+        "harga": 450000, "bilik": 4, "bilik_air": 3, "keluasan_kps": 1650, "keluasan_tanah": "22 × 70 kaki",
+        "pegangan": "Pegangan bebas", "status_lot": "Bumi",
+        "penerangan_ada": ["Freehold", "Bumi Lot"],
+        "penerangan_tiada": ["012-345 6789", "REN 12345", "ABC Realty"],
+        "ejen": { "telefon": "012-345 6789", "ren": "REN 12345" }
+      }
+    },
+    {
+      "id": "kondo-inggeris-cobroke",
+      "sumber": "sintetik",
+      "teks": "FOR SALE: Condominium Seasons Garden Residences, Wangsa Maju\nRM 340,000\n3R2B\n1,055 sqft\nLeasehold, Non Bumi\nPartially furnished\nMaintenance RM 280\n\nAmenities:\n- LRT Sri Rampai 5 min\n- AEON Big Wangsa Maju\n\nInterested pls call/WhatsApp\nAminah Contoh (REN 54321)\n017-888 1234\nContoh Properties Sdn Bhd",
+      "jangka": {
+        "status": "dijual", "jenis": "Kondominium", "taman": "Seasons Garden Residences", "kawasan": "Wangsa Maju",
+        "harga": 340000, "bilik": 3, "bilik_air": 2, "keluasan_kps": 1055,
+        "pegangan": "Pajakan", "status_lot": "Bukan Bumi", "perabot": "Separa perabot", "yuran_penyelenggaraan": 280,
+        "penerangan_ada": ["LRT Sri Rampai"],
+        "penerangan_tiada": ["017-888 1234", "REN 54321", "Contoh Properties", "Aminah Contoh"],
+        "ejen": { "telefon": "017-888 1234", "ren": "REN 54321", "nama": "Aminah Contoh" }
+      }
+    },
+    {
+      "id": "tanah-bukan-kps",
+      "sumber": "sintetik",
+      "teks": "Tanah lot banglo untuk dijual\nLokasi: Country Homes, Rawang, Selangor\nKeluasan tanah: 4,000 kaki persegi\nHarga RM300k\nHak milik kekal\nKawasan berpagar, sekuriti 24 jam",
+      "jangka": {
+        "jenis": "Tanah", "taman": "Country Homes", "kawasan": "Rawang", "negeri": "Selangor",
+        "harga": 300000, "keluasan_kps": null, "keluasan_tanah": "4,000 kps", "pegangan": "Pegangan bebas"
+      }
+    },
+    {
+      "id": "terjual",
+      "sumber": "sintetik",
+      "teks": "SOLD ✅ Teres 1 Tingkat Taman Meru Permai, Klang\nRM 380k\nTerima kasih semua!",
+      "jangka": { "status": "terjual", "jenis": "Teres 1 Tingkat", "taman": "Taman Meru Permai", "kawasan": "Klang", "harga": 380000 }
+    },
+    {
+      "id": "harga-juta",
+      "sumber": "sintetik",
+      "teks": "Semi-D 2 tingkat Bukit Jelutong, Shah Alam\nRM1.19 juta\n5 bilik 4 bilik air\nBuilt up 3,542 sqft\nLand 40x80\nFreehold",
+      "jangka": { "jenis": "Semi-D", "kawasan": "Shah Alam", "harga": 1190000, "bilik": 5, "bilik_air": 4, "keluasan_kps": 3542, "keluasan_tanah": "40 × 80 kaki", "pegangan": "Pegangan bebas" }
+    },
+    {
+      "id": "malay-reserve",
+      "sumber": "sintetik",
+      "teks": "Rumah teres setingkat dah full reno\nTaman Bentara Luar, Jalan Kebun Bharu\nMalay Reserve\nRM430k\n2 bilik 2 bilik air\nTanah 22x65\nSyiling tinggi boleh buat loteng",
+      "jangka": { "jenis": "Teres 1 Tingkat", "taman": "Taman Bentara Luar", "kawasan": "Jalan Kebun Bharu", "harga": 430000, "bilik": 2, "bilik_air": 2, "keluasan_tanah": "22 × 65 kaki", "status_lot": "Malay Reserve", "keadaan": "Diubah suai penuh" }
+    },
+    {
+      "id": "pautan-dibuang-milik-zack-kekal",
+      "sumber": "sintetik",
+      "teks": "Teres 2 Tingkat Taman Mawar, Salak Tinggi\nRM 400,000\n5 bilik 3 bilik air\n1,700 sqft\nVideo walkthrough: https://youtu.be/contoh123\nKalkulator: https://zackahmad.my/kalkulator/\nMore listings www.contohhartanah.com.my",
+      "jangka": {
+        "taman": "Taman Mawar", "kawasan": "Salak Tinggi", "harga": 400000, "keluasan_kps": 1700,
+        "penerangan_ada": ["zackahmad.my"],
+        "penerangan_tiada": ["youtu.be", "contohhartanah"]
+      }
+    },
+    {
+      "id": "tiada-harga",
+      "sumber": "sintetik",
+      "teks": "Apartment Iris, Bandar Saujana Utama\n3 bilik 2 bilik air\n750 sqft\nGround floor\nOwner nego\nCall 019-222 3333",
+      "jangka": { "jenis": "Apartment", "harga": null, "bilik": 3, "bilik_air": 2, "keluasan_kps": 750, "penerangan_tiada": ["019-222 3333"] }
+    },
+    {
+      "id": "harga-bukan-keluasan",
+      "sumber": "sintetik",
+      "teks": "Double storey terrace\nTaman Selayang Mulia, Batu Caves\nBuilt up 2,100 sf\nAsking 499K\n5 bed 4 bath",
+      "jangka": { "jenis": "Teres 2 Tingkat", "taman": "Taman Selayang Mulia", "kawasan": "Batu Caves", "harga": 499000, "keluasan_kps": 2100, "bilik": 5, "bilik_air": 4 }
+    },
+    {
+      "id": "ciri-pendek-sebelum-hubungan",
+      "sumber": "sintetik",
+      "teks": "Townhouse Taman Seri Alam, Bandar Saujana Utama\nRM320k\n3 bilik 2 bilik air\nRumah bawah\nBumi lot\n\nAminah Contoh\n012-999 8888",
+      "jangka": {
+        "jenis": "Townhouse", "taman": "Taman Seri Alam", "kawasan": "Bandar Saujana Utama", "harga": 320000, "status_lot": "Bumi",
+        "penerangan_ada": ["Rumah bawah", "Bumi lot"],
+        "penerangan_tiada": ["012-999 8888", "Aminah Contoh"],
+        "ejen": { "telefon": "012-999 8888" }
+      }
+    },
+    {
+      "id": "jawatan-ejen",
+      "sumber": "sintetik",
+      "teks": "Kondo Puri Aiyu, Seksyen 22 Shah Alam\nRM320,000\n3 bilik 2 bilik air\n904 sqft\nFreehold\n\nAMINAH CONTOH\nSenior Negotiator\n+6012-345 6789\nContoh Realty",
+      "jangka": {
+        "jenis": "Kondominium", "harga": 320000, "keluasan_kps": 904, "pegangan": "Pegangan bebas",
+        "penerangan_tiada": ["AMINAH CONTOH", "Senior Negotiator", "6789", "Contoh Realty"],
+        "ejen": { "telefon": "+6012-345 6789" }
+      }
+    },
+    {
+      "id": "hadap-padang-yuran",
+      "sumber": "sintetik",
+      "teks": "Rumah 2 Tingkat Lavender Ville Fasa 2, Puncak Alam\nFacing padang\nRM 460,000\n4 bilik 3 bilik air\nBumi lot, leasehold\nMaintenance RM 35 sebulan",
+      "jangka": { "jenis": "Teres 2 Tingkat", "kawasan": "Puncak Alam", "harga": 460000, "arah": "Menghadap padang", "status_lot": "Bumi", "pegangan": "Pajakan", "yuran_penyelenggaraan": 35 }
+    }
+  ]
+}
