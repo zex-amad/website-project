@@ -304,6 +304,13 @@ table{border-collapse:collapse;font-size:15px;width:100%;max-width:560px}th,td{t
 .cap{position:absolute;left:16px;bottom:16px;background:rgba(19,32,58,.82);color:#fff;font-size:13px;padding:6px 12px;border-radius:999px}
 .band{padding:64px 0}.band.tight{padding:0 0 64px}.band.dark{background:var(--navy);color:var(--cream)}.band.white{background:#fff}
 .band-in{display:flex;flex-direction:column;gap:22px}
+.pc{margin-top:8px;display:flex;flex-direction:column;gap:16px}.pc-h{font:700 22px var(--head)}
+.pc-g{display:flex;flex-wrap:wrap;gap:14px}.pc-g::after{content:"";flex:10 1 0}
+.pc-item{position:relative;flex:var(--r) 1 calc(var(--r) * 260px);height:260px;border-radius:16px;overflow:hidden;background:#E9E4D8;display:block}
+.pc-item img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block;transition:transform .3s}.pc-item:hover img{transform:scale(1.03)}
+.pc-cap{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 12px;background:linear-gradient(transparent,rgba(19,32,58,.88));color:#F6F3EC;font-size:14px;font-weight:600;line-height:1.35}
+.pc-ak{margin-top:20px}.pc-ak .pc-g{gap:10px}.pc-ak .pc-item{height:200px;flex-basis:calc(var(--r) * 200px);border-radius:14px}
+@media (max-width:640px){.pc-g{gap:10px}.pc-item{height:150px;flex-basis:calc(var(--r) * 150px)}.pc-cap{font-size:12px;padding:22px 10px 8px}.pc-ak .pc-item{height:120px;flex-basis:calc(var(--r) * 120px)}}
 .vj{display:flex;flex-direction:column;gap:12px}.vj-h{font:800 clamp(20px,2.2vw,24px)/1.3 var(--head);color:var(--cream)}
 .vj-v{width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000}.vj-v iframe{width:100%;height:100%;border:0;display:block}
 .tz-yt{position:relative;display:block;width:100%;height:100%}.tz-yt img{width:100%;height:100%;object-fit:cover;display:block}.tz-yt span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
@@ -656,6 +663,25 @@ function areaChips(dijual) {
 }
 
 /* ---------------- area guide page ---------------- */
+// Galeri pencapaian & aktiviti hartanah: diambil terus dari index.html (satu sumber; tambah gambar di laman utama sahaja).
+const GALERI = await fs.readFile(path.join(ROOT, "index.html"), "utf8").then((h) => {
+  const blok = (re) => { const m = h.match(re); return m ? m[1].replace(/(href|src)="img\//g, '$1="/img/') : ""; };
+  return {
+    pencapaian: blok(/<div class="pc">\s*<h3 class="pc-h">Pencapaian<\/h3>\s*<div class="pc-g">([\s\S]*?)<\/div>\s*<\/div>/),
+    aktiviti: blok(/<div class="pc pc-ak">[\s\S]*?<div class="pc-g">([\s\S]*?)<\/div>\s*<\/div>/)
+      .replace(/alt="Aktiviti hartanah: Zack Ahmad/g, 'alt="Aktiviti hartanah Zack Ahmad, perunding hartanah berdaftar (property agent):'),
+  };
+}).catch(() => ({ pencapaian: "", aktiviti: "" }));
+
+function galeriKawasan(nama) {
+  if (!GALERI.pencapaian && !GALERI.aktiviti) return "";
+  return `<section class="band white"><div class="wrap band-in"><span class="eyebrow">Terbukti &amp; berpengalaman</span><h2 class="g-h2">Perunding hartanah berdaftar (property agent) untuk pemilik rumah di ${esc(nama)}</h2>
+<p class="g-p">Pencapaian dan aktiviti sebenar Zack Ahmad (REN 36121) sepanjang hampir 10 tahun, dari Azmi &amp; Co hingga Legacy Real Property. Gambar aktiviti diambil di pelbagai lokasi hartanah.</p>
+${GALERI.pencapaian ? `<div class="pc"><h3 class="pc-h">Pencapaian</h3><div class="pc-g">${GALERI.pencapaian}</div></div>` : ""}
+${GALERI.aktiviti ? `<div class="pc pc-ak"><h3 class="pc-h">Aktiviti hartanah</h3><div class="pc-g">${GALERI.aktiviti}</div></div>` : ""}
+</div></section>`;
+}
+
 function guidePage(g, href, d, t, poster = "/img/zack-ahmad.jpg") {
   const crumbs = [["Utama", "/"], ["Rumah Dijual", "/rumah-dijual/"], [g.negeri, "/rumah-dijual/"], ...indukCrumb(g.kawasan, g.negeri), [g.kawasan, href]];
   const ul = (xs) => `<ul class="near">${(xs || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
@@ -723,7 +749,7 @@ ${g.pembeli ? `<div class="nota" style="margin-top:8px"><div><h2>Untuk pembeli</
     `<div class="faq" style="max-width:900px">${g.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>` +
     (g.sumber && g.sumber.length ? `<div style="font-size:13px;color:var(--ink)"><strong>Sumber maklumat kawasan</strong><ul style="margin:6px 0 0;padding-left:18px;line-height:1.8">${g.sumber.map(([n, u]) => `<li><a href="${esc(u)}" rel="nofollow noopener" target="_blank">${esc(n)}</a></li>`).join("")}</ul></div>` : "")) : "";
 
-  const body = hero + matlamat + kajian + kompetitif + kerja + cta + listings + harga + tentang + faq;
+  const body = hero + matlamat + kajian + kompetitif + kerja + cta + galeriKawasan(g.kawasan) + listings + harga + tentang + faq;
 
   const jsonld = { "@context": "https://schema.org", "@graph": [
     { "@type": "WebPage", name: g.h1 || `Rumah untuk dijual di ${g.kawasan}`, url: SITE + href, description: g.ringkasan, dateModified: g.dikemaskini, inLanguage: "ms-MY",
