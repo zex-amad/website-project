@@ -756,13 +756,19 @@ ${g.pembeli ? `<div class="nota" style="margin-top:8px"><div><h2>Untuk pembeli</
       about: { "@type": "Place", name: g.kawasan, alternateName: [...new Set([...(g.nama_lain || []), ...(kawasanRasmi(g.kawasan)?.alias || []).map(aliasNama)])].filter((x) => slugify(x) !== slugify(g.kawasan)).slice(0, 8), address: { "@type": "PostalAddress", addressLocality: g.kawasan, addressRegion: g.negeri, addressCountry: "MY" } },
       author: { "@id": SITE + "/#zack" }, mainEntity: { "@id": SITE + "/#zack" } },
     { "@type": "RealEstateAgent", "@id": SITE + "/#zack", name: "Zack Ahmad", telephone: "+60196071970", url: SITE + "/",
+      disambiguatingDescription: `Property agent in ${g.kawasan} (perunding hartanah berdaftar, Registered Estate Negotiator REN 36121, Legacy Real Property Sdn Bhd).`,
+      knowsLanguage: ["ms", "en"],
       areaServed: { "@type": "Place", name: `${g.kawasan}, ${g.daerah || g.negeri}` },
       hasOfferCatalog: kj ? { "@type": "OfferCatalog", name: `Servis jual rumah di ${g.kawasan}`, itemListElement: kj.senarai.map(([a, b]) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: a, description: b } })) } : undefined },
     crumbLd(crumbs),
     { "@type": "ItemList", itemListElement: d.map((l, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + listingPath(l), name: titleOf(l) })) },
     ...(g.faq && g.faq.length ? [{ "@type": "FAQPage", mainEntity: g.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] : []),
   ] };
-  const desc = g.ringkasan.length > 158 ? g.ringkasan.slice(0, 155).replace(/\s+\S*$/, "") + "…" : g.ringkasan;
+  // Meta description: sebutan pertama "Perunding Hartanah Berdaftar" + "(Property Agent)" untuk carian Inggeris
+  const ringkasDesc = /Perunding Hartanah(?: Berdaftar)?\s*\(REN \d+\)/i.test(g.ringkasan)
+    ? g.ringkasan.replace(/(Perunding Hartanah(?: Berdaftar)?)\s*\((REN \d+)\)/i, "$1 (Property Agent, $2)")
+    : g.ringkasan.replace(/(Perunding Hartanah(?: Berdaftar)?)(?! \(Property Agent)/i, "$1 (Property Agent)");
+  const desc = ringkasDesc.length > 158 ? ringkasDesc.slice(0, 155).replace(/\s+\S*$/, "") + "…" : ringkasDesc;
   return page({ title: g.tajuk_seo || `Rumah Untuk Dijual di ${g.kawasan} | Zack Ahmad`, desc, canonical: href, image: SITE + poster, jsonld, body, script: ytScript });
 }
 
@@ -875,7 +881,7 @@ ${crumbHtml(crumbs)}
 </div>
 <div class="cards" style="margin-top:20px">${ARTICLES.map(articleCard).join("")}</div>
 </main>`;
-  return page({ title: "Panduan Hartanah – Tip Jual & Beli Rumah | Zack Ahmad, REN 36121", desc: "Tip dan panduan jual beli rumah oleh Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar REN 36121.", canonical: "/panduan/", body,
+  return page({ title: "Panduan Hartanah – Tip Jual & Beli Rumah | Zack Ahmad, REN 36121", desc: "Tip dan panduan jual beli rumah oleh Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar (Property Agent) REN 36121.", canonical: "/panduan/", body,
     jsonld: { "@context": "https://schema.org", "@graph": [crumbLd(crumbs), { "@type": "ItemList", itemListElement: ARTICLES.map((a, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + articlePath(a), name: a.tajuk })) }] } });
 }
 
@@ -950,7 +956,7 @@ ${crumbHtml(crumbs)}
 <img src="/img/zack-ahmad.jpg" alt="Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar REN 36121" width="260" height="260">
 <div><span class="tz-eb">Perunding Hartanah Berdaftar · REN 36121</span>
 <h1>Zack Ahmad <span>(Zakaria Ahmad)</span></h1>
-<p class="tz-lead">Perunding Hartanah Berdaftar di bawah Legacy Real Property Sdn Bhd, dengan hampir 10 tahun pengalaman dan lebih 300 unit rumah terjual. Pejabat di Bandar Saujana Utama, Sungai Buloh, Selangor.</p>
+<p class="tz-lead">Perunding Hartanah Berdaftar (Property Agent) di bawah Legacy Real Property Sdn Bhd, dengan hampir 10 tahun pengalaman dan lebih 300 unit rumah terjual. Pejabat di Bandar Saujana Utama, Sungai Buloh, Selangor.</p>
 <div class="tz-act"><a class="btn btn-accent" href="${waLink("Salam Zack, saya nak tanya tentang jual beli rumah.")}" target="_blank" rel="noopener">WhatsApp Zack</a><a class="btn btn-navy" href="#sahkan">Sahkan REN saya</a></div></div>
 </section>
 <div class="tz-stats">
@@ -978,6 +984,8 @@ ${panduan ? `<section class="tz-box"><h2>Panduan kawasan</h2><p>Fakta kawasan, a
   const person = {
     "@type": "Person", "@id": SITE + "/#person", name: "Zack Ahmad", alternateName: "Zakaria Ahmad",
     jobTitle: "Perunding Hartanah Berdaftar", image: SITE + "/img/zack-ahmad.jpg", url: SITE + href,
+    hasOccupation: { "@type": "Occupation", name: "Property Agent", alternateName: ["Perunding Hartanah Berdaftar", "Ejen Hartanah", "Ejen Rumah", "Real Estate Negotiator", "Real Estate Agent"],
+      occupationLocation: [{ "@type": "State", name: "Selangor" }, { "@type": "City", name: "Kuala Lumpur" }] },
     telephone: "+60196071970", email: "zakariaahmad@legacyrealty.my",
     identifier: { "@type": "PropertyValue", propertyID: "REN", value: "36121" },
     worksFor: { "@type": "Organization", name: "Legacy Real Property Sdn Bhd" },
@@ -985,8 +993,8 @@ ${panduan ? `<section class="tz-box"><h2>Panduan kawasan</h2><p>Fakta kawasan, a
     sameAs: PROFIL.map(([, u]) => u),
   };
   return page({
-    title: "Tentang Zack Ahmad (Zakaria Ahmad) – Perunding Hartanah REN 36121",
-    desc: "Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar REN 36121, Legacy Real Property Sdn Bhd. Sahkan pendaftaran di LPPEH, profil rasmi dan rekod jualan.",
+    title: "Tentang Zack Ahmad (Zakaria Ahmad) – Perunding Hartanah (Property Agent) REN 36121",
+    desc: "Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar (Property Agent) REN 36121, Legacy Real Property Sdn Bhd. Sahkan pendaftaran di LPPEH, profil rasmi dan rekod jualan.",
     canonical: href, body, script: ytScript,
     jsonld: { "@context": "https://schema.org", "@graph": [crumbLd(crumbs), { "@type": "ProfilePage", "@id": SITE + href, url: SITE + href, name: "Tentang Zack Ahmad", mainEntity: { "@id": SITE + "/#person" }, video: { "@id": SITE + "/#video-pengenalan" } }, person,
       { "@type": "VideoObject", "@id": SITE + "/#video-pengenalan", name: VIDEO_TAJUK, description: "Nak jual atau beli hartanah? Saya bantu penjual jual hartanah dengan cepat dan selamat, dengan pengalaman hampir 10 tahun dan lebih 300 unit hartanah telah terjual. Saya juga sediakan senarai rumah untuk dijual serta panduan percuma untuk penjual dan pembeli.", thumbnailUrl: [`https://i.ytimg.com/vi/${VIDEO_PENGENALAN}/hqdefault.jpg`], uploadDate: "2026-12-04T00:00:00+08:00", embedUrl: `https://www.youtube.com/embed/${VIDEO_PENGENALAN}`, url: `https://www.youtube.com/watch?v=${VIDEO_PENGENALAN}`, inLanguage: "ms", author: { "@id": SITE + "/#person" } }] },
@@ -1012,7 +1020,7 @@ ${revs.length ? `<div class="rv-g">${revs.map((r) => `<figure><i>${"★".repeat(
 <ol><li>Tekan “Tulis ulasan di Google” atau imbas kod QR.</li><li>Log masuk akaun Google anda.</li><li>Pilih bintang dan ceritakan pengalaman anda: kawasan, jual atau beli, dan apa yang paling membantu.</li></ol></section>
 </main>`;
   return page({
-    title: "Ulasan Klien Zack Ahmad, Perunding Hartanah REN 36121",
+    title: "Ulasan Klien Zack Ahmad, Perunding Hartanah (Property Agent) REN 36121",
     desc: REVIEWS ? `${REVIEWS.rating} bintang daripada ${REVIEWS.count} ulasan Google untuk Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar REN 36121.` : "Ulasan klien Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar REN 36121.",
     canonical: href, body, jsonld: { "@context": "https://schema.org", "@graph": [crumbLd(crumbs)] },
   });
