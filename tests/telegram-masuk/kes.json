@@ -1,17 +1,35 @@
 {
-  "_nota": "Kes ujian telegram-masuk. REPO AWAM: semua nama ejen, nombor telefon, REN dan nama agensi MESTI palsu (cth 012-345 6789, REN 12345, 'Ejen Contoh'). 'sumber': 'sintetik' = ditulis ikut format biasa; 'sebenar' = post sebenar yang sudah dianonimkan. 'jangka' = jawapan betul (ikut nilai yang Zack terbitkan). Medan yang tiada dalam 'jangka' tidak disemak.",
+  "_nota": "Kes ujian telegram-masuk. REPO AWAM: semua nama ejen, nombor telefon, REN dan nama agensi MESTI palsu (cth 012-345 6789, REN 12345, 'Ejen Contoh'). 'sumber': 'sintetik' = ditulis ikut format biasa; 'sebenar' = post sebenar yang sudah dianonimkan. 'jangka' = jawapan betul (ikut nilai yang Zack terbitkan). Medan yang tiada dalam 'jangka' tidak disemak. Taman/kawasan dibanding selepas diselaraskan dengan data/alias.json (seperti admin.html). Jangka {\"mengandungi\": \"x\"} = padanan longgar.",
   "kes": [
     {
       "id": "emoji-teres-2-tingkat",
       "sumber": "sintetik",
       "teks": "🏠 FOR SALE Teres 2 Tingkat\n📍 Taman Seri Pristana, Sungai Buloh\n💰 RM 450,000 (nego)\n🛏 4 bilik 3 bilik air\n📐 Built up 1,650 sqft, Land 22x70\nFreehold | Bumi Lot\nContact Ali 012-345 6789 REN 12345 ABC Realty",
       "jangka": {
-        "status": "dijual", "jenis": "Teres 2 Tingkat", "taman": "Taman Seri Pristana", "kawasan": "Sungai Buloh",
-        "harga": 450000, "bilik": 4, "bilik_air": 3, "keluasan_kps": 1650, "keluasan_tanah": "22 × 70 kaki",
-        "pegangan": "Pegangan bebas", "status_lot": "Bumi",
-        "penerangan_ada": ["Freehold", "Bumi Lot"],
-        "penerangan_tiada": ["012-345 6789", "REN 12345", "ABC Realty"],
-        "ejen": { "telefon": "012-345 6789", "ren": "REN 12345" }
+        "status": "dijual",
+        "jenis": "Teres 2 Tingkat",
+        "taman": "Seri Pristana",
+        "kawasan": "Sungai Buloh",
+        "harga": 450000,
+        "bilik": 4,
+        "bilik_air": 3,
+        "keluasan_kps": 1650,
+        "keluasan_tanah": "22 × 70 kaki",
+        "pegangan": "Pegangan bebas",
+        "status_lot": "Bumi",
+        "penerangan_ada": [
+          "Freehold",
+          "Bumi Lot"
+        ],
+        "penerangan_tiada": [
+          "012-345 6789",
+          "REN 12345",
+          "ABC Realty"
+        ],
+        "ejen": {
+          "telefon": "012-345 6789",
+          "ren": "REN 12345"
+        }
       }
     },
     {
@@ -19,12 +37,32 @@
       "sumber": "sintetik",
       "teks": "FOR SALE: Condominium Seasons Garden Residences, Wangsa Maju\nRM 340,000\n3R2B\n1,055 sqft\nLeasehold, Non Bumi\nPartially furnished\nMaintenance RM 280\n\nAmenities:\n- LRT Sri Rampai 5 min\n- AEON Big Wangsa Maju\n\nInterested pls call/WhatsApp\nAminah Contoh (REN 54321)\n017-888 1234\nContoh Properties Sdn Bhd",
       "jangka": {
-        "status": "dijual", "jenis": "Kondominium", "taman": "Seasons Garden Residences", "kawasan": "Wangsa Maju",
-        "harga": 340000, "bilik": 3, "bilik_air": 2, "keluasan_kps": 1055,
-        "pegangan": "Pajakan", "status_lot": "Bukan Bumi", "perabot": "Separa perabot", "yuran_penyelenggaraan": 280,
-        "penerangan_ada": ["LRT Sri Rampai"],
-        "penerangan_tiada": ["017-888 1234", "REN 54321", "Contoh Properties", "Aminah Contoh"],
-        "ejen": { "telefon": "017-888 1234", "ren": "REN 54321", "nama": "Aminah Contoh" }
+        "status": "dijual",
+        "jenis": "Kondominium",
+        "taman": "Seasons Garden Residences",
+        "kawasan": "Wangsa Maju",
+        "harga": 340000,
+        "bilik": 3,
+        "bilik_air": 2,
+        "keluasan_kps": 1055,
+        "pegangan": "Pajakan",
+        "status_lot": "Bukan Bumi",
+        "perabot": "Separa perabot",
+        "yuran_penyelenggaraan": 280,
+        "penerangan_ada": [
+          "LRT Sri Rampai"
+        ],
+        "penerangan_tiada": [
+          "017-888 1234",
+          "REN 54321",
+          "Contoh Properties",
+          "Aminah Contoh"
+        ],
+        "ejen": {
+          "telefon": "017-888 1234",
+          "ren": "REN 54321",
+          "nama": "Aminah Contoh"
+        }
       }
     },
     {
@@ -32,59 +70,127 @@
       "sumber": "sintetik",
       "teks": "Tanah lot banglo untuk dijual\nLokasi: Country Homes, Rawang, Selangor\nKeluasan tanah: 4,000 kaki persegi\nHarga RM300k\nHak milik kekal\nKawasan berpagar, sekuriti 24 jam",
       "jangka": {
-        "jenis": "Tanah", "taman": "Country Homes", "kawasan": "Rawang", "negeri": "Selangor",
-        "harga": 300000, "keluasan_kps": null, "keluasan_tanah": "4,000 kps", "pegangan": "Pegangan bebas"
+        "jenis": "Tanah",
+        "taman": "Country Homes",
+        "kawasan": "Rawang",
+        "negeri": "Selangor",
+        "harga": 300000,
+        "keluasan_kps": null,
+        "keluasan_tanah": "4,000 kps",
+        "pegangan": "Pegangan bebas"
       }
     },
     {
       "id": "terjual",
       "sumber": "sintetik",
       "teks": "SOLD ✅ Teres 1 Tingkat Taman Meru Permai, Klang\nRM 380k\nTerima kasih semua!",
-      "jangka": { "status": "terjual", "jenis": "Teres 1 Tingkat", "taman": "Taman Meru Permai", "kawasan": "Klang", "harga": 380000 }
+      "jangka": {
+        "status": "terjual",
+        "jenis": "Teres 1 Tingkat",
+        "taman": "Taman Meru Permai",
+        "kawasan": "Klang",
+        "harga": 380000
+      }
     },
     {
       "id": "harga-juta",
       "sumber": "sintetik",
       "teks": "Semi-D 2 tingkat Bukit Jelutong, Shah Alam\nRM1.19 juta\n5 bilik 4 bilik air\nBuilt up 3,542 sqft\nLand 40x80\nFreehold",
-      "jangka": { "jenis": "Semi-D", "kawasan": "Shah Alam", "harga": 1190000, "bilik": 5, "bilik_air": 4, "keluasan_kps": 3542, "keluasan_tanah": "40 × 80 kaki", "pegangan": "Pegangan bebas" }
+      "jangka": {
+        "jenis": "Semi-D",
+        "kawasan": "Shah Alam",
+        "harga": 1190000,
+        "bilik": 5,
+        "bilik_air": 4,
+        "keluasan_kps": 3542,
+        "keluasan_tanah": "40 × 80 kaki",
+        "pegangan": "Pegangan bebas"
+      }
     },
     {
       "id": "malay-reserve",
       "sumber": "sintetik",
       "teks": "Rumah teres setingkat dah full reno\nTaman Bentara Luar, Jalan Kebun Bharu\nMalay Reserve\nRM430k\n2 bilik 2 bilik air\nTanah 22x65\nSyiling tinggi boleh buat loteng",
-      "jangka": { "jenis": "Teres 1 Tingkat", "taman": "Taman Bentara Luar", "kawasan": "Jalan Kebun Bharu", "harga": 430000, "bilik": 2, "bilik_air": 2, "keluasan_tanah": "22 × 65 kaki", "status_lot": "Malay Reserve", "keadaan": "Diubah suai penuh" }
+      "jangka": {
+        "jenis": "Teres 1 Tingkat",
+        "taman": "Taman Bentara Luar",
+        "kawasan": "Jalan Kebun Bharu",
+        "harga": 430000,
+        "bilik": 2,
+        "bilik_air": 2,
+        "keluasan_tanah": "22 × 65 kaki",
+        "status_lot": "Malay Reserve",
+        "keadaan": "Diubah suai penuh"
+      }
     },
     {
       "id": "pautan-dibuang-milik-zack-kekal",
       "sumber": "sintetik",
       "teks": "Teres 2 Tingkat Taman Mawar, Salak Tinggi\nRM 400,000\n5 bilik 3 bilik air\n1,700 sqft\nVideo walkthrough: https://youtu.be/contoh123\nKalkulator: https://zackahmad.my/kalkulator/\nMore listings www.contohhartanah.com.my",
       "jangka": {
-        "taman": "Taman Mawar", "kawasan": "Salak Tinggi", "harga": 400000, "keluasan_kps": 1700,
-        "penerangan_ada": ["zackahmad.my"],
-        "penerangan_tiada": ["youtu.be", "contohhartanah"]
+        "taman": "Taman Mawar",
+        "kawasan": "Salak Tinggi",
+        "harga": 400000,
+        "keluasan_kps": 1700,
+        "penerangan_ada": [
+          "zackahmad.my"
+        ],
+        "penerangan_tiada": [
+          "youtu.be",
+          "contohhartanah"
+        ]
       }
     },
     {
       "id": "tiada-harga",
       "sumber": "sintetik",
       "teks": "Apartment Iris, Bandar Saujana Utama\n3 bilik 2 bilik air\n750 sqft\nGround floor\nOwner nego\nCall 019-222 3333",
-      "jangka": { "jenis": "Apartment", "harga": null, "bilik": 3, "bilik_air": 2, "keluasan_kps": 750, "penerangan_tiada": ["019-222 3333"] }
+      "jangka": {
+        "jenis": "Apartment",
+        "harga": null,
+        "bilik": 3,
+        "bilik_air": 2,
+        "keluasan_kps": 750,
+        "penerangan_tiada": [
+          "019-222 3333"
+        ]
+      }
     },
     {
       "id": "harga-bukan-keluasan",
       "sumber": "sintetik",
       "teks": "Double storey terrace\nTaman Selayang Mulia, Batu Caves\nBuilt up 2,100 sf\nAsking 499K\n5 bed 4 bath",
-      "jangka": { "jenis": "Teres 2 Tingkat", "taman": "Taman Selayang Mulia", "kawasan": "Batu Caves", "harga": 499000, "keluasan_kps": 2100, "bilik": 5, "bilik_air": 4 }
+      "jangka": {
+        "jenis": "Teres 2 Tingkat",
+        "taman": "Taman Selayang Mulia",
+        "kawasan": "Batu Caves",
+        "harga": 499000,
+        "keluasan_kps": 2100,
+        "bilik": 5,
+        "bilik_air": 4
+      }
     },
     {
       "id": "ciri-pendek-sebelum-hubungan",
       "sumber": "sintetik",
       "teks": "Townhouse Taman Seri Alam, Bandar Saujana Utama\nRM320k\n3 bilik 2 bilik air\nRumah bawah\nBumi lot\n\nAminah Contoh\n012-999 8888",
       "jangka": {
-        "jenis": "Townhouse", "taman": "Taman Seri Alam", "kawasan": "Bandar Saujana Utama", "harga": 320000, "status_lot": "Bumi",
-        "penerangan_ada": ["Rumah bawah", "Bumi lot"],
-        "penerangan_tiada": ["012-999 8888", "Aminah Contoh"],
-        "ejen": { "telefon": "012-999 8888" }
+        "jenis": "Townhouse",
+        "taman": "Taman Seri Alam",
+        "kawasan": "Bandar Saujana Utama",
+        "harga": 320000,
+        "status_lot": "Bumi",
+        "penerangan_ada": [
+          "Rumah bawah",
+          "Bumi lot"
+        ],
+        "penerangan_tiada": [
+          "012-999 8888",
+          "Aminah Contoh"
+        ],
+        "ejen": {
+          "telefon": "012-999 8888"
+        }
       }
     },
     {
@@ -92,16 +198,400 @@
       "sumber": "sintetik",
       "teks": "Kondo Puri Aiyu, Seksyen 22 Shah Alam\nRM320,000\n3 bilik 2 bilik air\n904 sqft\nFreehold\n\nAMINAH CONTOH\nSenior Negotiator\n+6012-345 6789\nContoh Realty",
       "jangka": {
-        "jenis": "Kondominium", "harga": 320000, "keluasan_kps": 904, "pegangan": "Pegangan bebas",
-        "penerangan_tiada": ["AMINAH CONTOH", "Senior Negotiator", "6789", "Contoh Realty"],
-        "ejen": { "telefon": "+6012-345 6789" }
+        "jenis": "Kondominium",
+        "harga": 320000,
+        "keluasan_kps": 904,
+        "pegangan": "Pegangan bebas",
+        "penerangan_tiada": [
+          "AMINAH CONTOH",
+          "Senior Negotiator",
+          "6789",
+          "Contoh Realty"
+        ],
+        "ejen": {
+          "telefon": "+6012-345 6789"
+        }
       }
     },
     {
       "id": "hadap-padang-yuran",
       "sumber": "sintetik",
       "teks": "Rumah 2 Tingkat Lavender Ville Fasa 2, Puncak Alam\nFacing padang\nRM 460,000\n4 bilik 3 bilik air\nBumi lot, leasehold\nMaintenance RM 35 sebulan",
-      "jangka": { "jenis": "Teres 2 Tingkat", "kawasan": "Puncak Alam", "harga": 460000, "arah": "Menghadap padang", "status_lot": "Bumi", "pegangan": "Pajakan", "yuran_penyelenggaraan": 35 }
+      "jangka": {
+        "jenis": "Teres 2 Tingkat",
+        "kawasan": "Puncak Alam",
+        "harga": 460000,
+        "arah": "Menghadap padang",
+        "status_lot": "Bumi",
+        "pegangan": "Pajakan",
+        "yuran_penyelenggaraan": 35
+      }
+    },
+    {
+      "id": "sebenar-laman-haris",
+      "sumber": "sebenar",
+      "teks": "🔥🔥*TERMURAH LAMAN HARIS*🔥🔥\n=============================\n2 Storey Laman Haris Eco Grandeur (Jalan 12) Bandar Puncak Alam for Sale‼️\n.\nProperty Details :\n==============\n- Leasehold (non bumi lot)\n- Double storey terrace \n- 4 Bedrooms 3 Bathrooms\n- Land Area : 20x70 sqft\n- Build up : 1725sqft\n- Basic unit\n.\nEasy accessible from major highways:\n- KL-Kuala Selangor Expressway (LATAR)\n- Guthrie Corridor Expressway (GCE) \n- New Klang Valley Expressway (NKVE)\n- Damansara-Shah Alam Expressway (DASH)\n- West Coast Expressway (WCE) in 2020\n- Persiaran Mokhtar Dahari\n.\nNear :\nUitm Puncak Alam\nHospital Uitm \n.\n🔥🔥 *Asking Price : RM460,000 (NETT)* 🔥🔥\n.\n.\nFor more info or viewing session\nPlease contact me\nMs.Ana",
+      "jangka": {
+        "jenis": "Teres 2 Tingkat",
+        "taman": {
+          "mengandungi": "Laman Haris"
+        },
+        "kawasan": "Puncak Alam",
+        "harga": 460000,
+        "bilik": 4,
+        "bilik_air": 3,
+        "keluasan_kps": 1725,
+        "keluasan_tanah": "20 × 70 kaki",
+        "pegangan": "Pajakan",
+        "status_lot": "Bukan Bumi",
+        "keadaan": "Asal",
+        "penerangan_tiada": [
+          "Ms.Ana"
+        ]
+      }
+    },
+    {
+      "id": "sebenar-antara-gapi",
+      "sumber": "sebenar",
+      "teks": "✅✅For Sale - End Lot Single Storey Terrace House @ PKNS Antara Gapi. \n\nAsking Price: Rm 335,000 \n\nProperty details :\n- Leasehold Nonbumi Lot\n- Land Area 28x70 (1959sqft) \n- House dimension 20x36\n- 25ft carpoarch, 8ft side land, 9ft land at back\n- Built Up : 800 sqft (approx) \n- 3 Bedrooms | 2 Bathrooms \n\nAMENITIES:\n- SK Antara Gapi, SMK Serendah\n- Serendah KTM station\n- Pekan Rawang\n- KPJ Rawang\n\nEncik Ali\n0168888888\nRen88888",
+      "jangka": {
+        "jenis": "Teres 1 Tingkat",
+        "taman": {
+          "mengandungi": "Antara Gapi"
+        },
+        "kawasan": "Serendah",
+        "harga": 335000,
+        "bilik": 3,
+        "bilik_air": 2,
+        "keluasan_kps": 800,
+        "keluasan_tanah": "28 × 70 kaki",
+        "pegangan": "Pajakan",
+        "status_lot": "Bukan Bumi",
+        "penerangan_tiada": [
+          "Encik Ali",
+          "0168888888",
+          "Ren88888"
+        ],
+        "ejen": {
+          "telefon": "0168888888",
+          "ren": "88888"
+        }
+      }
+    },
+    {
+      "id": "sebenar-rose-apartment",
+      "sumber": "sebenar",
+      "teks": "APARTMENT ROSE \nBandar Saujana Utama.\nBerhampiran UITM, ELMINA \n\n📩 Persiaran Saujana 4, Saujana Utama, Sungai Buloh, Selangor\n📌 https://goo.gl/maps/contoh\n\n𝗗𝗘𝗧𝗔𝗜𝗟𝗦 \n- 3 Bedroom Apartment\n- Blok E, Level 2, Ada Lift\n- Strata Title Issued.\n- Leasehold (Non Bumi Lot)\n- Keluasan 753 sq.ft\n- 3 bedroom, 2 bathroom\n- Basic Unit\n- 1 Reserved Parking \n\n𝗔𝗖𝗖𝗘𝗦𝗦𝗜𝗕𝗜𝗟𝗜𝗧𝗜𝗘𝗦 \n- LATAR Highway\n- PLUS Highway\n- GUTHRIE Highway\n- DASH Highway\n- WCE Highway\n- Persiaran Mokhtar Dahari\n\nHarga Jualan RM 199,000 (Nego)",
+      "jangka": {
+        "jenis": "Apartment",
+        "taman": {
+          "mengandungi": "Rose"
+        },
+        "kawasan": "Bandar Saujana Utama",
+        "harga": 199000,
+        "bilik": 3,
+        "bilik_air": 2,
+        "keluasan_kps": 753,
+        "pegangan": "Pajakan",
+        "status_lot": "Bukan Bumi",
+        "keadaan": "Asal",
+        "penerangan_tiada": [
+          "goo.gl"
+        ]
+      }
+    },
+    {
+      "id": "sebenar-seri-galaksi",
+      "sumber": "sebenar",
+      "teks": "Apartment Seri Galaksi @ Subang Bestari\n\n*840sf\n*Leasehold\n*Non- Bumi unit\n*3 bedrooms & 2 bathroom\n*Block 2 , Level Ground Floor\n*Newly painted\n*With Kitchen table top\n*With 1 covered carpark provided\n*Apartment gated & guarded\n*Low deposit\n*maintenance fee rm110\n\nPRICE\n======\nRM325, 000 (negotiable)",
+      "jangka": {
+        "jenis": "Apartment",
+        "taman": {
+          "mengandungi": "Seri Galaksi"
+        },
+        "kawasan": "Subang Bestari",
+        "harga": 325000,
+        "bilik": 3,
+        "bilik_air": 2,
+        "keluasan_kps": 840,
+        "pegangan": "Pajakan",
+        "status_lot": "Bukan Bumi",
+        "yuran_penyelenggaraan": 110
+      }
+    },
+    {
+      "id": "sebenar-laguna-biru",
+      "sumber": "sebenar",
+      "teks": "WTS / For Sale \n\nRenovated Residensi Laguna Biru 2, Taman Tasik Biru Kundang, Rawang\n\n🔥🔥RM 250K (Nego) 🔥🔥\n🔥🔥RM 250K (Nego) 🔥🔥\n\nDetails:\n- Leasehold, Bumi Lot\n- Size: 850 sqft\n- 3 bedrooms, 2 bathrooms\n- Level 5\n- 1 parking lot\n- Strata Title Perfected (Title Ready)\n- Renovated Unit\n- Partly Furnished With Kitchen cabinet, wardrobe & air conditioner (master bedroom)\n\nFACILITIES:\n- Gated & Guarded \n- Playground\n- Futsal & Badminton court\n- Surau\n\nFor more details & viewing session please contact me: \n\n☎️ Fatimah \n📞 019-3030303\n📲https://www.wasap.my/60193030303/contoh",
+      "jangka": {
+        "jenis": "Apartment",
+        "taman": {
+          "mengandungi": "Laguna Biru"
+        },
+        "kawasan": "Kundang",
+        "harga": 250000,
+        "bilik": 3,
+        "bilik_air": 2,
+        "keluasan_kps": 850,
+        "pegangan": "Pajakan",
+        "status_lot": "Bumi",
+        "perabot": "Separa perabot",
+        "penerangan_tiada": [
+          "Fatimah",
+          "019-3030303",
+          "wasap.my"
+        ],
+        "ejen": {
+          "telefon": "019-3030303"
+        }
+      }
+    },
+    {
+      "id": "sebenar-taman-sunway",
+      "sumber": "sebenar",
+      "teks": "🏡 UNTUK DIJUAL: RUMAH TERES 2 TINGKAT, TAMAN SUNWAY, BATU CAVES, SELANGOR\n\nTERMURAH DALAM PASARAN🔥🔥\n\n💰 HARGA JUALAN: RM685,000 (BOLEH NEGO SEDIKIT)\n\nBUTIRAN HARTANAH:\n• Pegangan pajakan (Leasehold)\n• Lot Bukan Bumiputera (Non-Bumi Lot)\n• Tempoh pajakan sehingga tahun 2106\n• Hak milik individu (Individual Title)\n• Keluasan tanah: 20’ x 70’ (1,400 kaki persegi)\n• Keluasan binaan: Lebih kurang 2,056 kaki persegi\n• 4 Bilik Tidur\n• 3 Bilik Air\n• 1 Ruang stor\n• Arah hadapan rumah: Selatan\n• Kawalan keselamatan 24 jam\n• Yuran keselamatan: RM50 sebulan",
+      "jangka": {
+        "jenis": "Teres 2 Tingkat",
+        "taman": "Taman Sunway",
+        "kawasan": "Batu Caves",
+        "negeri": "Selangor",
+        "harga": 685000,
+        "bilik": 4,
+        "bilik_air": 3,
+        "keluasan_kps": 2056,
+        "keluasan_tanah": "20 × 70 kaki",
+        "pegangan": "Pajakan",
+        "status_lot": "Bukan Bumi",
+        "yuran_penyelenggaraan": 50
+      }
+    },
+    {
+      "id": "sebenar-wangsa-budi",
+      "sumber": "sebenar",
+      "teks": "WTS (For Sale)\n\nFREEHOLD Jalan Wangsa Budi Wangsa Melawati Terrace House\n====================\n\nDETAILS\n• 2 Storey Terrace House\n• Freehold\n• Non-Bumi Lot\n• Built-Up: 1,500++ sqft (Approx)\n• Land Area: 18' x 60'\n• 3 Bedrooms (Original 4)\n• 3 Bathrooms\n• Kitchen Cabinet\n• Plaster Ceiling\n• Auto Gate\n• Fully Renovated \n• Gated Guarded\n• Facing South East\n• Maintenance RM80/month\n\n====================\nSelling Price : RM690,000 (Only!)\n====================\n\nFor Viewing Appointment,\nPlease Contact:\n\nAHMAD CONTOH @ MAT\n0121010101\nSITI CONTOH @ CT\n0122020202\n\nPhotos: 👇👇👇\nhttps://t.me/contohlisting/123",
+      "jangka": {
+        "jenis": "Teres 2 Tingkat",
+        "taman": {
+          "mengandungi": "Wangsa Budi"
+        },
+        "kawasan": "Wangsa Melawati",
+        "harga": 690000,
+        "bilik": 3,
+        "bilik_air": 3,
+        "keluasan_kps": 1500,
+        "keluasan_tanah": "18 × 60 kaki",
+        "pegangan": "Pegangan bebas",
+        "status_lot": "Bukan Bumi",
+        "keadaan": "Diubah suai penuh",
+        "yuran_penyelenggaraan": 80,
+        "penerangan_tiada": [
+          "AHMAD CONTOH",
+          "0121010101",
+          "SITI CONTOH",
+          "0122020202",
+          "t.me/contohlisting"
+        ],
+        "ejen": {
+          "telefon": "0121010101"
+        }
+      }
+    },
+    {
+      "id": "sebenar-taman-cemerlang",
+      "sumber": "sebenar",
+      "teks": "WTS\n\nFully Extended 2 Storey Corner House\nTaman Cemerlang, KL\n\n(Under Majlis Perbandaran Selayang)\n\nDetails\n======\nLand area : 1862sf \nBuilt up : 2800sf\nBedrooms : 6\nBathrooms : 3\nShower room : 1\n\nFeatures\n=======\n-Leasehold bumi (till 2098)\n-Guarded fee RM50\n-Downstairs & upstairs fully extended with authorities approval (under MP Selayang) \n-Furnished with window/door grills, lightings & ceiling fans\n-Spacious living hall\n-Car porch can fit 2 cars.\n-Not facing other house and ample parking for visitors.\n-Up stairs has 5 rooms\n-Guestroom downstairs c/w built in wardrobe \n-Built in kitchen cabinet \n\nAmenities\n================\n-500m Masjid Salahuddin Al-Ayubbi\n-1.4km SMK & SK Primary & SK Taman Melati\n-1.4km KL East Mall \n-1km LRT Station\n-1.5km TAR University \n\nAccessibility\n==========\nMRR2\nDUKE\nKarak Highway\n\nAsking RM880,000\nHarga Turun RM865K➡️\nRM860K➡️RM850K\n\nFaizal REN09999\n019-9999999",
+      "jangka": {
+        "jenis": "Teres 2 Tingkat",
+        "taman": "Taman Cemerlang",
+        "kawasan": "Wangsa Maju",
+        "harga": 850000,
+        "bilik": 6,
+        "bilik_air": 3,
+        "keluasan_kps": 2800,
+        "keluasan_tanah": "1,862 kps",
+        "pegangan": "Pajakan",
+        "status_lot": "Bumi",
+        "arah": null,
+        "penerangan_tiada": [
+          "Faizal",
+          "019-9999999",
+          "REN09999"
+        ],
+        "ejen": {
+          "telefon": "019-9999999"
+        }
+      },
+      "nota": "Nilai terbit Zack: bilik 3 / bilik_air 6 (tertukar) dan arah 'Menghadap other house...' (salah) – jangka di sini ikut post."
+    },
+    {
+      "id": "sebenar-sbcr-teres-perabot",
+      "sumber": "sebenar",
+      "teks": "✅ ✅ New Listing ✅ ✅\n\nWTS / FOR SALE :\n\nFULLY EXTENDED & RENOVATED | FULLY FURNISHED SAUJANA UTAMA SUNGAI BULOH\n\n📍 Saujana Utama, Selangor\n\nTerrace, Two Storeys, Leasehold, Bumi Lot, Intermediate\nBuilt-up Size : 1,800 sqft\nLand Area : 1,300 sqft\n4 Rooms\n3 Bathrooms\n\nAsking Price : RM 460,000\n\n➖➖➖➖➖➖➖➖➖➖\n\nWTS | FOR SALE SAUJANA UTAMA\n‼️PRICE DROP‼️\n\nFULLY EXTENDED & RENOVATED | FULLY FURNISHED\n\n📍 Jalan Anggerik, SBCR SU2, Saujana Utama, Sungai Buloh\n\n🔥 RM520,000 (NEGOTIABLE)\nNOW RM 500,000 NEGO NOW 460k\n\nAPA YANG BEST TENTANG RUMAH NI?\n\n✅ Fully Extended & Renovated \n✅ FREE Fully Furnished \n✅ Aircond, Kitchen Cabinet & Autogate \n✅ Roof Ventilator – Bantu keluarkan haba rumah \n✅ Walking Distance ke Surau \n✅ Well Maintained – Owner jadikan homestay \n✅ Parking 2 Kereta\n\nPROPERTY DETAILS\n\n• Double Storey Terrace\n• Land Area: 20' x 65'\n• Built Up: ±1,800sqft\n• Leasehold (Expiry 2101)\n• Bumi Lot\n• 3 +1 Bedrooms | 3 Bathrooms (Reno bilik bawah besar kan dapur)\n\nKEMUDAHAN BERDEKATAN\n\n• Lotus's, Econsave & Central Mart\n• SK & SM Saujana Utama\n• UiTM & Hospital UiTM Puncak Alam\n• Restoran, kedai & stesen minyak\n• Berdekatan Eco Grandeur & Elmina\n\nEASY ACCESS 🚗\n\n• ±15 min ke Guthrie, LATAR & Meru\n• ±20 min ke Sungai Buloh\n• ±30 min ke NKVE, Setia Alam & Shah Alam\n\nRumah dah siap renovate, lengkap perabot. Sesuai untuk pembeli yang nak terus masuk tanpa perlu pening kepala buat renovation besar.\n\n🔥 ASKING PRICE: RM520K NEGO\nTURUN RM500K NEGO NOW RM460k\n\nNak tengok rumah atau semak kelayakan loan?\n\n\nPropMall link :\nhttps://PropMall.my/list/contoh-123\n\nTelegram link :\nhttps://t.me/PropMallmy/123\n\n\nCall / WhatsApp :\n\nAin Contoh\nTel: +601177777777\nhttps://wa.me/601177777777\nCONTOH LANDS PROPERTIES SDN BHD (E (1) 0007)\n\n\n\nPowered by PropMall.co",
+      "jangka": {
+        "jenis": "Teres 2 Tingkat",
+        "taman": "Sungai Buloh Country Resort (SBCR)",
+        "kawasan": "Bandar Saujana Utama",
+        "harga": 460000,
+        "bilik": 4,
+        "bilik_air": 3,
+        "keluasan_kps": 1800,
+        "keluasan_tanah": "20 × 65 kaki",
+        "pegangan": "Pajakan",
+        "status_lot": "Bumi",
+        "perabot": "Berperabot penuh",
+        "keadaan": "Diubah suai penuh",
+        "penerangan_tiada": [
+          "wa.me",
+          "PropMall.my/list",
+          "t.me/PropMallmy"
+        ]
+      }
+    },
+    {
+      "id": "sebenar-sbcr-tanah",
+      "sumber": "sebenar",
+      "teks": "✅ ✅ New Listing ✅ ✅\n\n🔥🔥 BELOW MARKET 🔥🔥\n\nWTS / FOR SALE :\n\n11,990 sqft Residential Land, Nearby UiTM Puncak Alam - Sg Buloh Country Resort\n\n📍 Saujana Utama, Selangor\n\nBuilding Land, Leasehold, Bumi Lot\nLand Area : 11,990 sqft\n\nAsking Price : RM 720,000\n\n➖➖➖➖➖➖➖➖➖➖\n\nSungai Buloh Country Resort, Saujana Utama untuk dijual — RM 720k\n\n🔥 11,990 sqft Spacious Residential Land\n🔥 Relatively Flat Land Condition\n🔥 Established Sungai Buloh Country Resort Neighbourhood\n\nASKING PRICE: RM 720k\n\nLOCATION:\nSungai Buloh Country Resort, Saujana Utama, Selangor\n\nPROPERTY FEATURES:\n• Residential / Bungalow Land\n• Land Area: 11,990 sqft\n• Tenure: Leasehold\n• Remaining Lease: 68 Years (as stated)\n• Land Condition: Relatively Flat\n• Elevated Position within the Area (as stated; subject to survey)\n• Bumi Status: To Be Confirmed\n\nPROPERTY HIGHLIGHTS:\n• Large Residential Landholding\n• Potential for Custom Bungalow Planning\n• Space for Landscaped Garden & Outdoor Area\n• Established Residential Neighbourhood\n• Relatively Flat Terrain\n\nNEARBY AMENITIES:\n• SK & SMK Saujana Utama\n• SK Seri Pristana\n• SRA Saujana Utama\n• Masjid Saujana Utama\n• MyMydin & Pasaraya Best Saujana Utama\n• Convenience Stores, Restaurants & Cafes\n• Clinics & Pharmacies\n• PETRONAS SBCR Saujana Utama\n• Neighbourhood Parks & Playgrounds\n\nSURROUNDING CATCHMENT:\n• Bandar Saujana Utama\n• Seri Pristana\n• Hillpark Saujana Utama\n• Bandar Puncak Alam\n• Sungai Buloh\n\nACCESSIBILITY:\n• Jalan Kuala Selangor\n• Guthrie Corridor Expressway (GCE)\n• LATAR Expressway\n• NKVE via Connecting Roads\n\nDEVELOPMENT CONSIDERATIONS:\nThe land may be considered for a custom residential bungalow design, subject to title conditions, land-use permissions, topographic feasibility and local authority approvals.\n\nBerminat? Boleh contact saya!\n\n\nPropMall link :\nhttps://PropMall.my/list/contoh-123\n\nTelegram link :\nhttps://t.me/PropMallmy/123\n\n\nCall / WhatsApp :\n\nHakim Contoh (REN 22222)\nTel: +60162222222\nhttps://wa.me/60162222222\nCONTOH HARTA CONSULTANT SDN. BHD. (VE (1) 0002)\n\n\n\nPowered by PropMall.co",
+      "jangka": {
+        "jenis": "Tanah",
+        "taman": "Sungai Buloh Country Resort (SBCR)",
+        "kawasan": "Bandar Saujana Utama",
+        "harga": 720000,
+        "keluasan_kps": null,
+        "keluasan_tanah": "11,990 kps",
+        "pegangan": "Pajakan",
+        "status_lot": "Bumi",
+        "penerangan_tiada": [
+          "wa.me",
+          "PropMall.my/list",
+          "t.me/PropMallmy"
+        ]
+      },
+      "nota": "Nilai terbit Zack: keluasan_tanah '11,990 kaki' (unit salah) – jangka '11,990 kps'."
+    },
+    {
+      "id": "sebenar-sbcr-banglo",
+      "sumber": "sebenar",
+      "teks": "✅ ✅ New Listing ✅ ✅\n\nWTS / FOR SALE :\n\nDOUBLE-STOREY BUNGALOWSungai Buloh Country Resort (SBCR), Saujana Utama\n\n📍 Sungai Buloh, Selangor\n\nBungalow, Two Storeys, Leasehold, Non-Bumi Lot, Intermediate\nBuilt-up Size : 5,000 sqft\nLand Area : 10,005 sqft\n6 Rooms\n4 Bathrooms\n\nAsking Price : RM 1,400,000\n\n➖➖➖➖➖➖➖➖➖➖\n\nProperty Details\n• Built-up area: 5,000 sq ft\n• 6 bedrooms and 4 bathrooms\n• Partially furnished\n• Individual title\n• non-Bumi lot\n• Leasehold with 71 years remaining\n• Guarded neighbourhood with a security fee of RM177 per month\n\nNearby Amenities & Accessibility\n• Saujana Utama commercial area and nearby schools\n• Elmina, Puncak Alam and UiTM Puncak Alam\n• Highway access\n\n\nPropMall link :\nhttps://PropMall.my/list/contoh-123\n\nTelegram link :\nhttps://t.me/PropMallmy/123\n\n\nCall / WhatsApp :\n\nEn Salim Contoh (REN 55555)\nTel: +60145555555\nhttps://wa.me/60145555555\nCONTOH REALTOR SDN. BHD. (E (1) 0005)\n\n\n\nPowered by PropMall.co",
+      "jangka": {
+        "jenis": "Banglo",
+        "taman": "Sungai Buloh Country Resort (SBCR)",
+        "kawasan": "Bandar Saujana Utama",
+        "harga": 1400000,
+        "bilik": 6,
+        "bilik_air": 4,
+        "keluasan_kps": 5000,
+        "keluasan_tanah": "10,005 kps",
+        "pegangan": "Pajakan",
+        "status_lot": "Bukan Bumi",
+        "perabot": "Separa perabot",
+        "yuran_penyelenggaraan": 177,
+        "penerangan_tiada": [
+          "wa.me",
+          "PropMall.my/list",
+          "t.me/PropMallmy"
+        ]
+      },
+      "nota": "Nilai terbit Zack: keluasan_tanah '10,005 kaki' (unit salah) – jangka '10,005 kps'. Lokasi 📍 sebut Sungai Buloh, tetapi SBCR = Bandar Saujana Utama."
+    },
+    {
+      "id": "sebenar-anggerik-garden-banglo",
+      "sumber": "sebenar",
+      "teks": "✅ ✅ New Listing ✅ ✅\n\nWTS / FOR SALE :\n\nBIG LAND | 1.5 Storey Bungalow, Anggerik Garden, Saujana Utama, Sungai Buloh\n\n📍 Saujana Utama, Selangor\n\nBungalow, One And Half Storeys, Leasehold, Bumi Lot, Intermediate\nBuilt-up Size : 2,500 sqft\nLand Area : 11,033 sqft\n4 Rooms\n3 Bathrooms\n\nAsking Price : RM 1,600,000\n\n➖➖➖➖➖➖➖➖➖➖\n\nWTS/For Sale\n\n1.5 Storey Bungalow, Anggerik Garden, Saujana Utama, Sungai Buloh\n\n🔥Walking Distance to Masjid\n🔥Facing Open\n🔥Gated & Guarded\n\n=========================\nASKING PRICE : RM1.6mil (nego\n=========================\n\nPROPERTY DETAILS :\n=================\n- 1.5 Storey Bungalow\n- Facing Open\n- Leasehold Bumi Lot\n- Land area : 11,033 sqft\n- Bedroom : 4 \n- Bathroom : 3\n- Renovated Unit\n- Big Extra land \n\nAMMENITIES :\n=============\n- walking diatance to Masjid Saujana Utama\n- Saujana Utama Shoplots\n- UITM Puncak Alam\n- Saujana Utama Mall\n- SK & SMK Saujana Utama\n- Elmina Lakeside Mall\n- Coalfield Retails Park\n\n\nPropMall link :\nhttps://PropMall.my/list/contoh-123\n\nTelegram link :\nhttps://t.me/PropMallmy/123\n\n\nCall / WhatsApp :\n\nRahim Contoh (REN 11111)\nTel: +60131111111\nhttps://wa.me/60131111111\nCONTOH PROPERTIES SDN BHD (E (1) 0001)\n\n\n\nPowered by PropMall.co",
+      "jangka": {
+        "jenis": "Banglo",
+        "taman": {
+          "mengandungi": "Anggerik Garden"
+        },
+        "kawasan": "Bandar Saujana Utama",
+        "harga": 1600000,
+        "bilik": 4,
+        "bilik_air": 3,
+        "keluasan_kps": 2500,
+        "keluasan_tanah": "11,033 kps",
+        "pegangan": "Pajakan",
+        "status_lot": "Bumi",
+        "arah": {
+          "mengandungi": "lapang"
+        },
+        "penerangan_tiada": [
+          "wa.me",
+          "PropMall.my/list",
+          "t.me/PropMallmy"
+        ]
+      }
+    },
+    {
+      "id": "sebenar-the-palm-hillpark",
+      "sumber": "sebenar",
+      "teks": "🔥🔥‼️❤️ PRICE GO DOWN ❤️‼️🔥🔥\n\nAsking Price for this Listing has goes DOWN from RM 790,000 to RM 750,000 (new).\n\nWTS / FOR SALE :\n\nThe Palm Hillpark Double Storey Corner Lot Near Uitm Bandar Puncak Alam, Renovated & Extend Unit\n\n📍 Puncak Alam, Selangor\n\nTerrace, Two Storeys, Leasehold, Bumi Lot, Corner\nBuilt-up Size : 2,000 sqft\nLand Area : 2,884 sqft\n4 Rooms\n3 Bathrooms\n\nAsking Price : RM 750,000\n\n➖➖➖➖➖➖➖➖➖➖\n\nDOUBLE STOREY CORNER LOT FOR SALE \nTYPE : THE PALM BANDAR HILLPARK PUNCAK ALAM\n\nASKING PRICE: RM750k (Nett)\n\nPROPERTY DETAILS:\n- Leasehold Bumi Lot Until 2091\n- Double Storey Terrace Corner Lot \n- Land Size 2,884sqft (40x75ft)\n- Built Up Approx 2,000sqft\n- Extended Unit \n- Facing North West\n- Partly Furnished\n- 4 Bedrooms 3 Bathrooms\n- Ready Kitchen Cabinet\n- Ready Grill, Lighting Fan & Aircond\n- Move in Condition\n- 24Hours Security\n- Gated Guraded\n\nNear to School Pristana\nNext to Uitm Hospital\nNear to Business Park Hillpark\nNext to Township Eco Granduer, Saujana Utama & Bandar Puncak Alam\n\n\nPropMall link :\nhttps://PropMall.my/list/contoh-123\n\nTelegram link :\nhttps://t.me/PropMallmy/123\n\n\nCall / WhatsApp :\n\nFadli Bin Contoh (REN 44444)\nTel: +60194444444\nhttps://wa.me/60194444444\nCONTOH REALTY SDN BHD (E (1) 0004)\n\n\n\nPowered by PropMall.co",
+      "jangka": {
+        "jenis": "Teres 2 Tingkat",
+        "taman": {
+          "mengandungi": "The Palm"
+        },
+        "kawasan": "Puncak Alam",
+        "harga": 750000,
+        "bilik": 4,
+        "bilik_air": 3,
+        "keluasan_kps": 2000,
+        "keluasan_tanah": "40 × 75 kaki",
+        "pegangan": "Pajakan",
+        "status_lot": "Bumi",
+        "perabot": "Separa perabot",
+        "arah": {
+          "mengandungi": "barat laut"
+        },
+        "penerangan_tiada": [
+          "wa.me",
+          "PropMall.my/list",
+          "t.me/PropMallmy"
+        ]
+      }
+    },
+    {
+      "id": "sebenar-seri-pristana",
+      "sumber": "sebenar",
+      "teks": "✅ ✅ New Listing ✅ ✅\n\nWTS / FOR SALE :\n\nSeri Pristana Sungai Buloh Double Storey Terrace House For Sale\n\n📍 Saujana Utama, Selangor\n\nTerrace, Two Storeys, Leasehold, Bumi Lot, Intermediate\nBuilt-up Size : 1,700 sqft\nLand Area : 1,300 sqft\n4 Rooms\n3 Bathrooms\n\nAsking Price : RM 480,000\n\n➖➖➖➖➖➖➖➖➖➖\n\nSeri Pristana Sungai Buloh Double Storey Terrace House For Sale\n\nSpecifications:\nBumi Lot\nLand size: 20 x 65 1300 sqft\nBuilt up: 1700 sqft Approx\nBeds: 4\nBaths: 3\nFamily Hall\nRenovated\nKitchen Cabinet\nFloor Tiles\nGated & Guarded 24 Hours\n\nAmenities:\n700m SK Seri Pristana\n800m Shop \n1.5km SMK Saujana Utama\n1.5km Masjid An Nur\n2.6km Saujana Utama Mall\nNear Puncak Alam\n\nASKING PRICE: RM 480K NEGO\n\n\nPropMall link :\nhttps://PropMall.my/list/contoh-123\n\nTelegram link :\nhttps://t.me/PropMallmy/123\n\n\nCall / WhatsApp :\n\nRosli Contoh Property (REN 66666)\nTel: +60136666666\nhttps://wa.me/60136666666\nCONTOH REALTOR SDN. BHD. (E (1) 0005)\n\n\n\nPowered by PropMall.co",
+      "jangka": {
+        "jenis": "Teres 2 Tingkat",
+        "taman": "Seri Pristana",
+        "kawasan": "Bandar Saujana Utama",
+        "harga": 480000,
+        "bilik": 4,
+        "bilik_air": 3,
+        "keluasan_kps": 1700,
+        "keluasan_tanah": "20 × 65 kaki",
+        "pegangan": "Pajakan",
+        "status_lot": "Bumi",
+        "penerangan_tiada": [
+          "wa.me",
+          "PropMall.my/list",
+          "t.me/PropMallmy"
+        ]
+      }
+    },
+    {
+      "id": "sebenar-taman-seri-alam",
+      "sumber": "sebenar",
+      "teks": "✅ ✅ New Listing ✅ ✅\n\nWTS / FOR SALE :\n\nSingle Storey Terrace Taman Seri Alam Saujana Utama Sungai Buloh with 4 Rooms\n\n📍 Saujana Utama, Selangor\n\nTerrace, Single Storey, Leasehold, Bumi Lot, Intermediate\nBuilt-up Size : 1,200 sqft\nLand Area : 1,380 sqft\n4 Rooms\n2 Bathrooms\n\nAsking Price : RM 480,000\n\n➖➖➖➖➖➖➖➖➖➖\n\nBeautiful Renovated Single Storey Terrace House | Taman Seri Alam, Saujana Utama, Sungai Buloh\n\nAsking Price: RM480,000 (Negotiable)\n\nLooking for a spacious single-storey home with 4 bedrooms in Saujana Utama? This intermediate terrace house offers a practical layout with extended living and kitchen areas, making it suitable for families looking for additional space and comfort.\n\nProperty Details\n\n- Single-storey terrace house\n- Intermediate unit\n- Leasehold\n- Bumiputera Lot\n- Land area: 20’ x 69’ (1,380 sq ft)\n- Built-up: approximately 1,200 sq ft\n- 4 bedrooms\n- 2 bathrooms\n\nRenovations & Features\n\n- Extended living area\n- Extended kitchen area\n- Plaster ceiling\n- Kitchen cabinet\n- Fully tiled porch\n- Partly furnished\n\nNearby Amenities\n\n- SK Saujana Utama – approximately 5 minutes\n- SMK Saujana Utama – approximately 5 minutes\n- SK Pristana – approximately 5 minutes\n- Masjid An-Nur – approximately 5 minutes\n- Puncak Alam – approximately 10 minutes\n- Setia Alam – approximately 15–20 minutes\n- Shah Alam – approximately 30 minutes\n- Petaling Jaya / Kelana Jaya / Kuala Lumpur – approximately 40–45 minutes\n\nWhy Consider This Property?\n\nA practical choice for families looking for a single-storey home with 4 bedrooms. The living and kitchen areas have already been extended, while several renovation works have been completed, allowing the new owner to move in with minimal major renovation.\n\nAsking Price: RM480,000 (Negotiable\n\nPhotos have been enhanced using AI and may differ slightly from the actual property condition.\n\n\nPropMall link :\nhttps://PropMall.my/list/contoh-123\n\nTelegram link :\nhttps://t.me/PropMallmy/123\n\n\nCall / WhatsApp :\n\nNur Contoh (REN 33333)\nTel: +601133333333\nhttps://wa.me/601133333333\nCONTOH ESP SDN BHD (E (1) 0003)\n\n\n\nPowered by PropMall.co",
+      "jangka": {
+        "jenis": "Teres 1 Tingkat",
+        "taman": "Taman Seri Alam",
+        "kawasan": "Bandar Saujana Utama",
+        "harga": 480000,
+        "bilik": 4,
+        "bilik_air": 2,
+        "keluasan_kps": 1200,
+        "keluasan_tanah": "20 × 69 kaki",
+        "pegangan": "Pajakan",
+        "status_lot": "Bumi",
+        "perabot": "Separa perabot",
+        "penerangan_tiada": [
+          "wa.me",
+          "PropMall.my/list",
+          "t.me/PropMallmy"
+        ]
+      }
     }
   ]
 }

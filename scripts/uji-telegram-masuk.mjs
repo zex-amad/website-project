@@ -21,11 +21,46 @@ const simpan = process.argv.includes("--simpan");
 const { kes } = JSON.parse(readFileSync(FAIL_KES, "utf8"));
 const kecil = (s) => String(s ?? "").replace(/\s+/g, " ").trim().toLowerCase();
 
+// Ejaan rasmi (data/alias.json) – sama seperti admin.html selaraskan semasa Zack simpan draf.
+// Jawapan betul (nilai yang Zack terbitkan) sudah dalam ejaan rasmi, jadi keluaran pembaca diselaraskan dahulu.
+const ALIAS = JSON.parse(readFileSync(join(akar, "data/alias.json"), "utf8"));
+const lari = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const kataRe = (x) => new RegExp(`(^|[^\\p{L}\\p{N}])${lari(x)}(?=$|[^\\p{L}\\p{N}])`, "iu");
+const slug = (s) => kecil(s).normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+function selaras(taman, kawasan) {
+  taman = String(taman ?? ""); kawasan = String(kawasan ?? "");
+  for (const t of ALIAS.taman || []) {
+    const pola = t.penuh ? [t.nama, ...(t.alias || [])] : t.alias || [];
+    let kena = pola.some((x) => kataRe(x).test(taman));
+    if (t.penuh) { if (kena) taman = t.nama; }
+    else for (const x of t.alias || []) taman = taman.replace(new RegExp(kataRe(x).source, "giu"), (_, pre) => pre + t.nama);
+    if (!kena && t.kawasan) kena = kataRe(t.nama).test(taman);
+    if (kena && t.kawasan) kawasan = t.kawasan;
+  }
+  for (const k of ALIAS.kawasan || []) {
+    const calon = [k.nama, ...(k.alias || [])];
+    const a = calon.find((x) => slug(typeof x === "string" ? x : x.nama) === slug(kawasan));
+    if (!a) continue;
+    if (typeof a === "object" && a.taman_tambah && !kataRe(a.taman_tambah).test(taman)) taman = taman ? `${taman}, ${a.taman_tambah}` : a.taman_tambah;
+    kawasan = k.nama;
+    break;
+  }
+  return { taman: taman || null, kawasan: kawasan || null };
+}
+
+function sama(dapat, jangka) {
+  if (jangka && typeof jangka === "object") return kecil(dapat).includes(kecil(jangka.mengandungi));
+  if (jangka === null) return dapat === null || dapat === "" || dapat === undefined;
+  if (typeof jangka === "number") return Number(dapat) === jangka;
+  return kecil(dapat) === kecil(jangka);
+}
+
 function baca(k) {
   const post = k.post ?? {};
   const teks = fn.biasakan(k.teks);
   const bersih = fn.bersihPenerangan(teks) || teks;
   const h = fn.bacaKapsyen(bersih);
+  Object.assign(h, selaras(h.taman, h.kawasan));
   const penerangan = fn.bersihPenerangan(teks);
   const { dibuang } = fn.pecahTeks(teks);
   const ejen = fn.butiranEjen(post, dibuang);
@@ -47,8 +82,7 @@ function semak(k) {
       }
     } else {
       const dapat = h[medan] ?? null;
-      const lulus = jangka === null ? dapat === null || dapat === "" : typeof jangka === "number" ? dapat === jangka : kecil(dapat) === kecil(jangka);
-      hasil.push({ id: `${k.id}:${medan}`, lulus, dapat, jangka });
+      hasil.push({ id: `${k.id}:${medan}`, lulus: sama(dapat, jangka), dapat, jangka: jangka && typeof jangka === "object" ? `mengandungi "${jangka.mengandungi}"` : jangka });
     }
   }
   return hasil;
