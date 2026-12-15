@@ -193,8 +193,14 @@ try { ASAS = JSON.parse(await fs.readFile(path.join(ROOT, "data", "kawasan", "_a
 const fill = (v, k) => JSON.parse(JSON.stringify(v).replaceAll("{kawasan}", String(k).replace(/["\\]/g, "")));
 // Panduan automatik untuk kawasan baru (dari admin / listing) yang belum ada fail data/kawasan/*.json.
 // Hanya teks umum tentang servis Zack: tiada fakta kawasan yang belum disemak.
+// Soalan lazim istilah carian (ejen rumah/tanah, broker) – ditambah di hujung FAQ setiap kawasan, sekali sahaja
+function gabungFaq(o) {
+  const ada = o.faq || [];
+  if (o.faq_istilah) o.faq = [...ada, ...o.faq_istilah.filter(([q]) => !ada.some(([x]) => x === q))];
+  return o;
+}
 function autoGuide(k, negeri, tarikh) {
-  return {
+  return gabungFaq({
     ...fill(ASAS, k), kawasan: k, negeri: negeri || "Selangor", daerah: negeri || "Selangor", auto: true,
     dikemaskini: (tarikh || new Date().toISOString()).slice(0, 10),
     ringkasan: `Saya Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar (REN 36121). Saya aktif dan fokus membantu pemilik hartanah/rumah di ${k}, termasuk rumah teres, semi-D, banglo, flat, pangsapuri, kondominium, townhouse, tanah, kedai komersial dan kilang. Matlamat saya: hartanah anda terjual cepat pada harga yang munasabah, dan pembeli rasa berbaloi.`,
@@ -202,7 +208,7 @@ function autoGuide(k, negeri, tarikh) {
       `Setiap taman dan projek di ${k} ada pembeli dan julat harga tersendiri. Rumah di taman yang sama pun boleh berbeza harga ikut kedudukan lot, keadaan, ubah suai dan status pegangan. Sebab itu saya tidak menetapkan harga berdasarkan purata kawasan, tetapi berdasarkan transaksi sebenar yang paling hampir dengan hartanah anda.`,
       `Sebagai perunding hartanah berdaftar, saya menguruskan proses jualan dari awal hingga kunci diserahkan: kajian nilai bank dan harga pasaran, pemasaran, tapisan pembeli yang layak pinjaman, rundingan, serta penyelarasan dengan peguam dan bank. Anda tidak perlu melayan setiap pertanyaan sendiri.`,
     ] },
-  };
+  });
 }
 try {
   for (const f of await fs.readdir(path.join(ROOT, "data", "kawasan"))) {
@@ -210,7 +216,7 @@ try {
     const g = JSON.parse(await fs.readFile(path.join(ROOT, "data", "kawasan", f), "utf8"));
     const merged = { ...fill(ASAS, g.kawasan), ...g };
     if (g.faq_tambahan) merged.faq = [...g.faq_tambahan, ...(merged.faq || [])];
-    GUIDES.set(slugify(g.kawasan), merged);
+    GUIDES.set(slugify(g.kawasan), gabungFaq(merged));
   }
 } catch { /* tiada panduan */ }
 export const INDEXNOW_KEY = "d79b637a3c99c35e28393fa9726a879a";
@@ -758,6 +764,7 @@ ${g.pembeli ? `<div class="nota" style="margin-top:8px"><div><h2>Untuk pembeli</
     { "@type": "RealEstateAgent", "@id": SITE + "/#zack", name: "Zack Ahmad", telephone: "+60196071970", url: SITE + "/",
       disambiguatingDescription: `Property agent in ${g.kawasan} (perunding hartanah berdaftar, Registered Estate Negotiator REN 36121, Legacy Real Property Sdn Bhd).`,
       knowsLanguage: ["ms", "en"],
+      keywords: `ejen hartanah ${g.kawasan}, perunding hartanah ${g.kawasan}, ejen rumah ${g.kawasan}, ejen tanah ${g.kawasan}, agen rumah, agen tanah, ejen jual rumah, ejen jual tanah, property agent ${g.kawasan}, real estate agent, realtor, property consultant`,
       areaServed: { "@type": "Place", name: `${g.kawasan}, ${g.daerah || g.negeri}` },
       hasOfferCatalog: kj ? { "@type": "OfferCatalog", name: `Servis jual rumah di ${g.kawasan}`, itemListElement: kj.senarai.map(([a, b]) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: a, description: b } })) } : undefined },
     crumbLd(crumbs),
