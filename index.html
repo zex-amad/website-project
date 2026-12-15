@@ -320,17 +320,24 @@ p{margin:0}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .pc{margin-top:40px;display:flex;flex-direction:column;gap:16px}
 .pc-h{font:700 22px var(--head, Manrope, sans-serif)}
-.pc-g{display:flex;flex-wrap:wrap;gap:14px}
-.pc-g::after{content:"";flex:10 1 0}
-.pc-item{flex:var(--r) 1 calc(var(--r) * 260px);height:260px;border-radius:16px;overflow:hidden;background:#E9E4D8;display:block}
+/* Galeri: satu baris, skrol mendatar (leret di telefon/iPad; butang ‹ › di komputer) */
+.pc-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pc-nav{display:flex;gap:8px}
+.pc-nav button{width:40px;height:40px;border-radius:50%;border:1px solid #D9D2C3;background:#fff;color:#13203A;font:700 20px/1 Manrope,sans-serif;cursor:pointer;display:grid;place-items:center}
+.pc-nav button:disabled{opacity:.35;cursor:default}
+@media (hover:none),(pointer:coarse){.pc-nav{display:none}}
+.pc-g{display:flex;flex-wrap:nowrap;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-left:2px;padding:2px 2px 12px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#C9BFA8 transparent}
+.pc-g::-webkit-scrollbar{height:6px}.pc-g::-webkit-scrollbar-thumb{background:#C9BFA8;border-radius:3px}
+.pc-g:focus-visible{outline:2px solid #D9B26A;outline-offset:4px}
+.pc-item{flex:0 0 auto;width:calc(var(--r) * 260px);height:260px;border-radius:16px;overflow:hidden;background:#E9E4D8;display:block;scroll-snap-align:start;min-width:190px}
 .pc-item img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block;transition:transform .3s}
 .pc-item:hover img{transform:scale(1.03)}
-@media (max-width:640px){.pc-g{gap:10px}.pc-item{height:150px;flex-basis:calc(var(--r) * 150px)}}
+@media (max-width:640px){.pc-g{gap:10px}.pc-item{height:200px;width:calc(var(--r) * 200px);max-width:82vw;min-width:150px}}
 .pc-item{position:relative}.pc-cap{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 12px;background:linear-gradient(transparent,rgba(19,32,58,.88));color:#F6F3EC;font-size:14px;font-weight:600;line-height:1.35}
 @media (max-width:640px){.pc-cap{font-size:12px;padding:22px 10px 8px}}
 .pc-ak{margin-top:28px}.pc-p{color:#3B4A66;line-height:1.6;max-width:760px}
-.pc-ak .pc-g{gap:10px}.pc-ak .pc-item{height:200px;flex-basis:calc(var(--r) * 200px);border-radius:14px}
-@media (max-width:640px){.pc-ak .pc-item{height:120px;flex-basis:calc(var(--r) * 120px)}}
+.pc-ak .pc-g{gap:10px}.pc-ak .pc-item{height:200px;width:calc(var(--r) * 200px);border-radius:14px}
+@media (max-width:640px){.pc-ak .pc-item{height:160px;width:calc(var(--r) * 160px)}}
 </style>
 </head>
 <body>
@@ -945,6 +952,17 @@ document.querySelectorAll('a.yt[data-yt]').forEach(function (a) {
 
   document.getElementById('year').textContent = new Date().getFullYear();
 })();
+</script>
+<script>
+/* Galeri skrol mendatar: butang ‹ › (komputer) + label untuk pembaca skrin */
+(function(){document.querySelectorAll(".pc").forEach(function(pc){var g=pc.querySelector(".pc-g"),h=pc.querySelector(".pc-h");if(!g||!h||pc.querySelector(".pc-nav"))return;
+g.tabIndex=0;g.setAttribute("role","region");g.setAttribute("aria-label",h.textContent+" (leret untuk lihat lagi)");
+var top=document.createElement("div");top.className="pc-top";h.parentNode.insertBefore(top,h);top.appendChild(h);
+var nav=document.createElement("div");nav.className="pc-nav";nav.innerHTML='<button type="button" aria-label="Sebelum">‹</button><button type="button" aria-label="Seterusnya">›</button>';top.appendChild(nav);
+var b=nav.querySelectorAll("button");function langkah(d){g.scrollBy({left:d*Math.max(g.clientWidth*.8,240),behavior:"smooth"})}
+b[0].onclick=function(){langkah(-1)};b[1].onclick=function(){langkah(1)};
+function kemas(){b[0].disabled=g.scrollLeft<4;b[1].disabled=g.scrollLeft+g.clientWidth>=g.scrollWidth-4}
+g.addEventListener("scroll",kemas,{passive:true});addEventListener("resize",kemas);kemas();});})();
 </script>
 </body>
 </html>
