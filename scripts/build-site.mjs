@@ -321,6 +321,10 @@ table{border-collapse:collapse;font-size:15px;width:100%;max-width:560px}th,td{t
 .pc-cap{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 12px;background:linear-gradient(transparent,rgba(19,32,58,.88));color:#F6F3EC;font-size:14px;font-weight:600;line-height:1.35}
 .pc-ak{margin-top:20px}.pc-ak .pc-g{gap:10px}.pc-ak .pc-item{height:200px;width:calc(var(--r) * 200px);border-radius:14px}
 @media (max-width:640px){.pc-g{gap:10px}.pc-item{height:200px;width:calc(var(--r) * 200px);max-width:82vw;min-width:150px}.pc-cap{font-size:12px;padding:22px 10px 8px}.pc-ak .pc-item{height:160px;width:calc(var(--r) * 160px)}}
+.pc-anim .pc .pc-item{opacity:0;transform:translateY(28px) scale(.96);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:calc(min(var(--i,0),8) * 90ms)}
+.pc-anim .pc.pc-on .pc-item{opacity:1;transform:none}
+.pc-item{box-shadow:0 6px 18px rgba(19,32,58,.10)}
+@media (prefers-reduced-motion:reduce){.pc-anim .pc .pc-item{opacity:1;transform:none;transition:none}}
 .vj{display:flex;flex-direction:column;gap:12px}.vj-h{font:800 clamp(20px,2.2vw,24px)/1.3 var(--head);color:var(--cream)}
 .vj-v{width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000}.vj-v iframe{width:100%;height:100%;border:0;display:block}
 .tz-yt{position:relative;display:block;width:100%;height:100%}.tz-yt img{width:100%;height:100%;object-fit:cover;display:block}.tz-yt span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
@@ -919,15 +923,37 @@ const VIDEO_TAJUK = "Servis Jual Beli Hartanah bersama Zack Ahmad (REN 36121)";
 const ytFacade = (id, tajuk) => `<a class="tz-yt" href="https://youtu.be/${id}" data-yt="${id}" target="_blank" rel="noopener" aria-label="Main video: ${esc(tajuk)}"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="${esc(tajuk)}" loading="lazy" width="480" height="360"><span aria-hidden="true"><svg width="68" height="48" viewBox="0 0 68 48"><path d="M66.5 7.7A8.5 8.5 0 0 0 60.5 1.6C55.2.2 34 .2 34 .2s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6.1C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6.1C12.8 47.8 34 47.8 34 47.8s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6.1C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z" fill="#D9B26A"/><path d="M45 24 27 14v20z" fill="#13203A"/></svg></span></a>`;
 // Galeri pencapaian & aktiviti: skrol mendatar + butang ‹ › (sama seperti laman utama)
 const galeriScript = `<script>
-/* Galeri skrol mendatar: butang ‹ › (komputer) + label untuk pembaca skrin */
-(function(){document.querySelectorAll(".pc").forEach(function(pc){var g=pc.querySelector(".pc-g"),h=pc.querySelector(".pc-h");if(!g||!h||pc.querySelector(".pc-nav"))return;
+/* Galeri Pencapaian & Aktiviti: butang ‹ ›, muncul berperingkat bila masuk skrin, dan auto-skrol perlahan.
+   Auto-skrol berhenti bila disentuh/hover/ditekan, sambung selepas beberapa saat; dimatikan jika "kurangkan gerakan". */
+(function(){
+var kurang=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(!kurang)document.documentElement.classList.add("pc-anim");
+document.querySelectorAll(".pc").forEach(function(pc,n){var g=pc.querySelector(".pc-g"),h=pc.querySelector(".pc-h");if(!g||!h||pc.querySelector(".pc-nav"))return;
 g.tabIndex=0;g.setAttribute("role","region");g.setAttribute("aria-label",h.textContent+" (leret untuk lihat lagi)");
+[].forEach.call(g.children,function(c,i){c.style.setProperty("--i",i)});
 var top=document.createElement("div");top.className="pc-top";h.parentNode.insertBefore(top,h);top.appendChild(h);
 var nav=document.createElement("div");nav.className="pc-nav";nav.innerHTML='<button type="button" aria-label="Sebelum">‹</button><button type="button" aria-label="Seterusnya">›</button>';top.appendChild(nav);
-var b=nav.querySelectorAll("button");function langkah(d){g.scrollBy({left:d*Math.max(g.clientWidth*.8,240),behavior:"smooth"})}
-b[0].onclick=function(){langkah(-1)};b[1].onclick=function(){langkah(1)};
+var b=nav.querySelectorAll("button");
 function kemas(){b[0].disabled=g.scrollLeft<4;b[1].disabled=g.scrollLeft+g.clientWidth>=g.scrollWidth-4}
-g.addEventListener("scroll",kemas,{passive:true});addEventListener("resize",kemas);kemas();});})();
+g.addEventListener("scroll",kemas,{passive:true});addEventListener("resize",kemas);kemas();
+/* Auto-skrol */
+var laju=n%2?22:30,pos=0,akhir=0,jalan=false,nampak=false,tahan=0,rehat=null;
+function henti(ms){tahan=Date.now()+(ms||4000);g.style.scrollSnapType=""}
+function langkah(d){henti(6000);g.scrollBy({left:d*Math.max(g.clientWidth*.8,240),behavior:"smooth"})}
+b[0].onclick=function(){langkah(-1)};b[1].onclick=function(){langkah(1)};
+function gerak(t){if(!jalan)return;var dt=Math.min((t-(akhir||t))/1000,.1);akhir=t;
+ if(nampak&&!document.hidden&&Date.now()>tahan&&g.scrollWidth>g.clientWidth+8){
+  if(g.style.scrollSnapType!=="none"){g.style.scrollSnapType="none";pos=g.scrollLeft}
+  if(Math.abs(g.scrollLeft-pos)>3)pos=g.scrollLeft;
+  pos+=laju*dt;
+  if(pos>=g.scrollWidth-g.clientWidth-1){henti(1800);clearTimeout(rehat);rehat=setTimeout(function(){g.scrollTo({left:0,behavior:"smooth"});henti(1500)},1500)}
+  else g.scrollLeft=pos}
+ requestAnimationFrame(gerak)}
+["pointerdown","touchstart","wheel","focusin"].forEach(function(e){g.addEventListener(e,function(){henti(5000)},{passive:true})});
+g.addEventListener("mouseenter",function(){henti(864e5)});g.addEventListener("mouseleave",function(){henti(1200)});
+if("IntersectionObserver"in window){new IntersectionObserver(function(es){es.forEach(function(e){nampak=e.isIntersecting;if(e.isIntersecting){pc.classList.add("pc-on");if(!kurang&&!jalan){jalan=true;henti(2200);requestAnimationFrame(gerak)}}})},{threshold:.2}).observe(pc)}
+else pc.classList.add("pc-on");
+});})();
 </script>`;
 const ytScript = `<script>document.querySelectorAll("a.tz-yt[data-yt]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();var f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+a.dataset.yt+"?autoplay=1&rel=0";f.title=a.getAttribute("aria-label");f.allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share";f.allowFullscreen=true;a.replaceWith(f)})});</script>`;
 const ULASAN_TULIS = "/ulasan/tulis/"; // pautan tetap untuk kod QR; destinasi = reviews.json write_review_url
