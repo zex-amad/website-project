@@ -54,7 +54,7 @@ Berikut antara risiko utama berurusan dengan broker haram:
 - **Pendedahan Dokumen Sensitif:** Menjual rumah memerlukan salinan geran tanah, cukai pintu, dan kad pengenalan. Menyerahkan dokumen sulit kepada individu tanpa identiti sah sangat berisiko untuk disalah guna.
 - **Ketiadaan Kemahiran Menilai:** Broker tidak berdaftar sering memberikan nasihat harga yang salah, menyebabkan rumah anda tersadai lama di pasaran tanpa sebarang tawaran.
 
-Nota Zack: [[ZACK: Apakah kesilapan paling kerap yang anda perhatikan dilakukan oleh pemilik rumah di kawasan seperti Shah Alam, Sungai Buloh atau Meru semasa pertama kali berurusan dengan broker tidak berdaftar? Adakah dari segi wang deposit atau penetapan harga?]]
+Nota Zack: Walaupun sudah ramai ejen hartanah berdaftar terutama di kawasan bandar seperti Shah Alam dan Sungai Buloh, masih terdapat pemilik rumah yang masih selesa berurusan dengan broker haram mungkin kerana “nampak mudah” dan tidak perlu sebarang dokumentasi hitam putih dari awal. Hakikatnya, tanpa sebarang dokumentasi yang betul serta perlindungan hak dari sisi-sisi undang-undang, pihak pemilik rumah lebih terdedah dengan risiko “scam” serta manipulasi harga dari pihak broker hingga boleh menyebabkan kerugian besar.
 
 ## 5 Soalan Wajib Ditanya Sebelum Melantik Ejen Hartanah
 
