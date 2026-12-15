@@ -1,0 +1,57 @@
+# Bandingkan kod Edge Function yang SEDANG BERJALAN di Supabase dengan kod dalam repo (supabase/functions/*).
+# "Drift" = function pernah di-deploy secara tampal manual, jadi kod live berbeza dengan repo.
+# Manual: Actions › "Semak drift Edge Function" › Run workflow. Automatik setiap Isnin, dan pada PR yang menyentuh fail ini.
+# Gagal (merah) jika ada function yang berbeza, supaya GitHub hantar notifikasi.
+# Perlu secret SUPABASE_ACCESS_TOKEN (sama seperti "Deploy Edge Functions"). Tiada apa-apa di-deploy atau diubah.
+name: Semak drift Edge Function
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "37 0 * * 1" # setiap Isnin 8:37 pagi MYT
+  pull_request:
+    paths: [".github/workflows/semak-drift-function.yml"]
+
+permissions:
+  contents: read
+
+env:
+  PROJECT_REF: ukblmuvaymkoszpcsxie
+
+jobs:
+  semak:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Muat turun & banding
+        shell: bash {0}
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then echo "::error::Secret SUPABASE_ACCESS_TOKEN tiada."; exit 1; fi
+          mkdir -p /tmp/live && cd /tmp/live
+          npx --yes supabase@latest init --force >/dev/null 2>&1
+          ringkasan=""
+          for d in $GITHUB_WORKSPACE/supabase/functions/*/; do
+            f=$(basename "$d")
+            if ! npx --yes supabase@latest functions download "$f" --project-ref "$PROJECT_REF" --use-api >/tmp/dl-$f.log 2>&1; then
+              npx --yes supabase@latest functions download "$f" --project-ref "$PROJECT_REF" >>/tmp/dl-$f.log 2>&1 || { echo "::warning::$f: gagal muat turun"; tail -5 /tmp/dl-$f.log; ringkasan="$ringkasan\n❓ $f: gagal muat turun"; continue; }
+            fi
+            live=$(find /tmp/live/supabase/functions/$f -name index.ts | head -1)
+            if [ -z "$live" ]; then ringkasan="$ringkasan\n❓ $f: index.ts tiada selepas muat turun"; continue; fi
+            if diff -q <(sed -e 's/[[:space:]]*$//' -e '$a\\' "$live") <(sed -e 's/[[:space:]]*$//' -e '$a\\' "$d/index.ts") >/dev/null; then
+              ringkasan="$ringkasan\n✅ $f: SAMA dengan repo"
+            else
+              n=$(diff <(sed -e 's/[[:space:]]*$//' -e '$a\\' "$live") <(sed -e 's/[[:space:]]*$//' -e '$a\\' "$d/index.ts") | grep -c '^[<>]')
+              ringkasan="$ringkasan\n⚠️ $f: BERBEZA ($n baris)"
+              echo "::group::diff $f (< live, > repo)"
+              diff <(sed -e 's/[[:space:]]*$//' -e '$a\\' "$live") <(sed -e 's/[[:space:]]*$//' -e '$a\\' "$d/index.ts") | head -200
+              echo "::endgroup::"
+            fi
+          done
+          echo -e "RINGKASAN DRIFT:$ringkasan"
+          echo -e "### Drift Edge Function$ringkasan" | sed 's/^\(✅\|⚠️\|❓\)/- \1/' >> "$GITHUB_STEP_SUMMARY"
+          if echo -e "$ringkasan" | grep -q '⚠️\|❓'; then exit 1; fi
