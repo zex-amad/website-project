@@ -686,10 +686,6 @@ ${videoJual(g.kawasan)}
   const m = g.matlamat;
   const matlamat = m ? band(eb("Matlamat") + h2(esc(m.tajuk)) + para(m.perenggan)) : "";
 
-  const jh = g.jenis_hartanah;
-  const jenisH = jh ? band(eb("Jenis hartanah") + h2(esc(jh.tajuk)) + (jh.pengenalan ? `<p class="g-p">${esc(jh.pengenalan)}</p>` : "") +
-    `<div class="g-cards">${jh.senarai.map(([a, b]) => `<div class="g-card"><h3>${esc(a)}</h3><p>${esc(b)}</p></div>`).join("")}</div>`, "white") : "";
-
   const k = g.kajian_harga;
   const kajian = k ? band(eb("Langkah pertama") + h2(esc(k.tajuk)) + `<p class="g-p">${esc(k.pengenalan)}</p>` +
     `<div class="g-cards">${k.perkara.map(([a, b]) => `<div class="g-card"><h3>${esc(a)}</h3><p>${esc(b)}</p></div>`).join("")}</div>` +
@@ -705,9 +701,6 @@ ${videoJual(g.kawasan)}
     `<ol class="g-work">${kj.senarai.map(([a, b], i) => `<li><b>${String(i + 1).padStart(2, "0")}</b><div><strong>${esc(a)}</strong><span>${esc(b)}</span></div></li>`).join("")}</ol>`) : "";
 
   const cta = band(`<div class="box g-cta"><div><h2 style="font-size:28px;font-weight:800">Nak tahu harga munasabah untuk rumah anda di ${esc(g.kawasan)}?</h2><p class="meta" style="font-size:16px">WhatsApp saya nama taman dan jenis rumah. Saya akan kongsi gambaran nilai bank dan harga pasaran semasa.</p></div><a class="btn btn-navy" href="${askWa}" target="_blank" rel="noopener">WhatsApp Zack</a></div>`, "tight");
-
-  const proses = g.proses ? band(eb("Proses") + h2("Proses jual rumah bersama saya") +
-    `<ol class="g-steps">${g.proses.map(([a, b], i) => `<li><b>0${i + 1}</b><strong>${esc(a)}</strong><span>${esc(b)}</span></li>`).join("")}</ol>`, "white") : "";
 
   const listings = `<section class="band" id="senarai"><div class="wrap band-in">${eb("Senarai semasa")}${h2(`Rumah dijual di ${esc(g.kawasan)}`)}
 ${d.length || t.length ? `<p class="meta">${d.length} dijual · ${t.length} rekod jualan Zack di ${esc(g.kawasan)}</p>` : ""}
@@ -730,7 +723,7 @@ ${g.pembeli ? `<div class="nota" style="margin-top:8px"><div><h2>Untuk pembeli</
     `<div class="faq" style="max-width:900px">${g.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>` +
     (g.sumber && g.sumber.length ? `<div style="font-size:13px;color:var(--ink)"><strong>Sumber maklumat kawasan</strong><ul style="margin:6px 0 0;padding-left:18px;line-height:1.8">${g.sumber.map(([n, u]) => `<li><a href="${esc(u)}" rel="nofollow noopener" target="_blank">${esc(n)}</a></li>`).join("")}</ul></div>` : "")) : "";
 
-  const body = hero + matlamat + jenisH + kajian + kompetitif + kerja + cta + proses + listings + harga + tentang + faq;
+  const body = hero + matlamat + kajian + kompetitif + kerja + cta + listings + harga + tentang + faq;
 
   const jsonld = { "@context": "https://schema.org", "@graph": [
     { "@type": "WebPage", name: g.h1 || `Rumah untuk dijual di ${g.kawasan}`, url: SITE + href, description: g.ringkasan, dateModified: g.dikemaskini, inLanguage: "ms-MY",
