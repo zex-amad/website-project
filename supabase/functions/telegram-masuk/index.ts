@@ -1239,6 +1239,40 @@ const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers
 const jawab = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "content-type": "application/json" } });
 
 // Hanya admin yang log masuk (jadual admins) boleh guna
+// ---------- Import folder (admin.html) ----------
+// Satu subfolder = satu listing: teks dari fail .txt + gambar (sudah di Storage). Dibaca seperti post Telegram:
+// medan listing (AI/regex), penerangan bersih, ejen co-broke -> listing_ejen_lain. Sentiasa draf.
+export async function importDraf(x: { teks?: string; gambar?: { path: string; url: string }[]; folder?: string }) {
+  const folder = String(x.folder || "").trim().slice(0, 120);
+  // Baris maklumat Zack sendiri (telefon/REN) dibuang supaya tidak disangka ejen co-broke
+  const teks = biasakan(String(x.teks || "").trim() || folder).split("\n")
+    .filter((b) => !/(?:\+?6)?0?19[\s.-]*607[\s.-]*1970|\b36121\b/.test(b)).join("\n").trim();
+  const gambar = (Array.isArray(x.gambar) ? x.gambar : []).filter((g) => g && g.url).map((g) => ({ path: String(g.path || ""), url: String(g.url), kapsyen: "" }));
+  if (!teks && !gambar.length) return { error: "Folder kosong" };
+  const h = await medanDariTeks(teks);
+  const { status: statusAsal, ...medan } = h;
+  const baris = {
+    ...medan,
+    slug: slugDari(h, `f${Date.now().toString(36)}`),
+    status: "draf",
+    penerangan: medan.penerangan || null,
+    gambar,
+    urutan: await urutanTeratas(),
+    sumber: "folder",
+    perlu_semak: true,
+    status_cadangan: statusAsal,
+    hantar_telegram: true,
+  };
+  const dicipta = await simpanSelamat(tanpaNull(baris));
+  const id = dicipta?.[0]?.id;
+  if (id) {
+    await simpanEjenLain(id, { text: teks }, teks);
+    if (medan.taman) latar(isiKemudahan(id, medan.taman, medan.kawasan || "", medan.negeri || ""));
+  }
+  console.log(`import folder "${folder}": listing ${id ?? "?"} (${gambar.length} gambar)`);
+  return { id, taman: medan.taman ?? null, kawasan: medan.kawasan ?? null, harga: medan.harga ?? null };
+}
+
 async function permintaanAdmin(req: Request) {
   try {
     const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
@@ -1249,6 +1283,8 @@ async function permintaanAdmin(req: Request) {
     const ok = (admins || []).some((a: any) => Object.values(a).some((v) => v === user.id || (typeof v === "string" && v.toLowerCase() === String(user.email || "").toLowerCase())));
     if (!ok) return jawab({ error: "Bukan admin" }, 403);
     const b = await req.json().catch(() => ({}));
+    // Import folder dari iPad (admin.html): gambar sudah dimuat naik oleh admin.html; teks dibaca di sini -> draf
+    if (b.import_listing) return jawab(await importDraf(b.import_listing));
     if (!b.kemudahan_untuk && !b.taman) return jawab({ error: "Permintaan tidak dikenali" }, 400);
     if (!String(b.taman || "").trim()) return jawab({ error: "Isi Taman / projek dahulu" }, 400);
     const k = await kemudahanBerhampiran(b.taman, b.kawasan || "", b.negeri || "");
