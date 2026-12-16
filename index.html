@@ -867,14 +867,14 @@ document.querySelectorAll('a.yt[data-yt]').forEach(function (a) {
   function photo(l, label, sold) {
     var g = (l.gambar || [])[0];
     return '<div class="img">' + (g ? '<img src="' + esc(g.url) + '" alt="' + esc(label) + '" loading="lazy">' : 'Gambar akan dikemas kini') +
-      '<span class="tag' + (sold ? ' sold' : '') + '">' + (sold ? 'TERJUAL' : 'DIJUAL') + '</span></div>';
+      '<span class="tag' + (sold ? ' sold' : '') + '">' + (sold ? 'TELAH TERJUAL (SOLD)' : 'UNTUK DIJUAL') + '</span></div>';
   }
   var BULAN = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
   function slugFor(l) { return l.slug || slug([l.jenis, l.taman, l.kawasan, l.id].filter(Boolean).join(' ')); }
   function listingHref(l) { return '/hartanah/' + slugFor(l) + '/'; }
   function areaHref(l) { return '/rumah-dijual/' + slug(l.negeri || 'Selangor') + '/' + slug(l.kawasan || '') + '/'; }
   function titleOf(l) { return l.jenis + ' di ' + l.taman + (l.kawasan ? ', ' + l.kawasan : ''); }
-  function soldWhen(l) { var d = l.tarikh_terjual ? new Date(l.tarikh_terjual) : null; return d ? 'Terjual ' + BULAN[d.getMonth()] + ' ' + d.getFullYear() : 'Terjual'; }
+  function soldWhen(l) { var d = l.tarikh_terjual ? new Date(l.tarikh_terjual) : null; return d ? 'Telah Terjual (SOLD) · ' + BULAN[d.getMonth()] + ' ' + d.getFullYear() : 'Telah Terjual (SOLD)'; }
   function renderListings(rows) {
     var box = document.getElementById('listings');
     if (!rows.length) {

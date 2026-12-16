@@ -248,8 +248,8 @@ button{cursor:pointer}
         <div class="field" style="gap:8px"><label>Status</label></div>
         <div class="seg" id="seg">
           <button type="button" data-s="draf" aria-pressed="false">Draf</button>
-          <button type="button" data-s="dijual" aria-pressed="false">Dijual</button>
-          <button type="button" data-s="terjual" aria-pressed="false">Terjual</button>
+          <button type="button" data-s="dijual" aria-pressed="false">Untuk Dijual</button>
+          <button type="button" data-s="terjual" aria-pressed="false">Telah Terjual (SOLD)</button>
         </div>
         <div class="grid" id="sold-when" hidden style="margin-top:12px">
           <div class="field"><label for="e-sold-m">Bulan terjual</label><select id="e-sold-m"></select></div>
@@ -694,7 +694,7 @@ button{cursor:pointer}
     // "Listing sendiri" = bukan co-broke (tiada butiran ejen lain dalam listing_ejen_lain)
     var ikut = function (l, k) { return k === 'semua' || (k === 'sendiri' ? !state.ejen[l.id] : l.status === k); };
     var count = function (k) { return all.filter(function (l) { return ikut(l, k); }).length; };
-    $('tabs').innerHTML = [['semua', 'Semua'], ['dijual', 'Dijual'], ['terjual', 'Terjual'], ['draf', 'Draf'], ['sendiri', 'Listing sendiri']].map(function (t) {
+    $('tabs').innerHTML = [['semua', 'Semua'], ['dijual', 'Untuk Dijual'], ['terjual', 'Telah Terjual (SOLD)'], ['draf', 'Draf'], ['sendiri', 'Listing sendiri']].map(function (t) {
       return '<button type="button" role="tab" class="tab" data-f="' + t[0] + '" aria-selected="' + (state.filter === t[0]) + '">' + t[1] + ' · ' + count(t[0]) + '</button>';
     }).join('');
     fillOptions('f-jenis', all.map(function (l) { return l.jenis; }), 'Semua jenis', state.jenis);
@@ -746,7 +746,7 @@ button{cursor:pointer}
         '<span class="r-meta">' + esc(l.kawasan || '—') + ' · ' + (l.bilik == null ? '—' : l.bilik) + ' bilik · ' + (l.keluasan_kps == null ? '—' : l.keluasan_kps) + ' kps' +
           (state.perf[l.id] ? ' · <span class="r-views" title="Pelawat unik (' + perfLabel() + ')">👁 ' + state.perf[l.id].pelawat_unik + '</span>' : '') + '</span></div>' +
         '<span class="r-price">RM ' + rm(l.harga) + '</span>' +
-        '<span class="pill p-' + l.status + '">' + l.status.toUpperCase() + '</span>' +
+        '<span class="pill p-' + l.status + '">' + ({ dijual: 'UNTUK DIJUAL', terjual: 'TELAH TERJUAL (SOLD)' }[l.status] || String(l.status).toUpperCase()) + '</span>' +
         siarDots(l) +
         (state.ejen[l.id] ? '<span class="pill p-cobroke" title="Daripada ejen lain: ' + esc(state.ejen[l.id].nama_ejen || '') + '">CO-BROKE</span>' : '') +
         (state.locked ? '' : '<div class="move"><button type="button" data-mv="-1" aria-label="Naik">▲</button><button type="button" data-mv="1" aria-label="Turun">▼</button></div>') +
@@ -1045,8 +1045,8 @@ button{cursor:pointer}
     var sent = l.status === 'terjual' ? l.gbp_terjual_dihantar_pada : l.gbp_dihantar_pada;
     $('gbp-note').textContent = !ready
       ? 'Untuk siar automatik, jalankan supabase/migrations/006_gbp.sql di Supabase dahulu.'
-      : sent ? 'Sudah disiarkan' + (l.status === 'terjual' ? ' (TERJUAL)' : '') + ' pada ' + new Date(sent).toLocaleString('ms-MY') + '.'
-      : 'Disiarkan automatik bila listing baru diterbitkan sebagai Dijual, atau bila ditukar ke Terjual. Teks di bawah ialah yang akan disiarkan.';
+      : sent ? 'Sudah disiarkan' + (l.status === 'terjual' ? ' (TELAH TERJUAL)' : '') + ' pada ' + new Date(sent).toLocaleString('ms-MY') + '.'
+      : 'Disiarkan automatik bila listing baru diterbitkan sebagai Untuk Dijual, atau bila ditukar ke Telah Terjual (SOLD). Teks di bawah ialah yang akan disiarkan.';
     $('gbp-send').textContent = sent ? 'Siar semula' : 'Siar ke Google Business sekarang';
     $('gbp-send').disabled = !ready;
     $('gbp-view').hidden = !l.gbp_pautan;
@@ -1391,7 +1391,7 @@ button{cursor:pointer}
     var g2 = c.createLinearGradient(0, H1 - 520, 0, H1); g2.addColorStop(0, 'rgba(19,32,58,0)'); g2.addColorStop(.55, 'rgba(19,32,58,.78)'); g2.addColorStop(1, 'rgba(19,32,58,.96)');
     c.fillStyle = g2; c.fillRect(0, H1 - 520, W, 520);
     var terjual = l.status === 'terjual';
-    waPill(c, 56, 190, terjual ? '✓ TERJUAL' : 'DIJUAL', terjual ? '#1F8A4C' : '#D9B26A', terjual ? '#fff' : '#13203A', '800 38px Manrope');
+    waPill(c, 56, 190, terjual ? '✓ TELAH TERJUAL (SOLD)' : 'UNTUK DIJUAL', terjual ? '#1F8A4C' : '#D9B26A', terjual ? '#fff' : '#13203A', '800 38px Manrope');
     // tajuk + lokasi (dari bawah ke atas)
     c.font = '800 66px Manrope'; var tajuk = waWrap(c, waRumah(l) + (l.taman ? ' ' + l.taman : ''), W - 112, 2);
     c.font = '600 38px Inter'; var lokasi = waWrap(c, '📍 ' + [kanonKawasan(l.kawasan), l.negeri].filter(Boolean).join(', '), W - 112, 1)[0];
