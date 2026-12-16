@@ -62,7 +62,7 @@ const JENIS: [RegExp, string][] = [
   [/town\s?house/i, "Townhouse"],
   [/kondo|condo/i, "Kondominium"],
   [/service[d]?\s*(apartment|residence)|servis/i, "Servis Apartment"],
-  [/pangsapuri/i, "Flat"], // Zack (16 Dis 2026): "pangsapuri" = flat (kos rendah), beza daripada apartment
+  [/pangsapuri/i, "Flat"], // pangsapuri: Flat < 700 kps, Apartment >= 700 kps (jenisPangsapuri)
   [/apartment|apartmen|\bresidensi\b/i, "Apartment"],
   [/flat|pangsa/i, "Flat"],
   [/\bcluster|kluster/i, "Cluster"],
@@ -1079,9 +1079,18 @@ export async function prosesPost(post: any, edit: boolean) {
 }
 
 export const medanUji = (t: string) => medanDariTeks(t);
+// Zack (16 Dis 2026): "pangsapuri" bawah 700 kps = Flat (biasanya kos rendah); 700 kps ke atas = Apartment.
+// Saiz tidak diketahui -> Flat (Zack semak draf). Hanya bila jenis yang dibaca ialah Flat/Apartment.
+export const HAD_FLAT_KPS = 700;
+export function jenisPangsapuri(teks: string, h: { jenis: string | null; keluasan_kps: number | null }) {
+  if (!/pangsapuri/i.test(teks) || !h.jenis || !/^(flat|apartment)$/i.test(h.jenis)) return h.jenis;
+  return h.keluasan_kps && h.keluasan_kps >= HAD_FLAT_KPS ? "Apartment" : "Flat";
+}
+
 async function medanDariTeks(teks: string) {
   const bersih = bersihPenerangan(teks) || teks;
   const h = await bacaDenganAI(bersih, bacaKapsyen(bersih));
+  h.jenis = jenisPangsapuri(bersih, h);
   if (!h.penerangan) h.penerangan = bersihPenerangan(teks) || null; // tanpa Gemini: teks asal yang dibersihkan
   if (h.kemudahan && (await pilihanSedia()).kemudahanArray) (h as any).kemudahan = h.kemudahan.split("\n").filter(Boolean);
   return h;
