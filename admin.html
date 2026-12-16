@@ -943,12 +943,12 @@ button{cursor:pointer}
     if (l.status === 'terjual') {
       var bila = '';
       if (l.tarikh_terjual) { var d = new Date(l.tarikh_terjual); bila = ' pada ' + ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'][d.getMonth()] + ' ' + d.getFullYear(); }
-      t = ['✅ TERJUAL: ' + nama, spec,
+      t = ['✅ TELAH TERJUAL (SOLD): ' + nama, spec,
         '', 'Satu lagi unit berjaya dijual' + bila + '. Terima kasih atas kepercayaan pemilik dan pembeli 🙏',
         '', '🏡 Nak jual rumah di ' + (l.kawasan || 'kawasan ini') + '? Saya bantu kaji harga pasaran sebenar dan uruskan jualan sehingga serah kunci.'];
     } else {
       var bulan = l.harga ? Math.round(l.harga * 0.9 * (0.042 / 12) / (1 - Math.pow(1 + 0.042 / 12, -420)) / 10) * 10 : 0;
-      t = ['🏡 DIJUAL | ' + nama, l.harga ? '💰 ' + rm(l.harga) + (bulan ? ' (anggaran ansuran ~' + rm(bulan) + '/bulan*)' : '') : '', spec ? '📐 ' + spec : '',
+      t = ['🏡 UNTUK DIJUAL | ' + nama, l.harga ? '💰 ' + rm(l.harga) + (bulan ? ' (anggaran ansuran ~' + rm(bulan) + '/bulan*)' : '') : '', spec ? '📐 ' + spec : '',
         plus.length ? '' : null].concat(plus.map(function (x) { return '✔️ ' + x; }))
         .concat(['', '👉 Tekan "Ketahui lebih lanjut" untuk gambar penuh & butiran.', bulan ? '*Pembiayaan 90%, 35 tahun, 4.2%. Tertakluk kelulusan bank.' : '']);
     }
@@ -1148,7 +1148,7 @@ button{cursor:pointer}
     var rumah = /^rumah/i.test(jenis) ? jenis : 'Rumah ' + jenis;
     var cta = 'Berminat klik ' + fbUrl(l).replace(/^https:\/\//, '') + '/wa';
     if (l.status === 'terjual') {
-      return [rumah + ' di ' + tempat + ' dah SOLD ✅', '', 'Alhamdulillah, satu lagi rumah selamat dijual. Terima kasih owner & pembeli atas kepercayaan.', '',
+      return [rumah + ' di ' + tempat + ' – Telah Terjual (SOLD) ✅', '', 'Alhamdulillah, satu lagi rumah selamat dijual. Terima kasih owner & pembeli atas kepercayaan.', '',
         'Ada rumah nak jual area ' + (l.kawasan || 'anda') + '? Saya bantu sampai serah kunci.', '.', cta].join('\n');
     }
     var teks = [l.ringkasan, l.penerangan, l.nota_zack].join(' ').toLowerCase();
@@ -1160,7 +1160,7 @@ button{cursor:pointer}
     if (dim && !strata) sifat.push('Besar ' + dim[1] + 'x' + dim[2]);
     var murah = Number(l.harga) && Number(l.harga) <= (strata ? 250000 : 400000);
     if (murah && sifat.length < 2) sifat.push('Murah');
-    var tajuk = rumah + (sifat.length ? ' ' + sifat.join(' ') : '') + ' di ' + tempat + ' untuk dijual';
+    var tajuk = rumah + (sifat.length ? ' ' + sifat.join(' ') : '') + ' di ' + tempat + ' Untuk Dijual';
     var badan = [];
     if (has(l.bilik)) badan.push(l.bilik + ' Bilik' + (has(l.bilik_air) ? ' ' + l.bilik_air + ' Tandas' : ''));
     if (/freehold|pegangan bebas/i.test(l.pegangan || '')) badan.push('Freehold');
@@ -1317,7 +1317,7 @@ button{cursor:pointer}
   function waText(l) {
     var rumah = waRumah(l), tempat = waTempat(l), link = waUrl(l).replace(/^https:\/\//, '');
     if (l.status === 'terjual') {
-      return ['✅ SOLD – ' + rumah + ' di ' + tempat, '', 'Alhamdulillah, satu lagi rumah selamat dijual.', '',
+      return ['✅ TELAH TERJUAL (SOLD) – ' + rumah + ' di ' + tempat, '', 'Alhamdulillah, satu lagi rumah selamat dijual.', '',
         'Ada rumah nak jual area ' + (kanonKawasan(l.kawasan) || 'anda') + '? Reply status ni, saya bantu sampai serah kunci 🤝'].join('\n');
     }
     var has = function (v) { return v != null && String(v).trim() !== ''; };
@@ -1326,7 +1326,7 @@ button{cursor:pointer}
     if (has(l.bilik_air)) spek.push(l.bilik_air + ' bilik air');
     if (has(l.keluasan_kps)) spek.push(Number(l.keluasan_kps).toLocaleString('en-MY') + ' kps');
     var ciri = fbCiri(l).slice(0, 2), h = waHargaTeks(l);
-    var t = ['🏡 ' + rumah + ' di ' + tempat + ' untuk dijual'];
+    var t = ['🏡 ' + rumah + ' di ' + tempat + ' – Untuk Dijual'];
     if (spek.length) t.push(spek.join(' · '));
     ciri.forEach(function (c) { t.push('✔️ ' + c); });
     if (h) t.push('💰 ' + h.besar + (h.kecil && (waHarga[l.id] === 'ansuran') ? ' (' + h.kecil.replace(/ · .*/, '') + ')' : ''));
@@ -1509,14 +1509,14 @@ button{cursor:pointer}
   function tgsText(l) {
     var rumah = waRumah(l), tempat = waTempat(l), link = shortUrl(l, 'tgst').replace(/^https:\/\//, '');
     if (l.status === 'terjual') {
-      return ['✅ SOLD – ' + rumah + ' di ' + tempat, 'Alhamdulillah, satu lagi rumah selamat dijual.', '',
+      return ['✅ TELAH TERJUAL (SOLD) – ' + rumah + ' di ' + tempat, 'Alhamdulillah, satu lagi rumah selamat dijual.', '',
         'Ada rumah nak jual area ' + (kanonKawasan(l.kawasan) || 'anda') + '? Balas story ni 🤝'].join('\n');
     }
     var h = waHargaTeks(l), spek = [];
     if (l.bilik != null && l.bilik !== '') spek.push(l.bilik + ' bilik');
     if (l.bilik_air != null && l.bilik_air !== '') spek.push(l.bilik_air + ' bilik air');
     if (l.keluasan_kps != null && l.keluasan_kps !== '') spek.push(Number(l.keluasan_kps).toLocaleString('en-MY') + ' kps');
-    var t = ['🏡 ' + rumah + ' di ' + tempat];
+    var t = ['🏡 ' + rumah + ' di ' + tempat + ' – Untuk Dijual'];
     if (spek.length) t.push(spek.join(' · '));
     if (h) t.push('💰 ' + h.besar);
     t.push('', 'Tekan 🔗 atau buka: ' + link, 'Balas story ni kalau nak tanya 😊');
@@ -1639,7 +1639,7 @@ button{cursor:pointer}
     var jenis = String(l.jenis || 'rumah').trim(), kaw = l.kawasan || l.taman || '';
     var lokasi = '📍 ' + [l.taman, l.kawasan].filter(Boolean).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(', ');
     if (l.status === 'terjual') {
-      return { utama: 'Alhamdulillah, ' + jenis.toLowerCase() + ' ni dah SOLD ✅ Ada rumah nak jual area ' + kaw + '? DM je.\n\n' + lokasi,
+      return { utama: 'Alhamdulillah, ' + jenis.toLowerCase() + ' ni telah terjual (SOLD) ✅ Ada rumah nak jual area ' + kaw + '? DM je.\n\n' + lokasi,
         balas: 'WhatsApp terus 👇\n' + thUrl(l) + '/wa' };
     }
     gaya = gaya || 'penuh';
