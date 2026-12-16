@@ -48,11 +48,11 @@ fetch(${JSON.stringify(SB_URL + "/rest/v1/analitik_acara")},{method:'POST',keepa
 setTimeout(go,350);})();`;
 };
 const titleOf = (l) => `${l.jenis} di ${tempatOf(l)}`;
-const soldWhen = (l) => {
-  if (!l.tarikh_terjual) return "Terjual";
-  const d = new Date(l.tarikh_terjual);
-  return `Terjual ${BULAN[d.getMonth()]} ${d.getFullYear()}`;
-};
+// Label status (Zack, 16 Dis 2026): "Untuk Dijual" / "Telah Terjual (SOLD)"
+const LABEL_DIJUAL = "Untuk Dijual", LABEL_TERJUAL = "Telah Terjual (SOLD)";
+const tagStatus = (sold) => (sold ? LABEL_TERJUAL : LABEL_DIJUAL).toUpperCase();
+const soldBulan = (l) => { if (!l.tarikh_terjual) return ""; const d = new Date(l.tarikh_terjual); return `${BULAN[d.getMonth()]} ${d.getFullYear()}`; };
+const soldWhen = (l) => (soldBulan(l) ? `${LABEL_TERJUAL} · ${soldBulan(l)}` : LABEL_TERJUAL);
 const fmtDate = (d) => { if (!d) return ""; const x = new Date(d); return `${x.getDate()} ${BULAN[x.getMonth()]} ${x.getFullYear()}`; };
 const monthly = (harga) => {
   const loan = Number(harga) * 0.9, r = 0.042 / 12, n = 35 * 12;
@@ -68,7 +68,7 @@ function autoSummary(l) {
     l.keluasan_kps != null ? `keluasan binaan ${num(l.keluasan_kps)} kps` : ""].filter(Boolean).join(", ");
   const extra = [l.keluasan_tanah ? `atas tanah ${l.keluasan_tanah}` : "", l.arah ? String(l.arah).toLowerCase() : ""].filter(Boolean).join(", ");
   const parts = [
-    sold ? `${head}, telah dijual (${soldWhen(l).toLowerCase()}).` : `${head}, untuk dijual pada RM ${num(l.harga)}${perKps ? ` (kira-kira RM ${perKps} sekaki persegi)` : ""}.`,
+    sold ? `${head}, telah terjual${soldBulan(l) ? ` pada ${soldBulan(l)}` : ""}.` : `${head}, untuk dijual pada RM ${num(l.harga)}${perKps ? ` (kira-kira RM ${perKps} sekaki persegi)` : ""}.`,
     specs ? `${specs.charAt(0).toUpperCase() + specs.slice(1)}${extra ? ", " + extra : ""}${l.pegangan ? `, ${String(l.pegangan).toLowerCase()}` : ""}.` : "",
     l.keadaan ? `Keadaan: ${String(l.keadaan).toLowerCase()}${l.perabot ? `, ${String(l.perabot).toLowerCase()}` : ""}.` : "",
     "Diuruskan oleh Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar REN 36121.",
@@ -427,7 +427,7 @@ function card(l) {
   const ph = photos(l)[0];
   const cariTeks = [l.jenis, l.taman, l.kawasan, l.negeri, l.pegangan, l.bilik != null ? `${l.bilik} bilik` : "", `#${l.id}`].filter(Boolean).join(" ").toLowerCase();
   return `<a class="card" href="${listingPath(l)}" data-q="${esc(cariTeks)}" data-j="${esc(l.jenis || "")}" data-k="${esc(l.kawasan || "")}" data-h="${num(l.harga) ? Number(l.harga) : ""}" data-s="${l.keluasan_kps != null ? Number(l.keluasan_kps) : ""}">
-<div class="ph">${ph ? `<img src="${esc(ph)}" alt="${esc(titleOf(l))}" loading="lazy">` : "Gambar akan dikemas kini"}<span class="tag${sold ? " sold" : ""}">${sold ? "TERJUAL" : "DIJUAL"}</span></div>
+<div class="ph">${ph ? `<img src="${esc(ph)}" alt="${esc(titleOf(l))}" loading="lazy">` : "Gambar akan dikemas kini"}<span class="tag${sold ? " sold" : ""}">${tagStatus(sold)}</span></div>
 <div class="b">${sold ? `<span class="m">${esc(soldWhen(l))}</span>` : `<span class="p">${num(l.harga) ? "RM " + num(l.harga) : "Harga: hubungi"}</span>`}
 <span class="t">${esc(titleOf(l))}</span>
 <span class="m">${[l.bilik != null ? l.bilik + " bilik" : "", l.keluasan_kps != null ? num(l.keluasan_kps) + " kps" : "", l.pegangan].filter(Boolean).map(esc).join(" · ")}</span></div></a>`;
@@ -520,9 +520,9 @@ function listingPage(l, all) {
   };
 
   const gallery = pics.length
-    ? `<div class="gallery"><figure class="main-ph" style="margin:0"><img id="main-img" src="${esc(gam[0].url)}" alt="${esc(title)} – ${esc(caption(gam[0], 0))}" fetchpriority="high"><span class="tag${sold ? " sold" : ""}">${sold ? "TERJUAL" : "DIJUAL"}</span><figcaption id="main-cap" class="cap"${gam[0].kapsyen ? "" : " hidden"}>${esc(gam[0].kapsyen || "")}</figcaption></figure>
+    ? `<div class="gallery"><figure class="main-ph" style="margin:0"><img id="main-img" src="${esc(gam[0].url)}" alt="${esc(title)} – ${esc(caption(gam[0], 0))}" fetchpriority="high"><span class="tag${sold ? " sold" : ""}">${tagStatus(sold)}</span><figcaption id="main-cap" class="cap"${gam[0].kapsyen ? "" : " hidden"}>${esc(gam[0].kapsyen || "")}</figcaption></figure>
 ${gam.length > 1 ? `<div class="thumbs" role="list">${gam.map((g, i) => `<button type="button" role="listitem" data-src="${esc(g.url)}" data-cap="${esc(g.kapsyen || "")}" data-alt="${esc(title)} – ${esc(caption(g, i))}" aria-label="${esc(caption(g, i))}" aria-current="${i === 0}"><img src="${esc(g.url)}" alt="${esc(title)} – ${esc(caption(g, i))}" loading="lazy"></button>`).join("")}</div>` : ""}</div>`
-    : `<div class="gallery"><div class="main-ph">Gambar akan dikemas kini<span class="tag${sold ? " sold" : ""}">${sold ? "TERJUAL" : "DIJUAL"}</span></div></div>`;
+    : `<div class="gallery"><div class="main-ph">Gambar akan dikemas kini<span class="tag${sold ? " sold" : ""}">${tagStatus(sold)}</span></div></div>`;
 
   const facts = [["Bilik", l.bilik], ["Bilik air", l.bilik_air], ["Keluasan", l.keluasan_kps != null ? num(l.keluasan_kps) + " kps" : null], ["Pegangan", l.pegangan]]
     .filter(([, v]) => v !== null && v !== undefined && v !== "")
@@ -542,7 +542,7 @@ ${gallery}
 <article class="detail">
 <div style="display:flex;flex-direction:column;gap:10px">
 <span class="eyebrow">${sold ? "Rekod jualan" : "Rumah dijual"} · ${esc([l.kawasan, l.negeri].filter(Boolean).join(", "))}</span>
-<h1 style="font-weight:800;font-size:clamp(28px,4vw,44px)">${sold ? "Terjual – " : ""}${esc(title)}</h1>
+<h1 style="font-weight:800;font-size:clamp(28px,4vw,44px)">${sold ? `${LABEL_TERJUAL} – ` : ""}${esc(title)}</h1>
 ${sold ? `<span class="price" style="font-size:24px;color:var(--brass)">${esc(soldWhen(l))}</span>` : `<span class="price">${harga ? "RM " + harga : "Harga: hubungi Zack"}</span>`}
 <span class="meta">Diterbitkan <time datetime="${esc(l.created_at || "")}">${fmtDate(l.created_at)}</time> · Dikemas kini <time datetime="${esc(l.updated_at || "")}">${fmtDate(l.updated_at)}</time> · Oleh <a href="/">Zack Ahmad (Zakaria Ahmad)</a>, REN 36121</span>
 </div>
@@ -595,8 +595,8 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 })();</script>`;
 
   return page({
-    title: (() => { // Dijual: {Jenis} {Taman}, {Kawasan} – RM480K · Terjual: Terjual: {Jenis} {Taman}, {Kawasan}
-      const asas = sold ? `Terjual: ${l.jenis} ${tempat}` : `${l.jenis} ${tempat}${l.harga ? " – " + hargaK(l.harga) : ""}`;
+    title: (() => { // Dijual: {Jenis} {Taman}, {Kawasan} – RM480K · Terjual: SOLD: {Jenis} {Taman}, {Kawasan}
+      const asas = sold ? `SOLD: ${l.jenis} ${tempat}` : `${l.jenis} ${tempat}${l.harga ? " – " + hargaK(l.harga) : ""}`;
       return asas.length <= 52 ? `${asas} | Zack Ahmad` : asas;
     })(),
     desc, canonical: p, image: pics[0], jsonld, body, script: script + tracker,
@@ -1114,7 +1114,7 @@ function homeCard(l) {
   const title = titleOf(l);
   const sold = l.status === "terjual";
   const ph = photos(l)[0];
-  const img = `<div class="img">${ph ? `<img src="${esc(ph)}" alt="${esc(title)}" loading="lazy">` : "Gambar akan dikemas kini"}<span class="tag${sold ? " sold" : ""}">${sold ? "TERJUAL" : "DIJUAL"}</span></div>`;
+  const img = `<div class="img">${ph ? `<img src="${esc(ph)}" alt="${esc(title)}" loading="lazy">` : "Gambar akan dikemas kini"}<span class="tag${sold ? " sold" : ""}">${tagStatus(sold)}</span></div>`;
   if (sold) {
     return `<article class="listing">${img}<div class="body"><h3><a href="${listingPath(l)}" style="color:inherit;text-decoration:none">${esc(title)}</a></h3><span class="note">${esc(soldWhen(l))}</span><a href="${areaPath(l.kawasan, l.negeri)}">Cari rumah serupa di ${esc(l.kawasan)} →</a></div></article>`;
   }
@@ -1208,7 +1208,7 @@ async function main() {
     emptyText: `Senarai terkini sedang dikemas kini. <a href="${waLink("Salam Zack, boleh kongsi senarai rumah dijual terkini?")}">WhatsApp Zack untuk senarai terkini →</a>`,
   }));
   await write("terjual/index.html", listPage({
-    canonical: "/terjual/", title: "Rekod Jualan – Rumah Terjual | Zack Ahmad, REN 36121",
+    canonical: "/terjual/", title: "Rekod Jualan – Rumah Telah Terjual (SOLD) | Zack Ahmad, REN 36121",
     h1: "Rekod jualan", intro: "Antara rumah yang telah dijual oleh Zack Ahmad (Zakaria Ahmad), Perunding Hartanah Berdaftar REN 36121. Lebih 300 unit terjual dalam hampir 10 tahun.",
     items: terjual, crumbs: [["Utama", "/"], ["Rekod Jualan", "/terjual/"]],
     emptyText: "Rekod jualan akan dikemas kini.", noindex: terjual.length === 0,
