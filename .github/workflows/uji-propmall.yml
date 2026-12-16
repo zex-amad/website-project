@@ -1,0 +1,33 @@
+# Uji pembaca pautan PropMall (telegram-masuk/propmall.ts): contoh tempatan + satu halaman sebenar.
+# Halaman sebenar hanya untuk maklumat (PropMall boleh ubah susunan); telefon disorok dalam log.
+# Manual: Actions › "Uji PropMall" › Run workflow (boleh masukkan URL listing lain).
+name: Uji PropMall
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/telegram-masuk/**"
+      - "tests/propmall/**"
+      - "scripts/uji-propmall.mjs"
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "URL listing PropMall"
+        default: "https://propmall.my/list/halamanda-gombak-urgent-sale-142979"
+
+permissions:
+  contents: read
+
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Contoh tempatan
+        run: node --experimental-strip-types --no-warnings scripts/uji-propmall.mjs
+      - name: Halaman sebenar (maklumat sahaja)
+        continue-on-error: true
+        run: node --experimental-strip-types --no-warnings scripts/uji-propmall.mjs "${{ github.event.inputs.url || 'https://propmall.my/list/halamanda-gombak-urgent-sale-142979' }}"

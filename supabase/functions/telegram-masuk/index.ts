@@ -24,6 +24,8 @@
 
 declare const Deno: any;
 
+import { bacaPropmall, hanyaPautanPropmall } from "./propmall.ts";
+
 const env = (k: string, d = "") => (typeof Deno !== "undefined" ? Deno.env.get(k) ?? d : d);
 
 // ---------- Pembaca kapsyen (tanpa AI) ----------
@@ -953,6 +955,56 @@ export function biasakan(t: string): string {
     .normalize("NFKC");
 }
 
+// ---------- PropMall: ambil halaman listing & gambar ----------
+
+async function ambilPropmall(url: string) {
+  try {
+    const r = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 (compatible; zackahmad.my-listing/1.0; +https://zackahmad.my)", accept: "text/html" }, signal: AbortSignal.timeout(15_000) });
+    if (!r.ok) { console.error(`propmall ${url}: HTTP ${r.status}`); return null; }
+    return bacaPropmall(await r.text(), url);
+  } catch (e) {
+    console.error(`propmall ${url}: ${String(e)}`);
+    return null;
+  }
+}
+
+// Muat naik gambar dari URL (PropMall CDN) ke Storage, ikut urutan. Gambar yang gagal dilangkau.
+async function simpanGambarLuar(urls: string[], listingKey: string) {
+  const hasil: { path: string; url: string; kapsyen: string }[] = [];
+  for (const [i, u] of urls.entries()) {
+    try {
+      const r = await fetch(u, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(15_000) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const jenis = r.headers.get("content-type") || "image/jpeg";
+      if (!jenis.startsWith("image/")) throw new Error(`bukan gambar: ${jenis}`);
+      const ext = jenis.includes("png") ? "png" : jenis.includes("webp") ? "webp" : "jpg";
+      const path = `telegram/${listingKey}/${Date.now()}-${i + 1}.${ext}`;
+      const up = await fetch(`${SB_URL}/storage/v1/object/${BUCKET}/${path}`, {
+        method: "POST",
+        headers: { apikey: SB_KEY, authorization: `Bearer ${SB_KEY}`, "content-type": jenis, "x-upsert": "true" },
+        body: new Uint8Array(await r.arrayBuffer()),
+      });
+      if (!up.ok) throw new Error(`muat naik ${up.status}: ${await up.text()}`);
+      hasil.push({ path, url: `${SB_URL}/storage/v1/object/public/${BUCKET}/${path}`, kapsyen: "" });
+    } catch (e) {
+      console.error(`Gambar PropMall dilangkau (${u}):`, String(e));
+    }
+  }
+  return hasil;
+}
+
+// Balasan ringkas bot dalam group sumber (hanya untuk aliran pautan PropMall)
+async function balas(chat: string, replyTo: number, teks: string) {
+  try {
+    await fetch(`${TG()}/sendMessage`, {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ chat_id: chat, text: teks, reply_parameters: { message_id: replyTo, allow_sending_without_reply: true } }),
+    });
+  } catch (e) {
+    console.error("Balasan bot gagal:", String(e));
+  }
+}
+
 export async function prosesPost(post: any, edit: boolean) {
   const chat = String(post.chat?.id);
   const sumber = env("TELEGRAM_SUMBER_CHAT_ID").split(",").map((s: string) => s.trim()).filter(Boolean);
@@ -961,8 +1013,24 @@ export async function prosesPost(post: any, edit: boolean) {
   const asas = post.caption ?? post.text ?? "";
   const rich = !asas && post.rich_message ? teksRich(post.rich_message).replace(/\n{3,}/g, "\n\n").trim() : "";
   if (post.rich_message) console.log(`mesej ${post.message_id}: rich_message ${bentukRich(post.rich_message).slice(0, 600)} -> ${rich.length} aksara`);
-  const teks: string = biasakan(rich || buangCoret(asas, post.caption_entities ?? post.entities));
+  let teks: string = biasakan(rich || buangCoret(asas, post.caption_entities ?? post.entities));
   if (/#abaikan/i.test(teks)) return "abaikan";
+
+  // Pautan PropMall (propmall.my/list/...): ambil halaman -> teks + gambar, kemudian proses seperti post biasa
+  let gambarLuar: string[] = [];
+  const pm = !edit && !post.photo ? hanyaPautanPropmall(teks) : null;
+  if (pm) {
+    if (await cariListing(chat, "telegram_mesej_id", post.message_id)) return "sudah ada";
+    const d = await ambilPropmall(pm);
+    if (!d || !d.harga && d.teks.length < 120) {
+      await balas(chat, post.message_id, "⚠️ Tak dapat baca listing PropMall ni. Sila forward teks & gambar listing secara manual.");
+      return `propmall: gagal baca ${pm}`;
+    }
+    teks = biasakan(d.teks);
+    gambarLuar = d.gambar;
+    post = { ...post, text: teks, caption: undefined, entities: undefined, caption_entities: undefined, rich_message: undefined };
+    console.log(`propmall ${d.id}: ${d.teks.length} aksara, ${d.gambar.length} gambar, ejen=${d.ejen.nama ?? "-"}`);
+  }
 
   const foto = post.photo?.length ? post.photo[post.photo.length - 1] : null; // saiz terbesar
   const album: string | null = post.media_group_id ?? null;
@@ -1039,7 +1107,7 @@ export async function prosesPost(post: any, edit: boolean) {
   }
 
   const kunci = `${chat.replace("-", "")}-${album ? `a${album}` : `m${msgId}`}`;
-  const gambar = foto ? await simpanGambar(foto.file_id, kunci, msgId) : [];
+  const gambar = foto ? await simpanGambar(foto.file_id, kunci, msgId) : gambarLuar.length ? await simpanGambarLuar(gambarLuar, kunci) : [];
   const { status: statusAsal, ...medan } = h;
 
   const baris = {
@@ -1064,6 +1132,7 @@ export async function prosesPost(post: any, edit: boolean) {
     const dicipta = await simpanSelamat(tanpaNull(baris));
     if (dicipta?.[0]?.id && adaTeks) await simpanEjenLain(dicipta[0].id, post, teks);
     if (dicipta?.[0]?.id && adaTeks && medan.taman) latar(isiKemudahan(dicipta[0].id, medan.taman, medan.kawasan || "", medan.negeri || ""));
+    if (pm) await balas(chat, msgId, `✅ Draf #${dicipta?.[0]?.id ?? "?"} dicipta dari PropMall (${gambar.length} gambar). Semak di admin.html.\nIngat: dapatkan persetujuan co-broke ejen asal (dan gambar asal tanpa watermark) sebelum terbitkan.`);
   } catch (e) {
     // Dua gambar album tiba serentak -> indeks unik menolak satu; cantum gambar ke listing pertama
     if (album && /23505|duplicate/i.test(String(e))) {
