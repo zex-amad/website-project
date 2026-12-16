@@ -434,7 +434,7 @@ function card(l) {
 }
 
 /* ---------------- listing page ---------------- */
-const HOUSE_TYPES = { Pangsapuri: "Apartment", Kondominium: "Apartment", Tanah: "Place", Komersial: "Place" };
+const HOUSE_TYPES = { Flat: "Apartment", Pangsapuri: "Apartment", Kondominium: "Apartment", Tanah: "Place", Komersial: "Place" };
 
 function listingPage(l, all) {
   const sold = l.status === "terjual";

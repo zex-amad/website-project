@@ -62,7 +62,7 @@ const JENIS: [RegExp, string][] = [
   [/town\s?house/i, "Townhouse"],
   [/kondo|condo/i, "Kondominium"],
   [/service[d]?\s*(apartment|residence)|servis/i, "Servis Apartment"],
-  [/pangsapuri/i, "Pangsapuri"],
+  [/pangsapuri/i, "Flat"], // Zack (16 Dis 2026): "pangsapuri" = flat (kos rendah), beza daripada apartment
   [/apartment|apartmen|\bresidensi\b/i, "Apartment"],
   [/flat|pangsa/i, "Flat"],
   [/\bcluster|kluster/i, "Cluster"],
@@ -403,7 +403,7 @@ const PILIHAN_LALAI: Record<string, string[]> = {
   status_lot: ["Bumi", "Bukan Bumi", "Malay Reserve"],
   keadaan: ["Asal", "Diubah suai sebahagian", "Diubah suai penuh", "Baru"],
   perabot: ["Tiada perabot", "Separa perabot", "Berperabot penuh"],
-  jenis: ["Teres 1 Tingkat", "Teres 2 Tingkat", "Teres 3 Tingkat", "Semi-D", "Banglo", "Townhouse", "Cluster", "Flat", "Pangsapuri",
+  jenis: ["Teres 1 Tingkat", "Teres 2 Tingkat", "Teres 3 Tingkat", "Semi-D", "Banglo", "Townhouse", "Cluster", "Flat",
     "Apartment", "Servis Apartment", "Kondominium", "Tanah", "Kedai", "Komersial", "Kilang"],
 };
 let pilihanCache: { pilihan: Record<string, string[]>; kemudahanArray: boolean } | null = null;
