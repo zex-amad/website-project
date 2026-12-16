@@ -190,7 +190,11 @@ button{cursor:pointer}
         <h1 style="font-size:26px">Listing hartanah</h1>
         <p class="sub">Seret ⠿ (atau guna ▲▼) untuk susun urutan di laman. Klik listing untuk edit.</p>
       </div>
-      <button class="btn btn-navy" id="add">＋ Tambah listing</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <label class="btn btn-line" for="import-folder" id="import-btn" title="Satu subfolder = satu listing (gambar + fail .txt). Semua masuk sebagai draf.">📁 Import folder</label>
+        <input id="import-folder" type="file" webkitdirectory multiple style="position:absolute;width:1px;height:1px;opacity:0">
+        <button class="btn btn-navy" id="add">＋ Tambah listing</button>
+      </div>
     </div>
     <div class="toolbar">
       <div class="field" style="flex:2 1 220px"><label for="q">Cari</label><input id="q" type="search" placeholder="Taman, kawasan, jenis, harga, ID…" autocomplete="off"></div>
@@ -2249,6 +2253,64 @@ button{cursor:pointer}
     state.selId = null; render();
     if (l.status !== 'draf') requestRebuild();
   });
+
+  // ---------- Import folder (iPad: app Files) ----------
+  // Pilih folder induk: setiap subfolder = satu listing. Gambar (ikut nama fail) + fail .txt (penerangan, harga, ejen co-broke).
+  // Jika iPad hanya benarkan pilih fail (bukan folder), semua fail dipilih = satu listing.
+  var natural = function (a, b) { return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }); };
+  function bacaTeks(f) { return new Promise(function (ok) { var r = new FileReader(); r.onload = function () { ok(String(r.result || '')); }; r.onerror = function () { ok(''); }; r.readAsText(f); }); }
+  function kumpulFolder(files) {
+    var g = {};
+    Array.prototype.forEach.call(files, function (f) {
+      if (/^\./.test(f.name)) return; // .DS_Store dll.
+      var p = (f.webkitRelativePath || f.name).split('/');
+      var kunci = p.length > 1 ? p.slice(0, -1).join('/') : '(fail dipilih)';
+      (g[kunci] = g[kunci] || { gambar: [], teks: [] });
+      if (/^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)) g[kunci].gambar.push(f);
+      else if (/^text\//.test(f.type) || /\.(txt|md|text)$/i.test(f.name)) g[kunci].teks.push(f);
+    });
+    return Object.keys(g).sort(natural).map(function (k) {
+      g[k].gambar.sort(function (a, b) { return natural(a.name, b.name); });
+      g[k].teks.sort(function (a, b) { return natural(a.name, b.name); });
+      return { folder: k.split('/').pop(), path: k, gambar: g[k].gambar, teks: g[k].teks };
+    }).filter(function (x) { return x.gambar.length || x.teks.length; });
+  }
+  async function importFolder(files) {
+    var kump = kumpulFolder(files || []);
+    if (!kump.length) { toast('Tiada gambar atau fail .txt dalam folder itu.', true); return; }
+    var nGambar = kump.reduce(function (n, x) { return n + x.gambar.length; }, 0);
+    var tanpaTeks = kump.filter(function (x) { return !x.teks.length; }).length;
+    if (!window.confirm('Import ' + kump.length + ' listing (' + nGambar + ' gambar)?' +
+      (tanpaTeks ? '\n' + tanpaTeks + ' folder tiada fail .txt – nama folder dijadikan tajuk.' : '') +
+      '\n\nSemua masuk sebagai DRAF. Semak setiap satu sebelum terbitkan.')) return;
+    var btn = $('import-btn'), ok = 0, gagal = [];
+    btn.style.pointerEvents = 'none';
+    for (var k = 0; k < kump.length; k++) {
+      var x = kump[k], label = 'Import ' + (k + 1) + '/' + kump.length + ' · ' + x.folder;
+      try {
+        var teks = (await Promise.all(x.teks.map(bacaTeks))).join('\n\n').trim();
+        var gambar = [], dir = 'import/' + Date.now().toString(36) + '-' + k;
+        for (var i = 0; i < x.gambar.length; i++) {
+          btn.textContent = label + ' · gambar ' + (i + 1) + '/' + x.gambar.length;
+          var c = await compress(x.gambar[i]);
+          var path = dir + '/' + (i + 1) + '.' + c.ext;
+          var up = await db.storage.from(BUCKET).upload(path, c.blob, { contentType: c.type, cacheControl: '31536000', upsert: false });
+          if (up.error) { toast('Gagal muat naik ' + x.gambar[i].name + ': ' + up.error.message, true); continue; }
+          gambar.push({ path: path, url: db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl });
+        }
+        btn.textContent = label + ' · membaca butiran…';
+        var r = await db.functions.invoke('telegram-masuk', { body: { import_listing: { folder: x.folder, teks: teks, gambar: gambar } } });
+        if (r.error || (r.data && r.data.error)) throw new Error((r.data && r.data.error) || r.error.message);
+        ok++;
+      } catch (e) {
+        gagal.push(x.folder + ' (' + (e && e.message || e) + ')');
+      }
+    }
+    btn.textContent = '📁 Import folder'; btn.style.pointerEvents = '';
+    await load();
+    toast(ok + ' draf dicipta dari folder.' + (gagal.length ? ' Gagal: ' + gagal.join('; ') : ' Semak tab Draf.'), !!gagal.length);
+  }
+  $('import-folder').addEventListener('change', function (e) { var f = e.target.files; importFolder(f).finally(function () { e.target.value = ''; }); });
   $('add').addEventListener('click', async function () {
     var minU = state.listings.reduce(function (m, l) { return Math.min(m, l.urutan || 0); }, 0);
     var r = await db.from('listings').insert({ status: 'draf', urutan: minU - 1 }).select().single();
