@@ -64,7 +64,7 @@ Bagi memudahkan anda membuat perbandingan ringkas, perhatikan jadual berikut:
 | **Rumah Teres (Corner Lot)** | 1,400 – 2,500 kps | Tiada / Sederhana | Pembeli yang gemar berkebun atau perlukan laman |
 | **Semi-D & Banglo** | 2,200 – 5,000+ kps | Individu / Komuniti skim berpengawal | Pembeli naiktaraf, keluarga besar, privasi tinggi |
 
-Nota Zack: [[ZACK: Di kawasan tumpuan seperti Puncak Alam, Meru, atau Rawang, apakah jenis rumah yang paling cepat terjual atau paling kerap dicari oleh pembeli rumah pertama berbanding pembeli naiktaraf (upgrader)?]]
+Nota Zack: Kebanyakan pembeli rumah pertama yang mencari rumah untuk dibeli akan mencari rumah mampu milik di kawasan yang tidak terlalu jauh dari pusat bandar seperti Meru, Puncak Alam, Sungai Buloh, Rawang. Rumah landed seperti teres, semi d dan banglo masih lagi menawarkan banyak pilihan rumah dengan harga mampu milik sekitar RM200K ke RM500K. Ini adalah antara julat harga yang mampu dimiliki berdasarkan trend semasa. 
 
 ## 5. Rumah Corner Lot vs Intermediate: Mana Satu Pilihan Tepat?
 
