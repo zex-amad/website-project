@@ -857,7 +857,7 @@ document.querySelectorAll('a.yt[data-yt]').forEach(function (a) {
   /* ---- Listings from Supabase (urus di /admin.html) ---- */
   var SB_URL = 'https://ukblmuvaymkoszpcsxie.supabase.co';
   var SB_KEY = 'sb_publishable_cHiug_yiGs3kPzNvSrOyWg_UwbKMICU';
-  var FIELDS = 'id,slug,status,jenis,taman,kawasan,negeri,harga,bilik,bilik_air,keluasan_kps,pegangan,gambar,tarikh_terjual';
+  var FIELDS = 'id,slug,status,jenis,taman,kawasan,negeri,harga,bilik,bilik_air,keluasan_kps,pegangan,gambar,tarikh_terjual,usp';
   function sbGet(query) {
     return fetch(SB_URL + '/rest/v1/listings?select=' + FIELDS + '&' + query, { headers: { apikey: SB_KEY } })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
@@ -888,7 +888,7 @@ document.querySelectorAll('a.yt[data-yt]').forEach(function (a) {
         l.keluasan_kps != null ? num(l.keluasan_kps) + ' kps' : '', l.pegangan || ''].filter(Boolean);
       return '<article class="listing" id="hartanah-' + l.id + '">' + photo(l, title, false) +
         '<div class="body"><span class="price">' + (num(l.harga) ? 'RM ' + num(l.harga) : 'Harga: hubungi') + '</span>' +
-        '<h3><a href="' + listingHref(l) + '" style="color:inherit;text-decoration:none">' + esc(title) + '</a></h3>' +
+        '<h3><a href="' + listingHref(l) + '" style="color:inherit;text-decoration:none">' + esc((l.usp ? String(l.usp).toUpperCase() + ' ' : '') + title) + '</a></h3>' +
         '<div class="specs">' + specs.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' +
         '<a href="' + listingHref(l) + '">Lihat butiran →</a></div></article>';
     }).join('');

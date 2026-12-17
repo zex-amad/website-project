@@ -1077,6 +1077,7 @@ export async function prosesPost(post: any, edit: boolean) {
     slug: slugDari(h, `${chat.slice(-4)}${msgId}`),
     status: "draf", // sentiasa draf: Zack semak & terbitkan di admin.html
     penerangan: medan.penerangan || null,
+    usp: cadangUSP(medan), // cadangan USP pangkal tajuk – Zack semak/ubah di admin.html
     ...(await medanCobroke(post, teks)), // nama/telefon/pautan ejen asal -> bahagian co-broke (peribadi, admin sahaja)
     gambar,
     urutan: await urutanTeratas(), // terbaru di atas senarai admin
@@ -1108,6 +1109,26 @@ export async function prosesPost(post: any, edit: boolean) {
 }
 
 export const medanUji = (t: string) => medanDariTeks(t);
+// ---------- USP (Unique Selling Point) – pangkal tajuk listing (Zack, 17 Dis 2026) ----------
+// Istilah Inggeris yang pembeli biasa guna walaupun teks asal Bahasa Melayu (cth "tak menghadap rumah lain" -> FACING OPEN).
+// Maks 2 USP ikut keutamaan; hanya dari data listing (tiada rekaan). SALINAN dalam admin.html (cadangUSP) – ubah kedua-duanya.
+const USP_PERATURAN: [string, (t: string, l: Record<string, any>) => boolean][] = [
+  ["FACING OPEN", (t, l) => /facing\s*open|open\s*view|menghadap\s+(kawasan\s+|ruang\s+)?(terbuka|lapang|taman|padang|tasik|hutan|bukit|rizab|sungai|playground)|(tak|tidak|x)\s*(menghadap|hadap|berhadapan)\s+(dengan\s+)?rumah|tiada\s+rumah\s+(di\s+)?(depan|hadapan)|depan\s+(padang|taman|tasik|kawasan\s+lapang)/i.test(t + " " + (l.arah || ""))],
+  ["ENDLOT", (t) => /end\s*-?\s*lot|unit\s+tepi|lot\s+tepi|rumah\s+tepi|hujung\s+lot/i.test(t)],
+  ["CORNER LOT", (t) => /corner\s*(lot|unit)?|lot\s+sudut|unit\s+sudut/i.test(t)],
+  ["RENOVATED", (t, l) => l.keadaan === "Diubah suai penuh" || /fully\s+renovated|full\s+renovat|siap\s+renovat|renovated|diubah\s+suai\s+penuh/i.test(t)],
+  ["EXTENDED", (t) => /\bextend(ed)?\b|extension|diperluas(kan)?|sudah\s+(di)?sambung|dapur\s+(di)?sambung|sambung\s+(dapur|belakang)|full\s+extend/i.test(t)],
+  ["BELOW MARKET", (t) => /below\s+(market|value)|\bbmv\b|bawah\s+harga\s+pasaran/i.test(t)],
+  ["FULLY FURNISHED", (t, l) => l.perabot === "Perabot penuh" || /fully\s+furnished/i.test(t)],
+  ["NON-BUMI", (t, l) => l.status_lot === "Bukan Bumi" || /non[\s-]?bumi/i.test(t)],
+];
+export function cadangUSP(l: Record<string, any>): string {
+  const t = [l.penerangan, l.ringkasan, l.kemudahan].filter(Boolean).join(" \n ");
+  const ada = USP_PERATURAN.filter(([, uji]) => uji(t, l)).map(([n]) => n);
+  if (ada.includes("ENDLOT") && ada.includes("CORNER LOT")) ada.splice(ada.indexOf("CORNER LOT"), 1);
+  return ada.slice(0, 2).join(" · ");
+}
+
 // Zack (16 Dis 2026): "pangsapuri" bawah 700 kps = Flat (biasanya kos rendah); 700 kps ke atas = Apartment.
 // Saiz tidak diketahui -> Flat (Zack semak draf). Hanya bila jenis yang dibaca ialah Flat/Apartment.
 export const HAD_FLAT_KPS = 700;
@@ -1294,6 +1315,7 @@ export async function importDraf(x: { teks?: string; gambar?: { path: string; ur
     slug: slugDari(h, `f${Date.now().toString(36)}`),
     status: "draf",
     penerangan: medan.penerangan || null,
+    usp: cadangUSP(medan),
     gambar,
     urutan: await urutanTeratas(),
     sumber: "folder",

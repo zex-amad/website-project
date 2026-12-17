@@ -270,6 +270,9 @@ button{cursor:pointer}
       </div>
 
       <div class="grid">
+        <div class="field full"><label for="e-usp">USP <span style="font-weight:400">(pangkal tajuk, cth FACING OPEN · ENDLOT – kosongkan = tiada)</span></label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="e-usp" type="text" maxlength="40" placeholder="FACING OPEN" style="flex:1;min-width:180px;text-transform:uppercase"><button type="button" class="btn btn-line" id="e-usp-cadang">✨ Cadang USP</button></div>
+          <span class="hint" id="e-usp-pratonton" style="font-size:13px;color:var(--muted)"></span></div>
         <div class="field"><label for="e-jenis">Jenis</label>
           <select id="e-jenis">
             <option>Teres 1 Tingkat</option><option>Teres 2 Tingkat</option><option>Teres 3 Tingkat</option>
@@ -865,10 +868,10 @@ button{cursor:pointer}
   }
 
   /* ---------- editor ---------- */
-  var F = { jenis: 'e-jenis', harga: 'e-harga', taman: 'e-taman', kawasan: 'e-kawasan', negeri: 'e-negeri', pegangan: 'e-pegangan', bilik: 'e-bilik', bilik_air: 'e-bilikair', keluasan_kps: 'e-kps', penerangan: 'e-penerangan',
+  var F = { usp: 'e-usp', jenis: 'e-jenis', harga: 'e-harga', taman: 'e-taman', kawasan: 'e-kawasan', negeri: 'e-negeri', pegangan: 'e-pegangan', bilik: 'e-bilik', bilik_air: 'e-bilikair', keluasan_kps: 'e-kps', penerangan: 'e-penerangan',
     ringkasan: 'e-ringkasan', keluasan_tanah: 'e-tanah', status_lot: 'e-lot', arah: 'e-arah', keadaan: 'e-keadaan', perabot: 'e-perabot', yuran_penyelenggaraan: 'e-yuran', kemudahan: 'e-kemudahan', nota_zack: 'e-nota' };
   var NUM = { harga: 1, bilik: 1, bilik_air: 1, keluasan_kps: 1, yuran_penyelenggaraan: 1 };
-  var EXTRA = ['ringkasan', 'keluasan_tanah', 'status_lot', 'arah', 'keadaan', 'perabot', 'yuran_penyelenggaraan', 'kemudahan', 'nota_zack'];
+  var EXTRA = ['usp', 'ringkasan', 'keluasan_tanah', 'status_lot', 'arah', 'keadaan', 'perabot', 'yuran_penyelenggaraan', 'kemudahan', 'nota_zack'];
   var editStatus = 'draf';
   var BULAN_ADMIN = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
   (function () {
@@ -897,6 +900,7 @@ button{cursor:pointer}
       $('e-ejen-nama').value = ej.nama_ejen || ''; $('e-ejen-tel').value = ej.telefon_ejen || '';
       $('e-ejen-url').value = ej.pautan || ''; $('e-ejen-nota').value = ej.nota || '';
       setKawasan(l.kawasan || '');
+      uspPratonton();
       $('kemudahan-st').textContent = '';
       renderPerf(l);
     }
@@ -948,7 +952,7 @@ button{cursor:pointer}
         '', '🏡 Nak jual rumah di ' + (l.kawasan || 'kawasan ini') + '? Saya bantu kaji harga pasaran sebenar dan uruskan jualan sehingga serah kunci.'];
     } else {
       var bulan = l.harga ? Math.round(l.harga * 0.9 * (0.042 / 12) / (1 - Math.pow(1 + 0.042 / 12, -420)) / 10) * 10 : 0;
-      t = ['🏡 UNTUK DIJUAL | ' + nama, l.harga ? '💰 ' + rm(l.harga) + (bulan ? ' (anggaran ansuran ~' + rm(bulan) + '/bulan*)' : '') : '', spec ? '📐 ' + spec : '',
+      t = ['🏡 UNTUK DIJUAL | ' + (l.usp ? String(l.usp).toUpperCase() + ' ' : '') + nama, l.harga ? '💰 ' + rm(l.harga) + (bulan ? ' (anggaran ansuran ~' + rm(bulan) + '/bulan*)' : '') : '', spec ? '📐 ' + spec : '',
         plus.length ? '' : null].concat(plus.map(function (x) { return '✔️ ' + x; }))
         .concat(['', '👉 Tekan "Ketahui lebih lanjut" untuk gambar penuh & butiran.', bulan ? '*Pembiayaan 90%, 35 tahun, 4.2%. Tertakluk kelulusan bank.' : '']);
     }
@@ -1160,7 +1164,7 @@ button{cursor:pointer}
     if (dim && !strata) sifat.push('Besar ' + dim[1] + 'x' + dim[2]);
     var murah = Number(l.harga) && Number(l.harga) <= (strata ? 250000 : 400000);
     if (murah && sifat.length < 2) sifat.push('Murah');
-    var tajuk = rumah + (sifat.length ? ' ' + sifat.join(' ') : '') + ' di ' + tempat + ' Untuk Dijual';
+    var tajuk = (l.usp ? String(l.usp).toUpperCase() + ' ' + rumah : rumah + (sifat.length ? ' ' + sifat.join(' ') : '')) + ' di ' + tempat + ' Untuk Dijual';
     var badan = [];
     if (has(l.bilik)) badan.push(l.bilik + ' Bilik' + (has(l.bilik_air) ? ' ' + l.bilik_air + ' Tandas' : ''));
     if (/freehold|pegangan bebas/i.test(l.pegangan || '')) badan.push('Freehold');
@@ -2156,6 +2160,7 @@ button{cursor:pointer}
       var v = $(F[k]).value;
       data[k] = NUM[k] ? (v === '' ? null : Number(v)) : v.trim();
     });
+    if ('usp' in data) data.usp = data.usp.replace(/\s+/g, ' ').toUpperCase();
     if ('kawasan' in data && 'taman' in data) { var sr = selaras(data.taman, data.kawasan); data.taman = sr.taman; data.kawasan = sr.kawasan; }
     data.hantar_telegram = $('e-tg').checked;
     data.kongsi_crm = $('e-crm').checked;
@@ -2310,6 +2315,36 @@ button{cursor:pointer}
     await load();
     toast(ok + ' draf dicipta dari folder.' + (gagal.length ? ' Gagal: ' + gagal.join('; ') : ' Semak tab Draf.'), !!gagal.length);
   }
+
+  // ---------- USP (pangkal tajuk) – SALINAN cadangUSP() dalam telegram-masuk; ubah kedua-duanya ----------
+  var USP_PERATURAN = [
+    ['FACING OPEN', function (t, l) { return /facing\s*open|open\s*view|menghadap\s+(kawasan\s+|ruang\s+)?(terbuka|lapang|taman|padang|tasik|hutan|bukit|rizab|sungai|playground)|(tak|tidak|x)\s*(menghadap|hadap|berhadapan)\s+(dengan\s+)?rumah|tiada\s+rumah\s+(di\s+)?(depan|hadapan)|depan\s+(padang|taman|tasik|kawasan\s+lapang)/i.test(t + ' ' + (l.arah || '')); }],
+    ['ENDLOT', function (t) { return /end\s*-?\s*lot|unit\s+tepi|lot\s+tepi|rumah\s+tepi|hujung\s+lot/i.test(t); }],
+    ['CORNER LOT', function (t) { return /corner\s*(lot|unit)?|lot\s+sudut|unit\s+sudut/i.test(t); }],
+    ['RENOVATED', function (t, l) { return l.keadaan === 'Diubah suai penuh' || /fully\s+renovated|full\s+renovat|siap\s+renovat|renovated|diubah\s+suai\s+penuh/i.test(t); }],
+    ['EXTENDED', function (t) { return /\bextend(ed)?\b|extension|diperluas(kan)?|sudah\s+(di)?sambung|dapur\s+(di)?sambung|sambung\s+(dapur|belakang)|full\s+extend/i.test(t); }],
+    ['BELOW MARKET', function (t) { return /below\s+(market|value)|\bbmv\b|bawah\s+harga\s+pasaran/i.test(t); }],
+    ['FULLY FURNISHED', function (t, l) { return l.perabot === 'Perabot penuh' || /fully\s+furnished/i.test(t); }],
+    ['NON-BUMI', function (t, l) { return l.status_lot === 'Bukan Bumi' || /non[\s-]?bumi/i.test(t); }]
+  ];
+  function cadangUSP(l) {
+    var t = [l.penerangan, l.ringkasan, l.kemudahan].filter(Boolean).join(' \n ');
+    var ada = USP_PERATURAN.filter(function (r) { return r[1](t, l); }).map(function (r) { return r[0]; });
+    if (ada.indexOf('ENDLOT') !== -1 && ada.indexOf('CORNER LOT') !== -1) ada.splice(ada.indexOf('CORNER LOT'), 1);
+    return ada.slice(0, 2).join(' · ');
+  }
+  function uspPratonton() {
+    var u = $('e-usp').value.replace(/\s+/g, ' ').trim().toUpperCase();
+    var tajuk = $('e-jenis').value + ' di ' + [$('e-taman').value, $('e-kawasan').value].filter(Boolean).join(', ');
+    $('e-usp-pratonton').textContent = 'Tajuk: ' + (u ? u + ' ' : '') + tajuk;
+  }
+  $('e-usp-cadang').addEventListener('click', function () {
+    var l = {}; Object.keys(F).forEach(function (k) { l[k] = $(F[k]).value; });
+    var c = cadangUSP(l);
+    if (c) { $('e-usp').value = c; uspPratonton(); toast('USP dicadang: ' + c + '. Semak dan ubah jika perlu.'); }
+    else toast('Tiada USP jelas dalam butiran listing. Isi sendiri jika ada.', true);
+  });
+  ['e-usp', 'e-jenis', 'e-taman', 'e-kawasan'].forEach(function (id) { var el = $(id); if (el) { el.addEventListener('input', uspPratonton); el.addEventListener('change', uspPratonton); } });
   $('import-folder').addEventListener('change', function (e) { var f = e.target.files; importFolder(f).finally(function () { e.target.value = ''; }); });
   $('add').addEventListener('click', async function () {
     var minU = state.listings.reduce(function (m, l) { return Math.min(m, l.urutan || 0); }, 0);
