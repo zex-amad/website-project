@@ -2319,6 +2319,7 @@ button{cursor:pointer}
   // ---------- USP (pangkal tajuk) – SALINAN cadangUSP() dalam telegram-masuk; ubah kedua-duanya ----------
   var USP_PERATURAN = [
     ['FACING OPEN', function (t, l) { return /facing\s*open|open\s*view|menghadap\s+(kawasan\s+|ruang\s+)?(terbuka|lapang|taman|padang|tasik|hutan|bukit|rizab|sungai|playground)|(tak|tidak|x)\s*(menghadap|hadap|berhadapan)\s+(dengan\s+)?rumah|tiada\s+rumah\s+(di\s+)?(depan|hadapan)|depan\s+(padang|taman|tasik|kawasan\s+lapang)/i.test(t + ' ' + (l.arah || '')); }],
+    ['FACING POOL', function (t) { return /facing\s*(the\s+)?pool|pool\s*view|menghadap\s+(kolam(\s+renang)?|swimming\s*pool|pool)/i.test(t); }],
     ['ENDLOT', function (t) { return /end\s*-?\s*lot|unit\s+tepi|lot\s+tepi|rumah\s+tepi|hujung\s+lot/i.test(t); }],
     ['CORNER LOT', function (t) { return /corner\s*(lot|unit)?|lot\s+sudut|unit\s+sudut/i.test(t); }],
     ['RENOVATED', function (t, l) { return l.keadaan === 'Diubah suai penuh' || /fully\s+renovated|full\s+renovat|siap\s+renovat|renovated|diubah\s+suai\s+penuh/i.test(t); }],
