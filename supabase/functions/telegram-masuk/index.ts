@@ -1114,6 +1114,7 @@ export const medanUji = (t: string) => medanDariTeks(t);
 // Maks 2 USP ikut keutamaan; hanya dari data listing (tiada rekaan). SALINAN dalam admin.html (cadangUSP) – ubah kedua-duanya.
 const USP_PERATURAN: [string, (t: string, l: Record<string, any>) => boolean][] = [
   ["FACING OPEN", (t, l) => /facing\s*open|open\s*view|menghadap\s+(kawasan\s+|ruang\s+)?(terbuka|lapang|taman|padang|tasik|hutan|bukit|rizab|sungai|playground)|(tak|tidak|x)\s*(menghadap|hadap|berhadapan)\s+(dengan\s+)?rumah|tiada\s+rumah\s+(di\s+)?(depan|hadapan)|depan\s+(padang|taman|tasik|kawasan\s+lapang)/i.test(t + " " + (l.arah || ""))],
+  ["FACING POOL", (t) => /facing\s*(the\s+)?pool|pool\s*view|menghadap\s+(kolam(\s+renang)?|swimming\s*pool|pool)/i.test(t)],
   ["ENDLOT", (t) => /end\s*-?\s*lot|unit\s+tepi|lot\s+tepi|rumah\s+tepi|hujung\s+lot/i.test(t)],
   ["CORNER LOT", (t) => /corner\s*(lot|unit)?|lot\s+sudut|unit\s+sudut/i.test(t)],
   ["RENOVATED", (t, l) => l.keadaan === "Diubah suai penuh" || /fully\s+renovated|full\s+renovat|siap\s+renovat|renovated|diubah\s+suai\s+penuh/i.test(t)],
