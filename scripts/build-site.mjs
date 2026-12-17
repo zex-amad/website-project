@@ -48,6 +48,11 @@ fetch(${JSON.stringify(SB_URL + "/rest/v1/analitik_acara")},{method:'POST',keepa
 setTimeout(go,350);})();`;
 };
 const titleOf = (l) => `${l.jenis} di ${tempatOf(l)}`;
+// USP di pangkal tajuk (Zack, 17 Dis 2026): huruf besar pada paparan; Title Case dalam <title> (Google kerap tulis semula tajuk HURUF BESAR).
+// Listing terjual tidak papar USP.
+const uspOf = (l) => (l.status === "terjual" ? "" : String(l.usp || "").replace(/\s+/g, " ").trim().toUpperCase());
+const uspTitleCase = (u) => u.toLowerCase().replace(/(^|[\s·\-/])([a-z])/g, (_, a, b) => a + b.toUpperCase());
+const tajukUSP = (l) => (uspOf(l) ? uspOf(l) + " " : "") + titleOf(l);
 // Label status (Zack, 16 Dis 2026): "Untuk Dijual" / "Telah Terjual (SOLD)"
 const LABEL_DIJUAL = "Untuk Dijual", LABEL_TERJUAL = "Telah Terjual (SOLD)";
 const tagStatus = (sold) => (sold ? LABEL_TERJUAL : LABEL_DIJUAL).toUpperCase();
@@ -262,6 +267,7 @@ main{padding-bottom:72px}
 .thumbs button{flex:none;width:110px;height:78px;border-radius:12px;overflow:hidden;border:2px solid transparent;padding:0;background:var(--photo);cursor:pointer}
 .thumbs button[aria-current="true"]{border-color:var(--navy)}.thumbs img{width:100%;height:100%;object-fit:cover}
 .tag{position:absolute;top:16px;left:16px;background:var(--navy);color:var(--cream);font-size:12px;font-weight:600;letter-spacing:.12em;padding:6px 12px;border-radius:999px}.tag.sold{background:var(--brass);color:#fff}
+h1 .usp,.card .t .usp{color:var(--brass)}
 .cols{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;margin-top:28px}
 .detail{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:24px}
 .price{font:800 34px var(--head)}
@@ -429,7 +435,7 @@ function card(l) {
   return `<a class="card" href="${listingPath(l)}" data-q="${esc(cariTeks)}" data-j="${esc(l.jenis || "")}" data-k="${esc(l.kawasan || "")}" data-h="${num(l.harga) ? Number(l.harga) : ""}" data-s="${l.keluasan_kps != null ? Number(l.keluasan_kps) : ""}">
 <div class="ph">${ph ? `<img src="${esc(ph)}" alt="${esc(titleOf(l))}" loading="lazy">` : "Gambar akan dikemas kini"}<span class="tag${sold ? " sold" : ""}">${tagStatus(sold)}</span></div>
 <div class="b">${sold ? `<span class="m">${esc(soldWhen(l))}</span>` : `<span class="p">${num(l.harga) ? "RM " + num(l.harga) : "Harga: hubungi"}</span>`}
-<span class="t">${esc(titleOf(l))}</span>
+<span class="t">${esc(tajukUSP(l))}</span>
 <span class="m">${[l.bilik != null ? l.bilik + " bilik" : "", l.keluasan_kps != null ? num(l.keluasan_kps) + " kps" : "", l.pegangan].filter(Boolean).map(esc).join(" · ")}</span></div></a>`;
 }
 
@@ -542,7 +548,7 @@ ${gallery}
 <article class="detail">
 <div style="display:flex;flex-direction:column;gap:10px">
 <span class="eyebrow">${sold ? "Rekod jualan" : "Rumah dijual"} · ${esc([l.kawasan, l.negeri].filter(Boolean).join(", "))}</span>
-<h1 style="font-weight:800;font-size:clamp(28px,4vw,44px)">${sold ? `${LABEL_TERJUAL} – ` : ""}${esc(title)}</h1>
+<h1 style="font-weight:800;font-size:clamp(28px,4vw,44px)">${sold ? `${LABEL_TERJUAL} – ` : ""}${uspOf(l) ? `<span class="usp">${esc(uspOf(l))}</span> ` : ""}${esc(title)}</h1>
 ${sold ? `<span class="price" style="font-size:24px;color:var(--brass)">${esc(soldWhen(l))}</span>` : `<span class="price">${harga ? "RM " + harga : "Harga: hubungi Zack"}</span>`}
 <span class="meta">Diterbitkan <time datetime="${esc(l.created_at || "")}">${fmtDate(l.created_at)}</time> · Dikemas kini <time datetime="${esc(l.updated_at || "")}">${fmtDate(l.updated_at)}</time> · Oleh <a href="/">Zack Ahmad (Zakaria Ahmad)</a>, REN 36121</span>
 </div>
@@ -596,7 +602,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 
   return page({
     title: (() => { // Dijual: {Jenis} {Taman}, {Kawasan} – RM480K · Terjual: SOLD: {Jenis} {Taman}, {Kawasan}
-      const asas = sold ? `SOLD: ${l.jenis} ${tempat}` : `${l.jenis} ${tempat}${l.harga ? " – " + hargaK(l.harga) : ""}`;
+      const asas = sold ? `SOLD: ${l.jenis} ${tempat}` : `${uspOf(l) ? uspTitleCase(uspOf(l)) + " " : ""}${l.jenis} ${tempat}${l.harga ? " – " + hargaK(l.harga) : ""}`;
       return asas.length <= 52 ? `${asas} | Zack Ahmad` : asas;
     })(),
     desc, canonical: p, image: pics[0], jsonld, body, script: script + tracker,
@@ -1119,7 +1125,7 @@ function homeCard(l) {
     return `<article class="listing">${img}<div class="body"><h3><a href="${listingPath(l)}" style="color:inherit;text-decoration:none">${esc(title)}</a></h3><span class="note">${esc(soldWhen(l))}</span><a href="${areaPath(l.kawasan, l.negeri)}">Cari rumah serupa di ${esc(l.kawasan)} →</a></div></article>`;
   }
   const specs = [l.bilik != null ? l.bilik + " bilik" : "", l.bilik_air != null ? l.bilik_air + " bilik air" : "", l.keluasan_kps != null ? num(l.keluasan_kps) + " kps" : "", l.pegangan || ""].filter(Boolean);
-  return `<article class="listing" id="hartanah-${l.id}">${img}<div class="body"><span class="price">${num(l.harga) ? "RM " + num(l.harga) : "Harga: hubungi"}</span><h3><a href="${listingPath(l)}" style="color:inherit;text-decoration:none">${esc(title)}</a></h3><div class="specs">${specs.map((x) => `<span>${esc(x)}</span>`).join("")}</div><a href="${listingPath(l)}">Lihat butiran →</a></div></article>`;
+  return `<article class="listing" id="hartanah-${l.id}">${img}<div class="body"><span class="price">${num(l.harga) ? "RM " + num(l.harga) : "Harga: hubungi"}</span><h3><a href="${listingPath(l)}" style="color:inherit;text-decoration:none">${esc(tajukUSP(l))}</a></h3><div class="specs">${specs.map((x) => `<span>${esc(x)}</span>`).join("")}</div><a href="${listingPath(l)}">Lihat butiran →</a></div></article>`;
 }
 
 /* ---------------- build ---------------- */
