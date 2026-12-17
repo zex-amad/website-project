@@ -75,6 +75,10 @@ function semak(k) {
       for (const s of jangka) hasil.push({ id: `${k.id}:penerangan_ada:${s}`, lulus: kecil(penerangan).includes(kecil(s)), dapat: "(tiada dalam penerangan)", jangka: s });
     } else if (medan === "penerangan_tiada") {
       for (const s of jangka) hasil.push({ id: `${k.id}:penerangan_tiada:${s}`, lulus: !kecil(penerangan).includes(kecil(s)), dapat: "(masih ada dalam penerangan)", jangka: `tiada "${s}"` });
+    } else if (medan === "gambar_sahaja") {
+      // Kapsyen gambar pendek tanpa butiran listing -> dicantum ke listing teks (bukan listing baharu)
+      const dapat = fn.kapsyenGambarSahaja(fn.biasakan(k.teks));
+      hasil.push({ id: `${k.id}:gambar_sahaja`, lulus: dapat === jangka, dapat, jangka });
     } else if (medan === "ejen") {
       for (const [m, v] of Object.entries(jangka)) {
         const dapat = m === "ren" ? ejen.nama : ejen[m];
