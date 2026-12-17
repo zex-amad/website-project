@@ -29,7 +29,8 @@
         "ejen": {
           "telefon": "012-345 6789",
           "ren": "REN 12345"
-        }
+        },
+        "gambar_sahaja": false
       },
       "nota": "Seri Pristana terletak dalam Bandar Saujana Utama (keputusan ejaan Zack 10 Dis 2026; listing #143), jadi kawasan = Bandar Saujana Utama walaupun 📍 sebut Sungai Buloh."
     },
@@ -592,6 +593,39 @@
           "PropMall.my/list",
           "t.me/PropMallmy"
         ]
+      }
+    },
+    {
+      "id": "kapsyen-gambar-owner",
+      "sumber": "sebenar",
+      "nota": "17 Dis 2026: album 5 gambar dengan kapsyen ini jadi draf berasingan (#160) daripada teks listingnya (#159).",
+      "teks": "Photos from Owner. Will update better photos later.",
+      "jangka": {
+        "gambar_sahaja": true
+      }
+    },
+    {
+      "id": "kapsyen-gambar-bm",
+      "sumber": "sintetik",
+      "teks": "Gambar terkini dari tuan rumah 👇",
+      "jangka": {
+        "gambar_sahaja": true
+      }
+    },
+    {
+      "id": "kapsyen-gambar-ada-harga",
+      "sumber": "sintetik",
+      "teks": "Teres 2 tingkat Taman Contoh, RM450k",
+      "jangka": {
+        "gambar_sahaja": false
+      }
+    },
+    {
+      "id": "kapsyen-gambar-sold",
+      "sumber": "sintetik",
+      "teks": "SOLD! Terima kasih tuan rumah",
+      "jangka": {
+        "gambar_sahaja": false
       }
     }
   ]

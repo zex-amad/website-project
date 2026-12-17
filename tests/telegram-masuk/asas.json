@@ -1,5 +1,5 @@
 {
-  "dikemaskini": "2026-12-15",
+  "dikemaskini": "2026-12-17",
   "lulus": [
     "ciri-pendek-sebelum-hubungan:ejen.telefon",
     "ciri-pendek-sebelum-hubungan:harga",
@@ -15,6 +15,7 @@
     "emoji-teres-2-tingkat:bilik_air",
     "emoji-teres-2-tingkat:ejen.ren",
     "emoji-teres-2-tingkat:ejen.telefon",
+    "emoji-teres-2-tingkat:gambar_sahaja",
     "emoji-teres-2-tingkat:harga",
     "emoji-teres-2-tingkat:jenis",
     "emoji-teres-2-tingkat:kawasan",
@@ -60,6 +61,10 @@
     "jawatan-ejen:penerangan_tiada:AMINAH CONTOH",
     "jawatan-ejen:penerangan_tiada:Contoh Realty",
     "jawatan-ejen:penerangan_tiada:Senior Negotiator",
+    "kapsyen-gambar-ada-harga:gambar_sahaja",
+    "kapsyen-gambar-bm:gambar_sahaja",
+    "kapsyen-gambar-owner:gambar_sahaja",
+    "kapsyen-gambar-sold:gambar_sahaja",
     "kondo-inggeris-cobroke:bilik",
     "kondo-inggeris-cobroke:bilik_air",
     "kondo-inggeris-cobroke:ejen.nama",

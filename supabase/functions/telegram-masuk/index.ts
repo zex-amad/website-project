@@ -889,6 +889,31 @@ async function simpanEjenLain(listingId: number | string, post: any, teks: strin
   }
 }
 
+// Tambah satu baris pada nota co-broke (listing_ejen_lain) – untuk kapsyen gambar yang bukan butiran listing
+async function tambahNotaEjenLain(listingId: number | string, baris: string) {
+  try {
+    const l = await lajurEjenLain();
+    if (!l.listing_id || !l.nota) return;
+    const ada = await sb(`${l.jadual}?${l.listing_id}=eq.${listingId}&select=${l.nota}&limit=1`);
+    const lama = String(ada?.[0]?.[l.nota] ?? "");
+    if (lama.includes(baris)) return;
+    const nota = lama ? `${lama}\n\n${baris}` : baris;
+    if (ada?.length) await sb(`${l.jadual}?${l.listing_id}=eq.${listingId}`, { method: "PATCH", body: JSON.stringify({ [l.nota]: nota }) });
+    else await sb(l.jadual, { method: "POST", headers: { prefer: "return=minimal" }, body: JSON.stringify({ [l.listing_id]: listingId, [l.nota]: nota }) });
+  } catch (e) { console.error("Gagal tambah nota listing_ejen_lain:", String(e)); }
+}
+
+// Kapsyen gambar yang pendek dan tiada butiran listing (harga, bilik, saiz, jenis, pegangan, tanah)
+// = nota gambar, bukan listing baharu. Dibaca tanpa AI supaya keputusan tetap.
+export const HAD_KAPSYEN_NOTA = 150;
+export function kapsyenGambarSahaja(teks: string): boolean {
+  const t = String(teks || "").trim();
+  if (!t || t.length >= HAD_KAPSYEN_NOTA) return false;
+  if (/#?terjual\b|\bsold\b/i.test(t)) return false;
+  const h = bacaKapsyen(bersihPenerangan(t) || t);
+  return !(h.harga || h.bilik || h.bilik_air || h.keluasan_kps || h.keluasan_tanah || h.jenis || h.pegangan || h.status_lot);
+}
+
 async function medanCobroke(post: any, teks: string) {
   // Butiran co-broke disimpan dalam jadual peribadi listing_ejen_lain sahaja (simpanEjenLain).
   // Pengesan lajur automatik dalam `listings` tersalah pilih fb_pautan / threads_pautan sebagai "pautan",
@@ -1005,7 +1030,10 @@ export async function prosesPost(post: any, edit: boolean) {
   if (await cariListing(chat, "telegram_mesej_id", msgId)) return "sudah ada";
 
   // Cantum: detail (teks) dan gambar sering dihantar sebagai mesej berasingan.
-  if (foto && !adaTeks) {
+  // Gambar dengan kapsyen pendek yang bukan listing (cth "Photos from Owner. Will update better photos later.")
+  // dilayan seperti gambar tanpa kapsyen (17 Dis 2026: #159/#160 terasing).
+  const kapsyenNota = foto && adaTeks && kapsyenGambarSahaja(teks);
+  if (foto && (!adaTeks || kapsyenNota)) {
     // Gambar tanpa kapsyen (termasuk album ke-2, ke-3 dari post yang sama) -> lekat pada listing terbaru:
     // listing ber-teks dalam 10 minit, atau listing gambar sahaja dalam 3 minit.
     const terkini = (await listingTerkini(chat))[0];
@@ -1021,7 +1049,8 @@ export async function prosesPost(post: any, edit: boolean) {
       const gambar = [...(sasaran.gambar || []), ...baru];
       // Album baharu: catat ID-nya supaya gambar seterusnya dalam album ini ikut ke listing yang sama
       await sb(`listings?id=eq.${sasaran.id}`, { method: "PATCH", body: JSON.stringify({ gambar, ...(album ? { telegram_media_group: album } : {}) }) });
-      return "gambar dicantum ke listing terbaru";
+      if (kapsyenNota) await tambahNotaEjenLain(sasaran.id, `Kapsyen gambar: ${teks.trim()}`);
+      return kapsyenNota ? "gambar berkapsyen dicantum ke listing terbaru" : "gambar dicantum ke listing terbaru";
     }
   }
   if (!foto && adaTeks && env("CANTUM_TEKS_SELEPAS_GAMBAR") === "1") {
