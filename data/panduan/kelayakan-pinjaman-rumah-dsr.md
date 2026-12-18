@@ -66,7 +66,7 @@ Amir bekerja di Petaling Jaya dengan gaji bersih RM4,000 sebulan. Beliau bermina
 
 Oleh kerana had DSR kebanyakan bank bagi julat gaji Amir adalah 60% hingga 70%, DSR Amir sebanyak 50.5% berada dalam zon selamat. Permohonan pinjaman beliau mempunyai kebarangkalian tinggi untuk diluluskan, dengan syarat rekod kredit beliau bersih.
 
-Nota Zack: [[ZACK: apakah kesilapan paling kerap yang pembeli rumah di kawasan seperti Shah Alam, Rawang, atau Meru lakukan ketika mengira komitmen DSR mereka sendiri sebelum menghantar permohonan ke bank?]]
+Nota Zack: DSR biasanya dikira daripada gaji bersih selepas tolak semua komitmen dalam payslip. Cuma, perlu maklum bank biasanya akan slash margin daripada “Overtime” (OT) kepada 50-70% sahaja. Dan jika ada pendapatan tambahan lain dari bisnes pun biasanya bank akan slash margin juga. Tapi sedikit sebanyak, jika ada pendapatan tambahan dapat membantu kelayakan loan nanti.
 
 ## Faktor CCRIS dan CTOS: Kunci Utama Kelulusan Pinjaman
 
